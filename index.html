@@ -1532,7 +1532,7 @@ h3{font-size:16px;font-weight:700}
 .tm-tg{background:#fff;border:1px solid var(--line);border-radius:11px;padding:7px 10px;font-size:13px;margin:-2px 0 10px}.tm-sol{margin:0 0 6px}.tm-pc.sm{padding:3px 10px;font-size:12.5px}.tm-fn{margin:8px 0 2px}.tm-fn .btn{margin-left:4px}
 .tm-wx{border:1px solid var(--line);border-left:4px solid #94A3B8;border-radius:12px;padding:8px 10px;margin:0 0 10px;background:#fff}.tm-wx.lv-ok{border-left-color:#10B981}.tm-wx.lv-warn{border-left-color:#F59E0B;background:#FFFBEB}.tm-wx.lv-bad{border-left-color:#EF4444;background:#FEF2F2}
 .ginfo{background:#F8FAFC;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:4px 0 12px;font-size:13px}.gi-h{font-weight:700;margin-bottom:4px}.gi-r{display:grid;grid-template-columns:78px 1fr;gap:6px;padding:2px 0;line-height:1.45}.gi-r span{color:var(--muted);font-size:12.5px}.gi-r b{font-weight:500}.gi-r.no b{color:#92400E}.gi-r.care b{color:#B91C1C}.tm-gi{margin-top:4px;line-height:1.45}.gi-l li{line-height:1.5}
-.tm-pri{margin-top:3px;line-height:1.4}.tm-pri b{display:inline-block;padding:0 6px;border-radius:6px;font-weight:600;font-size:11.5px;margin-right:4px}.tm-pri.t3 b{background:#DCFCE7;color:#166534}.tm-pri.t2 b{background:#E0F2FE;color:#075985}.tm-pri.t1 b{background:#F1F5F9;color:#475569}.tm-pri.t0 b{background:#FEF3C7;color:#92400E}
+.tm-pri{margin-top:3px;line-height:1.5}.tm-pri>b{display:inline-block;padding:0 6px;border-radius:6px;font-weight:600;font-size:11.5px;margin-right:4px}.tm-pri.t3>b{background:#DCFCE7;color:#166534}.tm-pri.t2>b{background:#E0F2FE;color:#075985}.tm-pri.t1>b{background:#F1F5F9;color:#475569}.tm-pri.t0>b{background:#FEF3C7;color:#92400E}.pe-l{display:flex;flex-wrap:wrap;gap:3px 5px;margin-top:3px}.pe{display:inline-block;padding:0 6px;border-radius:5px;background:#F8FAFC;border:1px solid #E2E8F0;color:#334155;font-size:12px;white-space:nowrap}.pe i{font-style:normal;font-weight:600}.pe.w3{border-color:#16A34A;background:#F0FDF4;color:#166534}.pe.w2{border-color:#7DD3FC;background:#F0F9FF;color:#075985}.pe.w0{border-color:#FCD34D;background:#FFFBEB;color:#92400E}
 .np-g{display:grid;gap:5px;margin:4px 0 6px}.np-g>div{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.np-g span:first-child{width:48px;font-size:12.5px;color:var(--muted)}.np-c{display:inline-flex;align-items:baseline;gap:3px;padding:2px 8px;border-radius:999px;border:1px dashed #CBD5E1;font-weight:600;font-size:13px;color:#64748B}.np-c.on{border:1px solid #16A34A;background:#F0FDF4;color:#166534}.np-c small{font-weight:400;font-size:11px}.np-no .np-c{border-color:#F59E0B;color:#92400E}.np-no .np-c.on{background:#FEF3C7;border-style:solid}
 .tm-cgh .tm-clr{margin-left:auto;border:1px solid var(--line);background:#fff;color:#7f1d1d;font:600 12.5px var(--fd);border-radius:999px;padding:5px 12px;cursor:pointer}.tm-cgh .tm-clr.arm{background:#b91c1c;border-color:#b91c1c;color:#fff}
 .tm-pc.x-bad{border-color:#dc2626!important;background:#FEF2F2!important}.tm-pc.x-bad span{color:#991B1B}.tm-pc.on.x-bad .tm-ck{background:#dc2626}.tm-pc.x-warn{border-color:#f59e0b!important;background:#FFFBEB!important}
@@ -1716,7 +1716,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v82';
+const APP_VER='v83';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4440,39 +4440,39 @@ const PRESET_DTWP=[
  {g:'flake',key:'can',name:'ดวงตะวันเพชร 15-0-0 แคลเซียมไนเตรท',kind:'sec',el:'Ca',nut:{N:'15',CaO:'26'},r1:'100',r2:'120',unit:'g',chem:'can'},
  {g:'flake',key:'mgn',name:'ดวงตะวันเพชร 10-0-0 แมกนีเซียมไนเตรท',kind:'sec',el:'Mg',nut:{N:'10',MgO:'15'},r1:'30',r2:'50',unit:'g',chem:'mgn',note:'ฉลากเขียน “แมกนีเซียม 15%” คือ MgO · เว็บบริษัท (ตารางรุ่นใหม่): ไม้ผล 30–50 ก. อ้อย/ข้าวโพด/มัน 30–40 ก. ข้าว/ผักใบ 20–30 ก. ต่อน้ำ 20 ล.'},
  {g:'flake',key:'mgs',name:'ดวงตะวันเพชร ดีเกลือ แมกนีเซียมซัลเฟต',kind:'sec',el:'Mg',nut:{MgO:'16',S:'12'},r1:'30',r2:'50',unit:'g',chem:'mgs'},
- {g:'flake',key:'g18',name:'ดวงตะวันเพชร โกรว์-โปร 18-18-18',kind:'flake',npk:'18-18-18',r1:'50',r2:'100',unit:'g',note:'อัตรา 50–100 ก./น้ำ 20 ล. ตามปุ๋ยเกล็ด 18-18-18 ในตลาด (ออคิเดนซ์ · เท่ากับ 16-16-16 ของบริษัท) — หน้าสินค้าโกรว์-โปรยังไม่ระบุ'},
+ {g:'flake',key:'g18',name:'ดวงตะวันเพชร โกรว์-โปร 18-18-18',kind:'flake',npk:'18-18-18',r1:'50',r2:'100',nut:{Fe:'0.009',Mn:'0.006',Zn:'0.007',Cu:'0.007',B:'0.01',Mo:'0.009'},unit:'g',note:'เว็บบริษัท: 18-18-18 + Fe 0.009 · Mn 0.006 · Zn 0.007 · Cu 0.007 · B 0.01 · Mo 0.009% · สเปรย์ดรายมีบัฟเฟอร์ pH ในตัว · บริษัทไม่ระบุอัตรา — ใช้ 50–100 ก./น้ำ 20 ล. ตาม 16-16-16 ของบริษัท'},
  {g:'flake',key:'n29',name:'ดวงตะวันเพชร 29-9-9',kind:'flake',npk:'29-9-9',r1:'50',r2:'100',unit:'g'},
  {g:'flake',key:'n16',name:'ดวงตะวันเพชร 16-16-16 3in1',kind:'flake',npk:'16-16-16',r1:'50',r2:'100',unit:'g',note:'เว็บบริษัท: ไม้ผลพ่นทางใบ 50–100 ก./น้ำ 20 ล. ทุก 7–14 วัน'},
- {g:'chel',key:'mix',name:'ไฮโดรเมท MIX EDTA',kind:'micro',el:'mix',chel:true,nut:{MgO:'4',Fe:'3',Mn:'3',Cu:'1',Zn:'1',B:'0.5',Mo:'0.1'},nutEl:true,r1:'3',r2:'5',unit:'g',note:'% ธาตุจากตัวแทนจำหน่าย · ละลายดีที่ pH 4–6.5'},
- {g:'chel',key:'caedta',name:'ไฮโดรเมทแคลเซียม 9% EDTA',kind:'secE',el:'Ca',nut:{CaO:'9'},nutEl:true,r1:'5',r2:'10',unit:'g',chem:'caedta'},
+ {g:'chel',key:'mix',name:'ไฮโดรเมท MIX EDTA',kind:'micro',el:'mix',chel:true,nut:{MgO:'4',Fe:'3',Mn:'3',Cu:'1',Zn:'1',B:'0.5',Mo:'0.1'},nutEl:true,r1:'5',r2:'10',unit:'g',note:'กล่อง: Mg 4% · Fe 3% · Mn 3% · Cu 1% · Zn 1% · B 0.5% · Mo 0.1% · พ่น 5–10 ก./น้ำ 20 ล. ทุก 7–14 วัน · ละลายดีที่ pH 4–6.5 (เว็บบริษัทเขียน 3–5 ก. แต่กล่องเขียน 5–10 ก. — ยึดกล่อง)'},
+ {g:'chel',key:'caedta',name:'ไฮโดรเมทแคลเซียม 9% EDTA',kind:'secE',el:'Ca',nut:{CaO:'9'},nutEl:true,r1:'5',r2:'10',unit:'g',chem:'caedta',note:'Ca 9% (เป็นธาตุ Ca) · ร้านตัวแทนคัดจากฉลาก: 5–10 ก./น้ำ 20 ล. (1 กก./น้ำ 2,000 ล.)'},
  {g:'chel',key:'mgedta',name:'ไฮโดรเมทแมกนีเซียม 6% EDTA',kind:'secE',el:'Mg',nut:{MgO:'6'},nutEl:true,r1:'150',r2:'200',per:'w200',unit:'g',chem:'mgedta',note:'อัตราจากตัวแทนจำหน่าย'},
- {g:'chel',key:'feedta',name:'ไฮโดรเมทเหล็ก 13% EDTA',kind:'micro',el:'Fe',chel:true,nut:{Fe:'13'},r1:'3',r2:'5',unit:'g',chem:'feedta',note:'เหล็กเหลือง ใช้ในน้ำ pH 4–6.5 (เว็บบริษัท: EDTA เริ่มตกตะกอนที่ pH 6.2) · เว็บบริษัท: 3–5 ก./น้ำ 20 ล.'},
- {g:'chel',key:'fedtpa',name:'ไฮโดรเมทเหล็ก DTPA',kind:'micro',el:'Fe',chel:true,nut:{Fe:'9'},r1:'3',r2:'5',unit:'g',note:'เหล็กส้ม Fe 9–9.5% ใช้ในน้ำ pH 4–7 · อัตรา 3–5 ก./น้ำ 20 ล. ตามหน้าสินค้าดวงตะวันเพชร (dtwp.co.th)'},
- {g:'chel',key:'feeddha',name:'ไฮโดรเมทเหล็ก 6% EDDHA',kind:'micro',el:'Fe',chel:true,nut:{Fe:'6'},r1:'3',r2:'5',unit:'g',note:'เหล็กม่วง คงตัวที่ pH 4–9 จึงเหมาะกับน้ำด่าง · เว็บบริษัท: 3–5 ก./น้ำ 20 ล. ฉีดพ่นทางใบ'},
+ {g:'chel',key:'feedta',name:'ไฮโดรเมทเหล็ก 13% EDTA',kind:'micro',el:'Fe',chel:true,nut:{Fe:'13'},r1:'3',r2:'5',unit:'g',chem:'feedta',note:'เหล็กเหลือง ใช้ในน้ำ pH 4–6.5 (EDTA เริ่มตกตะกอนที่ pH 6.2) · เว็บบริษัท 3–5 ก./น้ำ 20 ล. · ยังไม่เห็นกล่อง (กล่อง MIX/สังกะสี/แคลเซียมเขียน 5–10 ก.) ถ้ากล่องเขียนต่าง ให้แก้ตามกล่อง'},
+ {g:'chel',key:'fedtpa',name:'ไฮโดรเมทเหล็ก DTPA',kind:'micro',el:'Fe',chel:true,nut:{Fe:'9'},r1:'3',r2:'5',unit:'g',note:'เหล็กส้ม Fe 9% ใช้ในน้ำ pH 4–7 · เว็บบริษัท 3–5 ก./น้ำ 20 ล. · ยังไม่เห็นกล่อง ถ้ากล่องเขียนต่าง ให้แก้ตามกล่อง'},
+ {g:'chel',key:'feeddha',name:'ไฮโดรเมทเหล็ก 6% EDDHA',kind:'micro',el:'Fe',chel:true,nut:{Fe:'6'},r1:'3',r2:'5',unit:'g',note:'เหล็กม่วง คงตัวที่ pH 4–9 เหมาะกับน้ำด่าง · เว็บบริษัท 3–5 ก./น้ำ 20 ล. · ยังไม่เห็นกล่อง ถ้ากล่องเขียนต่าง ให้แก้ตามกล่อง'},
  {g:'chel',key:'znedta',name:'ไฮโดรเมทสังกะสี 14% EDTA',kind:'micro',el:'Zn',chel:true,nut:{Zn:'14'},r1:'5',r2:'10',unit:'g',chem:'znedta',note:'ใช้ในน้ำ pH 4–7 · กล่อง: 5–10 ก./น้ำ 20 ล. พ่นทุก 7–14 วัน'},
- {g:'chel',key:'cuedta',name:'ไฮโดรเมทคอปเปอร์ 14% EDTA',kind:'micro',el:'Cu',chel:true,nut:{Cu:'14'},r1:'3',r2:'5',unit:'g',chem:'cuedta',note:'ใช้ในน้ำ pH 4–7 · ทองแดงเกินเป็นพิษง่าย · อัตรา 3–5 ก./น้ำ 20 ล. ตามคอปเปอร์ EDTA 14–15% ในตลาด (เวสโก้/ดิสโซลวีน E-CU-15) — ฉลากไฮโดรเมทยังไม่พบ ถ้ากล่องเขียนต่างให้ใช้ตามกล่อง'},
- {g:'chel',key:'mnedta',name:'ไฮโดรเมทแมงกานีส 12% EDTA',kind:'micro',el:'Mn',chel:true,nut:{Mn:'12'},r1:'2',r2:'4',unit:'g',chem:'mnedta',note:'ใช้ในน้ำ pH 4–7 · อัตรา 2–4 ก./น้ำ 20 ล. ตามแมงกานีส EDTA 13% ในตลาด (วาเรส แมงกานีส) — ฉลากไฮโดรเมทยังไม่พบ ถ้ากล่องเขียนต่างให้ใช้ตามกล่อง'},
+ {g:'chel',key:'cuedta',name:'ไฮโดรเมทคอปเปอร์ 14% EDTA',kind:'micro',el:'Cu',chel:true,nut:{Cu:'14'},r1:'3',r2:'5',unit:'g',chem:'cuedta',note:'ใช้ในน้ำ pH 4–7 · ทองแดงเกินเป็นพิษง่าย · ยังไม่พบรูปกล่องไฮโดรเมท — ใช้ 3–5 ก./น้ำ 20 ล. ตามคอปเปอร์ EDTA 14–15% ในตลาด (เวสโก้/ดิสโซลวีน) · ถ้ากล่องเขียนต่าง ให้แก้ตามกล่อง'},
+ {g:'chel',key:'mnedta',name:'ไฮโดรเมทแมงกานีส 12% EDTA',kind:'micro',el:'Mn',chel:true,nut:{Mn:'12'},r1:'3',r2:'5',unit:'g',chem:'mnedta',note:'ใช้ในน้ำ pH 4–7 · ยังไม่พบรูปกล่องไฮโดรเมท — ใช้ 3–5 ก./น้ำ 20 ล. ตามแมงกานีส EDTA 12.5% (JackChem) และอัตราจุลธาตุของเว็บบริษัท · ถ้ากล่องเขียนต่าง ให้แก้ตามกล่อง'},
  {g:'chel',key:'boron',name:'ไฮโดรเมทโบรอน 20%',kind:'micro',el:'B',chel:false,nut:{B:'20'},r1:'5',r2:'10',unit:'g',chem:'dot',note:'B 20% pH 7.4 ตรงกับไดโซเดียมออกตะบอเรต (แบบโซลูบอร์) — ไม่ใช่คีเลต · เพดานโบรอน 0.2% · อัตรา 5–10 ก./น้ำ 20 ล. ตามโบรอนผงในตลาด (ใช้ช่วงล่าง เพราะช่วงพอดีกับช่วงเป็นพิษของโบรอนใกล้กัน) — ฉลากไฮโดรเมทยังไม่พบ'},
- {g:'liq',key:'n1',name:'เอ็นวัน N1 16-3-3',kind:'liq',npk:'16-3-3',nut:{Fe:'0.011',Mn:'0.01',Zn:'0.012',B:'0.008',Mo:'0.01'},r1:'20',r2:'40',unit:'cc'},
- {g:'liq',key:'k1',name:'เควัน K1 3-12-15',kind:'liq',npk:'3-12-15',r1:'20',r2:'40',unit:'cc'},
- {g:'liq',key:'nx20',name:'นิวทริกซ์ 20-4-4',kind:'liq',npk:'20-4-4',r1:'100',r2:'150',unit:'cc'},
- {g:'liq',key:'nx13',name:'นิวทริกซ์ 13-13-13',kind:'liq',npk:'13-13-13',r1:'100',r2:'150',unit:'cc'},
- {g:'liq',key:'nx10',name:'นิวทริกซ์ 10-5-20',kind:'liq',npk:'10-5-20',r1:'100',r2:'150',unit:'cc'},
- {g:'liq',key:'nx4',name:'นิวทริกซ์ 4-24-24',kind:'liq',npk:'4-24-24',r1:'20',r2:'40',unit:'cc'},
- {g:'liq',key:'nx6',name:'นิวทริกซ์ 6-24-6',kind:'liq',npk:'6-24-6',r1:'20',r2:'40',unit:'cc'},
+ {g:'liq',key:'n1',name:'เอ็นวัน N1 16-3-3',kind:'liq',npk:'16-3-3',nut:{Fe:'0.011',Mn:'0.01',Zn:'0.012',B:'0.008',Mo:'0.01'},r1:'20',r2:'40',unit:'cc',note:'เว็บบริษัท: 16-3-3 + Fe 0.011 · Mn 0.010 · Zn 0.012 · B 0.008 · Mo 0.010% + กรดอะมิโน · ไม่มีคลอไรด์ · 20–40 ซีซี/น้ำ 20 ล.'},
+ {g:'liq',key:'k1',name:'เควัน K1 3-12-15',kind:'liq',npk:'3-12-15',r1:'20',r2:'40',nut:{Fe:'0.011',Mn:'0.01',Zn:'0.012',B:'0.008',Mo:'0.01'},unit:'cc',note:'เว็บบริษัท: 3-12-15 + Fe 0.011 · Mn 0.010 · Zn 0.012 · B 0.008 · Mo 0.010% + กรดอะมิโน · ไม่มีคลอไรด์ · 20–40 ซีซี/น้ำ 20 ล.'},
+ {g:'liq',key:'nx20',name:'นิวทริกซ์ 20-4-4',kind:'liq',npk:'20-4-4',r1:'100',r2:'150',unit:'cc',note:'ร้านตัวแทน (เมืองเกษตร): 100–150 ซีซี/น้ำ 20 ล. · ปุ๋ยน้ำ pH กลาง ไม่ระบุจุลธาตุบนฉลาก'},
+ {g:'liq',key:'nx13',name:'นิวทริกซ์ 13-13-13',kind:'liq',npk:'13-13-13',r1:'100',r2:'150',unit:'cc',note:'ร้านตัวแทน (เมืองเกษตร): 100–150 ซีซี/น้ำ 20 ล. · ปุ๋ยน้ำ pH กลาง ไม่ระบุจุลธาตุบนฉลาก'},
+ {g:'liq',key:'nx10',name:'นิวทริกซ์ 10-5-20',kind:'liq',npk:'10-5-20',r1:'100',r2:'150',unit:'cc',note:'ร้านตัวแทน (เมืองเกษตร): 100–150 ซีซี/น้ำ 20 ล. · ปุ๋ยน้ำ pH กลาง ไม่ระบุจุลธาตุบนฉลาก'},
+ {g:'liq',key:'nx4',name:'นิวทริกซ์ 4-24-24',kind:'liq',npk:'4-24-24',r1:'20',r2:'40',unit:'cc',note:'ร้านตัวแทน (เมืองเกษตร): 20–40 ซีซี/น้ำ 20 ล. · ไม่มีคลอไรด์ pH กลาง'},
+ {g:'liq',key:'nx6',name:'นิวทริกซ์ 6-24-6',kind:'liq',npk:'6-24-6',r1:'20',r2:'40',unit:'cc',note:'ร้านตัวแทน (เมืองเกษตร): 20–40 ซีซี/น้ำ 20 ล. · ไม่มีคลอไรด์ pH กลาง'},
  {g:'liq',key:'hical',name:'ไฮเพาเวอร์แคล',kind:'liq',nut:{CaO:'16',MgO:'1',B:'0.1'},r1:'10',r2:'20',unit:'cc',note:'ฉลากไม่บอกว่าแคลเซียมมาจากสารใด'},
- {g:'bio',key:'amp',name:'ดวงตะวันเพชร อะมิโนพืช',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc'},
- {g:'bio',key:'amr1',name:'ดวงตะวันเพชร อะมิโนข้าว บำรุงต้น',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc'},
- {g:'bio',key:'amr2',name:'ดวงตะวันเพชร อะมิโนข้าว รับรวง',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc'},
- {g:'bio',key:'amd',name:'ดวงตะวันเพชร อะมิโนทุเรียน',kind:'bio',bio:'amino',r1:'10',r2:'20',unit:'cc'},
- {g:'bio',key:'ssz',name:'ดวงตะวันเพชร ซุปเปอร์ไซส์',kind:'bio',bio:'amino',r1:'20',r2:'30',unit:'cc'},
- {g:'bio',key:'pms',name:'ดวงตะวันเพชร พลังมันส์',kind:'bio',bio:'amino',r1:'10',r2:'20',unit:'cc'},
- {g:'bio',key:'sbt',name:'ดวงตะวันเพชร ซูก้าร์บีท',kind:'bio',bio:'sugar',r1:'10',r2:'20',unit:'cc'},
- {g:'bio',key:'pro',name:'ดวงตะวันเพชร โปรชีวิต พลัส',kind:'bio',bio:'sea',r1:'10',r2:'20',unit:'cc',note:'สาหร่าย Ascophyllum nodosum และสไปรูลินา'},
+ {g:'bio',key:'amp',name:'ดวงตะวันเพชร อะมิโนพืช',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc',note:'เว็บบริษัท: กรดอะมิโนจากปลาทะเล 15 ชนิด (กลูตามิก 5% · ไกลซีน 5% · โพรลีน 4% · อะลานีน 3.5% …) · 20–40 ซีซี/น้ำ 20 ล. · ไม่ระบุ % ธาตุอาหาร'},
+ {g:'bio',key:'amr1',name:'ดวงตะวันเพชร อะมิโนข้าว บำรุงต้น',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc',note:'เว็บบริษัท: กรดอะมิโนจากปลาทะเล 15 ชนิด · 20–40 ซีซี/น้ำ 20 ล. ข้าวอายุ 20 วันขึ้นไป · ไม่ระบุ % ธาตุอาหาร'},
+ {g:'bio',key:'amr2',name:'ดวงตะวันเพชร อะมิโนข้าว รับรวง',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc',note:'เว็บบริษัท: กรดอะมิโนจากปลา + น้ำตาลโมเลกุลเดี่ยว · 20–40 ซีซี/น้ำ 20 ล. ตั้งแต่ตั้งท้องถึงเก็บเกี่ยว · ไม่ระบุ % ธาตุอาหาร'},
+ {g:'bio',key:'amd',name:'ดวงตะวันเพชร อะมิโนทุเรียน',kind:'bio',bio:'amino',r1:'10',r2:'20',unit:'cc',note:'ร้านตัวแทน (เมืองเกษตร): 10–20 ซีซี/น้ำ 20 ล. · ไม่ระบุ % ธาตุอาหาร'},
+ {g:'bio',key:'ssz',name:'ดวงตะวันเพชร ซุปเปอร์ไซส์',kind:'bio',bio:'amino',r1:'20',r2:'30',unit:'cc',note:'เว็บบริษัท: กรดอะมิโนเข้มข้นจากปลาทะเลน้ำลึก · 20–30 ซีซี/น้ำ 20 ล. ตั้งแต่ติดผลถึงเก็บเกี่ยว · ไม่ระบุ % ธาตุอาหาร'},
+ {g:'bio',key:'pms',name:'ดวงตะวันเพชร พลังมันส์',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc',note:'เว็บบริษัท: กรดอะมิโน 5,000 ppm + สารเร่งลงหัว (Tuber stimulant/PGR) 6,000 ppm · 20–40 ซีซี/น้ำ 20 ล. มันสำปะหลังอายุ 80 วันขึ้นไป · ไม่ใช่ธาตุอาหาร'},
+ {g:'bio',key:'sbt',name:'ดวงตะวันเพชร ซูก้าร์บีท',kind:'bio',bio:'sugar',r1:'10',r2:'20',unit:'cc',note:'น้ำตาลซอร์บิทอล (น้ำตาลทางด่วน) · 10–20 ซีซี/น้ำ 20 ล. ทุกระยะ · ไม่ใช่ธาตุอาหาร'},
+ {g:'bio',key:'pro',name:'ดวงตะวันเพชร โปรชีวิต พลัส',kind:'bio',bio:'sea',r1:'10',r2:'20',unit:'cc',note:'เว็บบริษัทใช้ชื่อ “โปรซีวีดพลัส”: กรดอะมิโนอิสระ 5% · สารสกัดสไปรูลินา 20% · สารสกัดสาหร่าย Ascophyllum nodosum 10% · 10–20 ซีซี/น้ำ 20 ล. · ไม่ใช่ธาตุอาหาร'},
  {g:'bio',key:'amino80',name:'ไฮโดรเมท อะมิโน 80',kind:'bio',bio:'amino',r1:'10',r2:'20',unit:'g',note:'กรดอะมิโน 80% (ย่อยด้วยเอนไซม์) ใช้ในน้ำ pH 5–6.5 · อัตรา 10–20 ก./น้ำ 20 ล. ตามผงอะมิโน 80% ในตลาด (100–200 ก./น้ำ 200 ล.) — ฉลากไฮโดรเมทยังไม่พบ'},
  {g:'bio',key:'lmet',name:'ไฮโดรเมท แอล-เมไทโอนีน',kind:'bio',bio:'amino',r1:'1',r2:'2',unit:'g',note:'กรดอะมิโนแอล-เมไทโอนีน pH 7 · อัตรา 1–2 ก./น้ำ 20 ล. = 50–100 มก./ล. ตามงานวิจัยพ่นทางใบ (หอมหัวใหญ่ Khater 2024 · อินทผลัม 2026) — ไม่พบฉลากขายในไทย'},
  {g:'bio',key:'seaweed',name:'ไฮโดรเมท ซีวีด',kind:'bio',bio:'sea',r1:'3',r2:'5',unit:'g',note:'สาหร่ายทะเลสกัดเย็น ใช้ในน้ำ pH 5–7 · อัตรา 3–5 ก./น้ำ 20 ล. ตามผงสาหร่ายสกัดในตลาด (เร่งแตกตาใช้ได้ถึง 10–15 ก.) — ฉลากไฮโดรเมทยังไม่พบ'},
- {g:'bio',key:'surf',name:'ดวงตะวันเพชร ซุปเปอร์เซอร์เฟส',kind:'adj',adj:'stick',r1:'2',r2:'3',unit:'cc',note:'สารจับใบ ใส่หลังสุด'}];
+ {g:'bio',key:'surf',name:'ดวงตะวันเพชร ซุปเปอร์เซอร์เฟส',kind:'adj',adj:'stick',r1:'2',r2:'3',unit:'cc',note:'สารจับใบ ใส่หลังสุด · 2–3 ซีซี ต่อน้ำที่ผสมยาแล้ว 20 ล.'}];
 /* สรุปสั้น: ธาตุตามฉลาก · อัตรา */
 function preSum(x){const nu=x.nut||{},a=[];if(x.npk)a.push(x.npk);
  Object.entries(nu).forEach(([e,v])=>{const lab=x.nutEl&&e==='CaO'?'Ca':x.nutEl&&e==='MgO'?'Mg':(NUT_LAB[e]||e);if(!(x.npk&&['N','P2O5','K2O'].includes(e)))a.push(lab+' '+v)});
@@ -4482,6 +4482,12 @@ function preSum(x){const nu=x.nut||{},a=[];if(x.npk)a.push(x.npk);
 const PRE_FIX=[{k:'znedta',if:p=>String(p.r1)==='20'&&String(p.r2||'20')==='20',set:{r1:'5',r2:'10'}},
  {k:'feedta',if:p=>!num(p.r1),set:{r1:'3',r2:'5'}},{k:'feeddha',if:p=>!num(p.r1),set:{r1:'3',r2:'5'}},
  {k:'mgn',if:p=>String(p.r1)==='50'&&String(p.r2)==='100',set:{r1:'30',r2:'50'}},
+ /* v83: ยึดฉลาก/เว็บบริษัท */
+ {k:'mix',if:p=>String(p.r1)==='3'&&String(p.r2)==='5',set:{r1:'5',r2:'10'}},
+ {k:'pms',if:p=>String(p.r1)==='10'&&String(p.r2)==='20',set:{r1:'20',r2:'40'}},
+ {k:'mnedta',if:p=>String(p.r1)==='2'&&String(p.r2)==='4',set:{r1:'3',r2:'5'}},
+ {k:'g18',if:p=>!p.nut||!Object.keys(p.nut).length,set:{nut:{Fe:'0.009',Mn:'0.006',Zn:'0.007',Cu:'0.007',B:'0.01',Mo:'0.009'}}},
+ {k:'k1',if:p=>!p.nut||!Object.keys(p.nut).length,set:{nut:{Fe:'0.011',Mn:'0.01',Zn:'0.012',B:'0.008',Mo:'0.01'}}},
  {k:'fedtpa',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'3',r2:'5'}},
  {k:'cuedta',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'3',r2:'5'}},
  {k:'mnedta',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'2',r2:'4'}},
@@ -4490,9 +4496,12 @@ const PRE_FIX=[{k:'znedta',if:p=>String(p.r1)==='20'&&String(p.r2||'20')==='20',
  {k:'lmet',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'1',r2:'2'}},
  {k:'seaweed',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'3',r2:'5'}},
  {k:'g18',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'50',r2:'100'}}];
+/* หมายเหตุฉลาก: เติมเมื่อยังว่าง หรือยังเป็นข้อความเดิมของแอป (ไม่ทับที่ผู้ใช้เขียนเอง) — ไม่แจ้งเตือน */
+const PRE_NOTE_OLD=['สาหร่าย Ascophyllum nodosum และสไปรูลินา','% ธาตุจากตัวแทนจำหน่าย · ละลายดีที่ pH 4–6.5','สารจับใบ ใส่หลังสุด'];
 let _preFixed=false;
 function preFixRun(){if(_preFixed||!S.products||!S.products.length)return;_preFixed=true;const done=[];
  PRE_FIX.forEach(f=>{const x=PRESET_DTWP.find(y=>y.key===f.k);S.products.filter(p=>p.pre==='dtwp:'+f.k&&f.if(p)).forEach(p=>{const q={...p,...f.set,note:x?x.note:p.note};try{save('products',q)}catch(e){}Object.assign(p,f.set,{note:q.note});done.push(p.name)})});
+ S.products.filter(p=>/^dtwp:/.test(p.pre||'')).forEach(p=>{const x=PRESET_DTWP.find(y=>'dtwp:'+y.key===p.pre);if(!x||!x.note||p.note===x.note)return;if(!p.note||PRE_NOTE_OLD.includes(p.note)||/ยังไม่พบอัตราบนฉลาก|ตามหน้าสินค้าดวงตะวันเพชร|ตามแมงกานีส EDTA 13%|ตามคอปเปอร์ EDTA 14–15% ในตลาด \(เวสโก้\/ดิสโซลวีน E-CU-15\)|เว็บบริษัท: 3–5 ก.\/น้ำ 20 ล.|กล่อง: 5–10 ก.\/น้ำ 20 ล. พ่นทุก|ตามปุ๋ยเกล็ด 18-18-18 ในตลาด/.test(p.note)){p.note=x.note;try{save('products',p)}catch(e){}}});
  if(done.length)setTimeout(()=>toast(`เติมอัตราจากข้อมูลบริษัท/ตลาด (เฉพาะตัวที่ยังว่างหรือยังเป็นค่าเดิมของแอป): ${done.join(', ')}`),300)}
 function preDoc(x,id){const K=PK[x.kind];const p={id:id||uid(),name:x.name,cat:K.cat,kind:x.kind,per:x.per||'w20',unit:x.unit||K.u,note:x.note||'',pre:'dtwp:'+x.key};
  ['npk','el','chel','bio','adj','nutEl','r1','r2','chem'].forEach(k=>{if(x[k]!=null)p[k]=x[k]});if(x.nut)p.nut={...x.nut};return p}
@@ -4683,9 +4692,17 @@ const NP_TH={N:'ไนโตรเจน',P:'ฟอสฟอรัส',K:'โพ
 const NP_INV=Object.fromEntries(Object.entries(NP_EL).map(([a,b])=>[b,a]));
 /* ธาตุในสินค้า เรียงตามความสำคัญช่วงนี้: [[ธาตุ,ระดับ]] */
 function pPriEls(p,PR){if(!PR)return [];const n=typeof pNut==='function'?pNut(p):{};return Object.entries(n).filter(([e,v])=>NP_EL[e]&&v>0).map(([e])=>[NP_EL[e],PR.W[NP_EL[e]]]).sort((a,b)=>b[1]-a[1])}
-function pPriLine(o,PR){if(!PR||o.pri==null)return '';const E=pPriEls(o.p,PR),t=priTier(o.pri);
- const els=E.length?E.slice(0,4).map(([k,l])=>`${k} ${NP_LAB[l]}`).join(' · '):'สารเสริม ไม่ใช่ธาตุอาหารหลัก';
- return `<div class="tiny tm-pri t${t}"><b>${['ไม่เน้น','เสริม','รอง','สำคัญมาก'][t]}</b> ช่วง${esc(PR.stN)} <span class="muted">· ${els}</span></div>`}
+/* ธาตุตามฉลาก — ตัวเลขและชื่อเดียวกับที่ฉลากเขียน (Mg/Ca ถ้าฉลากเขียนเป็นธาตุ, MgO/CaO ถ้าเป็นออกไซด์) ครบทุกตัว เรียงตามฉลาก */
+function pLabelEls(p){const k=pkOf(p),o=[];if(!NUT_KINDS.includes(k))return o;const npkK=k==='flake'||k==='liq',u=p.nut||{};
+ if(npkK){const n=npkP(p);if(n)[['N','N'],['P₂O₅','P'],['K₂O','K']].forEach(([l,e],i)=>{if(n[i]>0)o.push([l,n[i],e])})}
+ const NK=NUT.map(([e])=>e);Object.keys(u).filter(e=>NK.includes(e)).forEach(e=>{if(npkK&&(e==='N'||e==='P2O5'||e==='K2O'))return;const v=num(u[e]);if(!(v>0&&v<=100))return;
+  o.push([p.nutEl&&e==='CaO'?'Ca':p.nutEl&&e==='MgO'?'Mg':(NUT_LAB[e]||e),v,NP_EL[e]])});return o}
+const pctTxt=v=>(v>=1?+v.toFixed(2):v>=0.1?+v.toFixed(2):+v.toFixed(3))+'%';
+function pPriLine(o,PR){const E=pLabelEls(o.p);
+ if(!PR||o.pri==null){return E.length?`<div class="tiny tm-pri"><span class="pe-l">${E.map(([l,v])=>`<span class="pe">${l} ${pctTxt(v)}</span>`).join('')}</span></div>`:''}
+ const t=priTier(o.pri),W=PR.W;
+ const els=E.length?E.map(([l,v,k])=>{const w=k!=null?W[k]:1;return `<span class="pe w${w}">${l} ${pctTxt(v)}${w>=2?` <i>${w===3?'หลัก':'รอง'}</i>`:w===0?' <i>ไม่เน้น</i>':''}</span>`}).join(''):'<span class="muted">สารเสริม ไม่ใช่ธาตุอาหาร</span>';
+ return `<div class="tiny tm-pri t${t}"><b>${['ไม่เน้น','เสริม','รอง','สำคัญมาก'][t]}</b> ช่วง${esc(PR.stN)}<span class="pe-l">${els}</span></div>`}
 /* กล่อง “ธาตุที่พืชต้องการช่วงนี้” ในผลวิเคราะห์ */
 function nutNeedHTML(M,X,N){const PR=M.PR;if(!PR)return '';const by=l=>NP_K.filter(k=>PR.W[k]===l);
  const has=k=>{const e=NP_INV[k];return N&&N.T[e]&&N.T[e].g>0?N.T[e].g:0};
