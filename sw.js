@@ -1,5 +1,5 @@
 // เก็บไฟล์แอปไว้ในเครื่อง เพื่อเปิดได้แม้สัญญาณอ่อน (ภาพดาวเทียมยังต้องใช้เน็ต)
-const CACHE='drone-ledger-v86';
+const CACHE='drone-ledger-v87';
 const FILES=['./','index.html','leaflet.js','thgeo.js','chart.umd.js','firebase-config.js','firebase-app-compat.js','firebase-auth-compat.js','firebase-firestore-compat.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 // ติดตั้ง: เก็บทีละไฟล์ ไฟล์ไหนโหลดไม่ได้ก็ข้ามไป ไม่ให้ไฟล์เดียวทำให้ทั้งแอปเปิดออฟไลน์ไม่ได้
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});

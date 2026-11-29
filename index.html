@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>รุ่งเรือง เรื่องไร่ · สมุดบัญชีโดรนเกษตร</title>
+<title>โดรนเกษตรคำชะอี · สมุดบัญชี</title>
+<meta name="apple-mobile-web-app-title" content="โดรนเกษตรคำชะอี">
 <meta name="theme-color" content="#16301f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -825,7 +826,7 @@ mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 details summary{cursor:pointer}
 @media (max-width:900px){#mapwrap{grid-template-columns:1fr}#mapbox{height:60vh;min-height:340px}#mapdetail{max-height:none}.gs{padding-top:2px}}
 
-/* ===== แบรนด์ รุ่งเรือง เรื่องไร่ ===== */
+/* ===== แบรนด์ โดรนเกษตรคำชะอี ===== */
 :root{--gold1:#fff1a8;--gold2:#f4c02f;--gold3:#c07a10;--dg:#0f3d22}
 .side{background:linear-gradient(180deg,#0f3d22 0%,#14492a 60%,#0d331d 100%);border-right:3px solid transparent;border-image:linear-gradient(180deg,#f4c02f,#c07a10 60%,transparent) 1}
 .brand{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:6px 6px 16px;margin-bottom:6px;border-bottom:1px solid rgba(244,192,47,.25)}
@@ -1128,6 +1129,17 @@ table.tx{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .ah-t{flex:1;min-width:0;color:#fff}
 .ah-hi{font-family:var(--fd);font-weight:600;font-size:15.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ah-s{font-size:12px;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ชื่อกิจการสองสี: คำบอกงาน ขาวนวล + ชื่อเฉพาะ ทองไล่เฉดแบบตราสัญลักษณ์ */
+.bm{font-family:var(--fd);font-weight:700;white-space:nowrap}
+.bm-a{color:#F3F9F4}
+.bm-b{background:linear-gradient(180deg,#FFF4C2 0%,#F8D257 45%,#DB9A22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.16em .08em 0 .03em;margin:-.16em -.08em 0 0}
+.ah-bmw{font-size:clamp(14px,calc((100vw - 206px) / 8.3),23px);line-height:1.2;letter-spacing:-.2px;padding-top:3px;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:400px){.ah-pn{display:none}}
+/* เงาจางหลังชื่อ ให้อ่านชัดบนภาพทุ่งนา-สวน โดยภาพยังเห็นทางขวา */
+.ah-in::before{content:'';position:absolute;left:0;top:0;bottom:0;width:72%;background:radial-gradient(120% 140% at 18% 50%,rgba(8,32,19,.55),rgba(8,32,19,0) 70%);pointer-events:none}
+.ah-in>*{position:relative}
+.bm-ah{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+.bm-sm{font-weight:600}.bm-sm .bm-a{color:inherit}
 .ahb{position:relative;width:34px;height:34px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
 .ahb svg{width:20px;height:20px}.ahb:active{transform:scale(.94);background:rgba(255,255,255,.24)}
 .ahb-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#EF4444;color:#fff;font-style:normal;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid #14532D}
@@ -1695,7 +1707,7 @@ h3{font-size:16px;font-weight:700}
 .fcov b.wv{color:#B45309}.fcov b.bv{color:#B91C1C}
 .bres-row{display:flex;gap:10px;align-items:center;margin:6px 0 8px}.bres-pic{width:96px;flex:none}.bres-tx{font-size:13px;line-height:1.55;color:#3F3416;min-width:0}.bres-k{font-size:13px}.bres-k.mid{color:#6FA65A}.bres-k.edg{color:#B4532A}.bres-src{margin-top:4px;font-size:13px}.bres-src summary{cursor:pointer;color:#6B5B3A}
 .bres-ord{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:2px 0 6px;font-size:12.5px}.bres-ord>span{color:#6B5B3A}
-.boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#16301f;color:#E8F2EA;padding:24px}.boot-in{display:flex;flex-direction:column;align-items:center;width:min(320px,86vw);animation:btIn .5s ease-out both}.boot-art{width:100%;max-width:280px;overflow:visible}.bt-field path{fill:none;stroke:#6FA65A;stroke-width:2;stroke-linecap:round}.bt-drone{animation:btBob 2.4s ease-in-out infinite}.bt-rot{transform-box:fill-box;transform-origin:center;animation:btSpin .14s linear infinite}.bt-rot.r2{animation-delay:-.07s}.bt-disc{transform-box:fill-box;transform-origin:center;animation:btSpin .3s linear infinite}.bt-seed{fill:#FFD47E;opacity:0;animation:btSeed 1.75s ease-in infinite}.boot-brand{margin-top:14px;font-size:26px;font-weight:800;color:#FFD47E;letter-spacing:.2px}.boot-sub{font-size:15px;color:#B9D3C1;margin-top:2px}.boot-bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:22px}.boot-bar i{display:block;width:40%;height:100%;border-radius:4px;background:#FFD47E;animation:btBar 1.3s ease-in-out infinite}.boot-msg{font-size:13.5px;color:#9EBEA9;margin-top:10px}@keyframes btIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes btBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes btSpin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}@keyframes btSeed{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}85%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),52px)}}@keyframes btBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){.bt-drone,.bt-rot,.bt-disc,.boot-in{animation:none}.bt-seed{animation:none;opacity:.8}.boot-bar i{animation:none;width:100%;opacity:.5}}.ld-spin{width:28px;height:28px;margin:0 auto 10px;border-radius:50%;border:3px solid #D8E6DC;border-top-color:#2F6B45;animation:ldSpin .8s linear infinite}@keyframes ldSpin{to{transform:rotate(360deg)}}
+.boot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#16301f;color:#E8F2EA;padding:24px}.boot-in{display:flex;flex-direction:column;align-items:center;width:min(320px,86vw);animation:btIn .5s ease-out both}.boot-art{width:100%;max-width:280px;overflow:visible}.bt-field path{fill:none;stroke:#6FA65A;stroke-width:2;stroke-linecap:round}.bt-drone{animation:btBob 2.4s ease-in-out infinite}.bt-rot{transform-box:fill-box;transform-origin:center;animation:btSpin .14s linear infinite}.bt-rot.r2{animation-delay:-.07s}.bt-disc{transform-box:fill-box;transform-origin:center;animation:btSpin .3s linear infinite}.bt-seed{fill:#FFD47E;opacity:0;animation:btSeed 1.75s ease-in infinite}.boot-brand{margin-top:14px;font-family:'Bai Jamjuree','Anuphan',sans-serif;font-size:27px;font-weight:700;color:#FFD47E;letter-spacing:-.2px}.boot-brand .bm-a{color:#F3F9F4}.boot-brand .bm-b{background:linear-gradient(180deg,#FFF4C2 0%,#F8D257 45%,#DB9A22 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding:.16em .08em 0 .03em}.boot-sub{font-size:15px;color:#B9D3C1;margin-top:2px}.boot-bar{width:160px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:22px}.boot-bar i{display:block;width:40%;height:100%;border-radius:4px;background:#FFD47E;animation:btBar 1.3s ease-in-out infinite}.boot-msg{font-size:13.5px;color:#9EBEA9;margin-top:10px}@keyframes btIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes btBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes btSpin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.2)}}@keyframes btSeed{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}85%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),52px)}}@keyframes btBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}@media (prefers-reduced-motion:reduce){.bt-drone,.bt-rot,.bt-disc,.boot-in{animation:none}.bt-seed{animation:none;opacity:.8}.boot-bar i{animation:none;width:100%;opacity:.5}}.ld-spin{width:28px;height:28px;margin:0 auto 10px;border-radius:50%;border:3px solid #D8E6DC;border-top-color:#2F6B45;animation:ldSpin .8s linear infinite}@keyframes ldSpin{to{transform:rotate(360deg)}}
 .bud-act{margin:10px 0 8px}.bud-act .hud-f b{color:#FFD27A}.bud-det{margin-top:8px}.bud-det>summary{color:#3d6b52;font-weight:600}
 .bud-new{margin:8px 0}
 </style>
@@ -1704,7 +1716,7 @@ h3{font-size:16px;font-weight:700}
 <div class="app">
   <aside class="side" id="side"></aside>
   <main><div class="mbar" id="mbar"></div><div class="gs"><div class="cb"><input class="cb-in" id="gs-in" data-cb="global" placeholder="ค้นหาลูกค้า แปลง ตำบล สาร ยี่ห้อ ศัตรูพืช หรือเมนู…  ( / )" autocomplete="off" spellcheck="false"><div class="cb-list hidden"></div></div></div>
-   <div id="view"><div class="boot" role="status" aria-label="กำลังเปิดสมุดบัญชี"><div class="boot-in"><svg class="boot-art" viewBox="0 0 200 150" aria-hidden="true"><g class="bt-field"><path d="M22 140 q-3 -8 -7 -10 M22 140 q2 -9 6 -11 M22 140 v-12" /><path d="M36 140 q-3 -8 -7 -10 M36 140 q2 -9 6 -11 M36 140 v-12" /><path d="M50 140 q-3 -8 -7 -10 M50 140 q2 -9 6 -11 M50 140 v-12" /><path d="M64 140 q-3 -8 -7 -10 M64 140 q2 -9 6 -11 M64 140 v-12" /><path d="M78 140 q-3 -8 -7 -10 M78 140 q2 -9 6 -11 M78 140 v-12" /><path d="M92 140 q-3 -8 -7 -10 M92 140 q2 -9 6 -11 M92 140 v-12" /><path d="M106 140 q-3 -8 -7 -10 M106 140 q2 -9 6 -11 M106 140 v-12" /><path d="M120 140 q-3 -8 -7 -10 M120 140 q2 -9 6 -11 M120 140 v-12" /><path d="M134 140 q-3 -8 -7 -10 M134 140 q2 -9 6 -11 M134 140 v-12" /><path d="M148 140 q-3 -8 -7 -10 M148 140 q2 -9 6 -11 M148 140 v-12" /><path d="M162 140 q-3 -8 -7 -10 M162 140 q2 -9 6 -11 M162 140 v-12" /><path d="M176 140 q-3 -8 -7 -10 M176 140 q2 -9 6 -11 M176 140 v-12" /></g><g class="bt-seeds"><ellipse class="bt-seed" cx="97" cy="86" rx="1.6" ry="2.4" style="--dx:-14px;animation-delay:0s"/><ellipse class="bt-seed" cx="103" cy="86" rx="1.6" ry="2.4" style="--dx:12px;animation-delay:0.25s"/><ellipse class="bt-seed" cx="99" cy="86" rx="1.6" ry="2.4" style="--dx:-6px;animation-delay:0.5s"/><ellipse class="bt-seed" cx="101" cy="86" rx="1.6" ry="2.4" style="--dx:18px;animation-delay:0.75s"/><ellipse class="bt-seed" cx="98" cy="86" rx="1.6" ry="2.4" style="--dx:-20px;animation-delay:1.0s"/><ellipse class="bt-seed" cx="102" cy="86" rx="1.6" ry="2.4" style="--dx:6px;animation-delay:1.25s"/><ellipse class="bt-seed" cx="100" cy="86" rx="1.6" ry="2.4" style="--dx:-2px;animation-delay:1.5s"/></g><g class="bt-drone"><line x1="40" y1="52" x2="160" y2="52" stroke="#9EBEA9" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="52" x2="40" y2="44" stroke="#9EBEA9" stroke-width="3"/><line x1="160" y1="52" x2="160" y2="44" stroke="#9EBEA9" stroke-width="3"/><ellipse class="bt-rot" cx="40" cy="42" rx="26" ry="2.6" fill="#E8F2EA"/><ellipse class="bt-rot r2" cx="160" cy="42" rx="26" ry="2.6" fill="#E8F2EA"/><circle cx="40" cy="43" r="3" fill="#FFD47E"/><circle cx="160" cy="43" r="3" fill="#FFD47E"/><rect x="82" y="44" width="36" height="16" rx="6" fill="#E8F2EA"/><path d="M88 60 h24 l-4 16 h-16 z" fill="#F5F0E1"/><ellipse class="bt-disc" cx="100" cy="80" rx="9" ry="2.2" fill="#FFD47E"/><path d="M80 60 l-10 22 M120 60 l10 22 M64 82 h12 M124 82 h12" stroke="#9EBEA9" stroke-width="2.4" stroke-linecap="round" fill="none"/></g></svg><div class="boot-brand">รุ่งเรือง เรื่องไร่</div><div class="boot-sub">สมุดบัญชีโดรนเกษตร</div><div class="boot-bar"><i></i></div><div class="boot-msg">กำลังเปิดสมุดบัญชี…</div></div></div></div>
+   <div id="view"><div class="boot" role="status" aria-label="กำลังเปิดสมุดบัญชี"><div class="boot-in"><svg class="boot-art" viewBox="0 0 200 150" aria-hidden="true"><g class="bt-field"><path d="M22 140 q-3 -8 -7 -10 M22 140 q2 -9 6 -11 M22 140 v-12" /><path d="M36 140 q-3 -8 -7 -10 M36 140 q2 -9 6 -11 M36 140 v-12" /><path d="M50 140 q-3 -8 -7 -10 M50 140 q2 -9 6 -11 M50 140 v-12" /><path d="M64 140 q-3 -8 -7 -10 M64 140 q2 -9 6 -11 M64 140 v-12" /><path d="M78 140 q-3 -8 -7 -10 M78 140 q2 -9 6 -11 M78 140 v-12" /><path d="M92 140 q-3 -8 -7 -10 M92 140 q2 -9 6 -11 M92 140 v-12" /><path d="M106 140 q-3 -8 -7 -10 M106 140 q2 -9 6 -11 M106 140 v-12" /><path d="M120 140 q-3 -8 -7 -10 M120 140 q2 -9 6 -11 M120 140 v-12" /><path d="M134 140 q-3 -8 -7 -10 M134 140 q2 -9 6 -11 M134 140 v-12" /><path d="M148 140 q-3 -8 -7 -10 M148 140 q2 -9 6 -11 M148 140 v-12" /><path d="M162 140 q-3 -8 -7 -10 M162 140 q2 -9 6 -11 M162 140 v-12" /><path d="M176 140 q-3 -8 -7 -10 M176 140 q2 -9 6 -11 M176 140 v-12" /></g><g class="bt-seeds"><ellipse class="bt-seed" cx="97" cy="86" rx="1.6" ry="2.4" style="--dx:-14px;animation-delay:0s"/><ellipse class="bt-seed" cx="103" cy="86" rx="1.6" ry="2.4" style="--dx:12px;animation-delay:0.25s"/><ellipse class="bt-seed" cx="99" cy="86" rx="1.6" ry="2.4" style="--dx:-6px;animation-delay:0.5s"/><ellipse class="bt-seed" cx="101" cy="86" rx="1.6" ry="2.4" style="--dx:18px;animation-delay:0.75s"/><ellipse class="bt-seed" cx="98" cy="86" rx="1.6" ry="2.4" style="--dx:-20px;animation-delay:1.0s"/><ellipse class="bt-seed" cx="102" cy="86" rx="1.6" ry="2.4" style="--dx:6px;animation-delay:1.25s"/><ellipse class="bt-seed" cx="100" cy="86" rx="1.6" ry="2.4" style="--dx:-2px;animation-delay:1.5s"/></g><g class="bt-drone"><line x1="40" y1="52" x2="160" y2="52" stroke="#9EBEA9" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="52" x2="40" y2="44" stroke="#9EBEA9" stroke-width="3"/><line x1="160" y1="52" x2="160" y2="44" stroke="#9EBEA9" stroke-width="3"/><ellipse class="bt-rot" cx="40" cy="42" rx="26" ry="2.6" fill="#E8F2EA"/><ellipse class="bt-rot r2" cx="160" cy="42" rx="26" ry="2.6" fill="#E8F2EA"/><circle cx="40" cy="43" r="3" fill="#FFD47E"/><circle cx="160" cy="43" r="3" fill="#FFD47E"/><rect x="82" y="44" width="36" height="16" rx="6" fill="#E8F2EA"/><path d="M88 60 h24 l-4 16 h-16 z" fill="#F5F0E1"/><ellipse class="bt-disc" cx="100" cy="80" rx="9" ry="2.2" fill="#FFD47E"/><path d="M80 60 l-10 22 M120 60 l10 22 M64 82 h12 M124 82 h12" stroke="#9EBEA9" stroke-width="2.4" stroke-linecap="round" fill="none"/></g></svg><div class="boot-brand"><span class="bm-a">โดรนเกษตร</span><span class="bm-b">คำชะอี</span></div><div class="boot-sub">สมุดบัญชีงานพ่น</div><div class="boot-bar"><i></i></div><div class="boot-msg">กำลังเปิดสมุดบัญชี…</div></div></div></div>
    <div id="mapwrap" class="hidden"><div id="mapbox"></div><div id="mapdetail"></div></div></main>
 </div>
 <nav class="bottom" id="bottom"></nav>
@@ -1734,7 +1746,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v86';
+const APP_VER='v87';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2200,7 +2212,7 @@ function stageFromPlot(plot,dateIso){
 /* =========================================================
    ส่วนที่ 3: การเก็บข้อมูล (ฐานข้อมูลบนคลาวด์ / สำรองในเครื่อง)
    ========================================================= */
-const DEFAULTS={biz:'รุ่งเรือง เรื่องไร่',tagline:'เกษตรก้าวไกล ด้วยเทคโนโลยีโดรน',slogan:'บินด้วยเทคโนโลยี ดูแลพืชผล สร้างความมั่งคั่ง',area:'อำเภอคำชะอี และใกล้เคียง จังหวัดมุกดาหาร',pilot:'',phone:'099-978-9187',region:'northeast',tank:50,droneCost:0,startDate:'',
+const DEFAULTS={biz:'โดรนเกษตรคำชะอี',tagline:'เกษตรก้าวไกล ด้วยเทคโนโลยีโดรน',slogan:'บินด้วยเทคโนโลยี ดูแลพืชผล สร้างความมั่งคั่ง',area:'อำเภอคำชะอี และใกล้เคียง จังหวัดมุกดาหาร',pilot:'',phone:'099-978-9187',region:'northeast',tank:50,droneCost:0,startDate:'',
  prices:{spray:70,foliar:70,herb:70,fert:50,seed:50,other:0},orchard:{spray:100,foliar:100,herb:80,fert:70,seed:0,other:0}};
 const COLLS=['jobs','expenses','customers','plots','products','team'];
 const S={jobs:[],expenses:[],customers:[],plots:[],products:[],team:[],settings:clone(DEFAULTS)};
@@ -2208,7 +2220,7 @@ let backend='loading', DB=null, dbNote='', readOnly=false, localHasData=false;
 const LS_KEY='droneLedger.v1';
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'null')}catch(e){return null}}
 function lsSet(){try{localStorage.setItem(LS_KEY,JSON.stringify({jobs:S.jobs,expenses:S.expenses,customers:S.customers,plots:S.plots,products:S.products,team:S.team,settings:S.settings}))}catch(e){}}
-function mergeSettings(s){const o=clone(DEFAULTS);Object.assign(o,s||{});if(!o.biz||o.biz==='โดรนเกษตรรับจ้าง'){o.biz=DEFAULTS.biz;if(!s?.phone)o.phone=DEFAULTS.phone;if(!s||s.region==='east')o.region=DEFAULTS.region}['tagline','slogan','area'].forEach(k=>{if(o[k]==null)o[k]=DEFAULTS[k]});o.prices={...DEFAULTS.prices,...(s?.prices||{})};o.orchard={...DEFAULTS.orchard,...(s?.orchard||{})};return o}
+function mergeSettings(s){const o=clone(DEFAULTS);Object.assign(o,s||{});/* เปลี่ยนชื่อกิจการเป็น โดรนเกษตรคำชะอี ครั้งเดียว (ถ้าภายหลังตั้งชื่อเดิมกลับเอง จะไม่เปลี่ยนซ้ำ) */if(o.biz==='รุ่งเรือง เรื่องไร่'&&!o.bizV86){o.biz='โดรนเกษตรคำชะอี';o.bizV86=1}if(!o.biz||o.biz==='โดรนเกษตรรับจ้าง'){o.biz=DEFAULTS.biz;if(!s?.phone)o.phone=DEFAULTS.phone;if(!s||s.region==='east')o.region=DEFAULTS.region}['tagline','slogan','area'].forEach(k=>{if(o[k]==null)o[k]=DEFAULTS[k]});o.prices={...DEFAULTS.prices,...(s?.prices||{})};o.orchard={...DEFAULTS.orchard,...(s?.orchard||{})};return o}
 
 /* ---------- Firebase (เวอร์ชัน GitHub / เว็บทั่วไป) ---------- */
 let FB=null,FBMODE=false,FBERR='';
@@ -2280,7 +2292,7 @@ function shareCard(){
  <div class="tiny muted" style="margin-top:8px">“เปลี่ยนลิงก์ใหม่” = ลิงก์เก่าใช้กับเครื่องใหม่ไม่ได้อีก (เครื่องที่เข้าแล้วยังใช้ได้ จนกว่าจะกด “ยกเลิกสิทธิ์”)</div>`}
 function renderJoin(inv){
  renderNav();document.body.classList.add('is-login');
- $('#view').innerHTML=`<div class="login"><div class="lg-card">${sideArt('lg')}<div class="lg-b">${emblem('lg')}<h1>${esc(S.settings.biz||'รุ่งเรือง เรื่องไร่')}</h1><div class="sub">คุณได้รับลิงก์เข้าใช้สมุดบัญชีโดรนเกษตร</div>
+ $('#view').innerHTML=`<div class="login"><div class="lg-card">${sideArt('lg')}<div class="lg-b">${emblem('lg')}<h1>${esc(S.settings.biz||'โดรนเกษตรคำชะอี')}</h1><div class="sub">คุณได้รับลิงก์เข้าใช้สมุดบัญชีโดรนเกษตร</div>
  <div class="note ${inv.role==='view'?'info':'ok'} small" style="margin-top:12px;text-align:left">${inv.role==='view'?'👁 สิทธิ์ <b>ดูอย่างเดียว</b> — ดูงาน คิว รายรับรายจ่ายได้ แต่แก้ไขไม่ได้':'✏️ สิทธิ์ <b>ดูและแก้ไขได้</b> — จดงาน คิว รายรับรายจ่ายได้'}</div>
  ${FBERR?`<div class="note bad small" style="margin-top:8px">${esc(FBERR)}</div>`:''}
  <div class="field" style="margin-top:12px;text-align:left"><label>ตั้งชื่อเครื่องนี้ (ให้เจ้าของรู้ว่าเป็นใคร)</label><input id="jn-name" placeholder="เช่น มือถือบอย, แท็บเล็ตที่บ้าน" value="${esc(devLabel())}"></div>
@@ -2292,7 +2304,7 @@ function renderJoin(inv){
 }
 function renderLogin(){
  renderNav();document.body.classList.add('is-login');
- $('#view').innerHTML=`<div class="login"><div class="lg-card">${sideArt('lg')}<div class="lg-b">${emblem('lg')}<h1>${esc(S.settings.biz||'รุ่งเรือง เรื่องไร่')}</h1><div class="sub">สมุดบัญชีโดรนเกษตร · บันทึกบนคลาวด์ ใช้ได้ทุกเครื่อง</div>
+ $('#view').innerHTML=`<div class="login"><div class="lg-card">${sideArt('lg')}<div class="lg-b">${emblem('lg')}<h1>${esc(S.settings.biz||'โดรนเกษตรคำชะอี')}</h1><div class="sub">สมุดบัญชีโดรนเกษตร · บันทึกบนคลาวด์ ใช้ได้ทุกเครื่อง</div>
  ${FBERR?`<div class="note bad small" style="margin-top:12px">${esc(FBERR)}</div>`:''}
  <form id="pw-form" class="pwf" onsubmit="return false"><div class="field"><label>ชื่อผู้ใช้</label><input id="pw-user" autocomplete="username" inputmode="numeric" autocapitalize="off" spellcheck="false"></div>
  <div class="field"><label>รหัสผ่าน</label><input id="pw-pass" type="password" autocomplete="current-password"></div>
@@ -4914,11 +4926,18 @@ function notifs(){
 const notifCount=()=>notifs().filter(n=>n.hot).length;
 
 /* ---------- แถบหัวแอป + เมนูล่าง ---------- */
+/* ชื่อกิจการแบบสองสี: คำบอกงาน (โดรนเกษตร) สีขาวนวล + ชื่อเฉพาะ สีทอง · ชื่อที่มีวรรค แยกที่วรรคแรก */
+function brandParts(name){const n=String(name||'').trim();if(!n)return ['',''];const i=n.search(/\s/);if(i>0)return [n.slice(0,i),n.slice(i+1).trim()];
+ for(const k of ['โดรนเกษตร','โดรน']){if(n.startsWith(k)&&n.length>k.length)return [k,n.slice(k.length)]}return [n,'']}
+const brandMark=(name,cls='')=>{const [a,b]=brandParts(name);return `<span class="bm ${cls}"><span class="bm-a">${esc(a)}</span>${b?`<span class="bm-b">${esc(b)}</span>`:''}</span>`};
 function appHeader(){
- const st=S.settings,n=notifCount();const v=UI.view;
- const title=v==='home'?`สวัสดีครับ, ${esc(st.pilot||'นักบินโดรน')} 👋`:esc((VIEWS.find(x=>x[0]===v)||[,''])[1]);
+ const st=S.settings,n=notifCount();const v=UI.view,home=v==='home',ro=READONLY?'👁 ดูอย่างเดียว · ':'';
+ /* หน้าหลัก: ชื่อกิจการเป็นหัวเรื่อง + คำทักทาย/วันที่ · หน้าอื่น: ชื่อหน้า + ชื่อกิจการตัวเล็ก */
+ const nb=String(st.biz||'').replace(/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\s]/g,'').length,sc=nb>14?Math.max(0.62,13.6/nb):1;/* ชื่อยาวกว่า ~14 ตัว ย่อขนาดให้พอดีแถบ */
+ const head=home?`<div class="ah-hi ah-bmw"${sc<1?` style="font-size:calc(clamp(14px,calc((100vw - 206px) / 8.3),23px) * ${sc.toFixed(3)})"`:''}>${brandMark(st.biz,'bm-ah')}</div><div class="ah-s">${ro}สวัสดีครับ<span class="ah-pn"> ${esc(st.pilot||'นักบินโดรน')}</span> 👋 · ${fdate(today())}</div>`
+  :`<div class="ah-hi">${esc((VIEWS.find(x=>x[0]===v)||[,''])[1])}</div><div class="ah-s">${ro}${brandMark(st.biz,'bm-sm')}</div>`;
  return `<div class="ah">${sideArt('m')}<div class="ah-in"><button class="ah-logo" data-act="tab" data-v="home" aria-label="หน้าหลัก">${emblem('ah')}</button>
-  <div class="ah-t"><div class="ah-hi">${title}</div><div class="ah-s">${READONLY?'👁 ดูอย่างเดียว · ':''}${esc(st.biz||'')}${v==='home'?' · '+fdate(today()):''}</div></div>
+  <div class="ah-t">${head}</div>
   ${v==='home'?'':`<button class="ahb" data-act="gsToggle" aria-label="ค้นหา">${IC.search}</button>`}
   <button class="ahb" data-act="vcMic" aria-label="สั่งด้วยเสียง">${IC.mic}</button>
   <button class="ahb" data-act="bell" aria-label="แจ้งเตือน">${IC.bell}${n?`<i class="ahb-n">${n>9?'9+':n}</i>`:''}</button>
