@@ -1746,7 +1746,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v87';
+const APP_VER='v88';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2487,7 +2487,7 @@ const jobFields=j=>[custById(j.customerId)?.name,plotById(j.plotId)?.name,plotBy
 
 let CBS=null;
 const CBP={}; // ผู้ให้รายการแนะนำของแต่ละช่อง
-function cbOpen(inp){const prov=CBP[inp.dataset.cb];if(!prov)return;const items=(prov.items(inp,inp.value)||[]).slice(0,40);
+function cbOpen(inp){const prov=CBP[inp.dataset.cb];if(!prov)return;const items=(prov.items(inp,inp.value)||[]).slice(0,prov.max||40);
  const list=inp.parentElement.querySelector('.cb-list');if(!list)return;if(!items.length&&!String(inp.value||'').trim()){list.classList.add('hidden');if(CBS&&CBS.inp===inp)CBS=null;return}
  const auto=!prov.noAuto; // noAuto: ไม่เลือกรายการแรกให้เอง กด Enter/เสร็จ = ใช้ตามที่พิมพ์
  list.innerHTML=items.length?items.map((it,k)=>`<div class="cb-item ${auto&&k===0?'on':''}" data-k="${k}">${it.html}</div>`).join(''):`<div class="cb-empty">ไม่พบ “${esc(inp.value)}” ลองพิมพ์คำอื่นหรือสะกดใหม่</div>`;
@@ -4071,7 +4071,7 @@ function openProd(p,opt){
  F._toMix=opt&&opt.toMix?1:0;F._fromStar=opt&&opt.fromStar?1:0;
  const ch=(k,v,lab)=>`<button type="button" class="fchip ${String(F[k])===String(v)?'on':''}" data-act="pfSet" data-k="${k}" data-v="${v}">${lab}</button>`;
  const body=()=>{const k=F.kind,K=PK[k];let sp='';
-  if(K.pest)sp=`<div class="field"><label>สารสำคัญ</label><select data-e="activeId" data-rer="1"><option value="">— เลือก —</option>${CHEM.filter(c=>c.cat===K.cat).map(c=>`<option value="${c.id}" ${F.activeId===c.id?'selected':''}>${esc(c.th)} (${esc(c.g)})</option>`).join('')}<option value="__custom" ${F.activeId==='__custom'?'selected':''}>อื่นๆ</option></select></div>
+  if(K.pest)sp=`<div class="field"><label>สารสำคัญ (พิมพ์ค้นหา)</label>${cbHTML('pfact',pfActLabel(),'🔍 พิมพ์ชื่อสาร ยี่ห้อ ศัตรูพืช หรือกลุ่ม เช่น 3A','enterkeyhint="search" autocorrect="off" autocapitalize="off" name="pfa'+uid().slice(-4)+'"')}</div>
    ${F.activeId==='__custom'?`<div class="grid g2"><div class="field"><label>ชื่อสารสำคัญ</label><input data-e="active" value="${esc(F.active)}"></div><div class="field"><label>กลุ่ม (เลข IRAC/FRAC/HRAC)</label><input data-e="g" data-rer="1" value="${esc(F.g)}"></div></div>`:''}
    ${gInfoHTML(K.cat,gOfP(F),F.activeId&&F.activeId!=='__custom'?F.activeId:'')}
    <div class="field"><label>สูตร (ตัวอักษรท้ายชื่อบนขวด)</label><div class="fstg">${PFORMS.map(f=>ch('form',f,fLab(f))).join('')}</div>${formDetect(F.name)&&!F.form?`<div class="tiny muted">จากชื่อน่าจะเป็น ${formDetect(F.name)}</div>`:''}</div>
@@ -4098,6 +4098,13 @@ function openProd(p,opt){
  <div class="sh-f">${!isNew?'<button class="btn danger" data-act="delProd" style="margin-right:auto">ลบ</button>':''}<button class="btn" data-act="close">ยกเลิก</button><button class="btn primary" data-act="saveProd">บันทึก</button></div>`,true);
  F._body=body;F._live=()=>{const c=$('#pf-calc');if(c)c.innerHTML=pfCalcHTML()};
 }
+const pfActLabel=()=>{if(!F)return '';if(F.activeId==='__custom')return 'อื่นๆ (ไม่มีในรายการ)';const c=CHEMMAP[F.activeId];return c?`${c.th} (${c.g})`:''};
+CBP.pfact={max:120,items:(inp,q)=>{if(!F)return[];const K=PK[F.kind];if(!K||!K.pest)return[];q=String(q||'').trim();if(q===pfActLabel())q='';
+  const list=CHEM.filter(c=>c.cat===K.cat),r=q?fzRank(list,q,chemFields,60):list;
+  const out=r.map(c=>({c,html:`<b>${hl(c.th,q)}</b> <span class="badge b-${c.cat}">${esc(gLabel(c.cat,c.g)||c.g)}</span><div class="tiny muted">${hl(c.en,q)}${(TG[c.id]||[]).length?' · ใช้กับ: '+hl((TG[c.id]||[]).slice(0,5).join(', '),q):''}${TN[c.id]?' · เช่น '+hl(TN[c.id],q):''}</div>`}));
+  out.push(q?{custom:q,html:`<b>อื่นๆ ใช้ชื่อที่พิมพ์ “${esc(q)}”</b> <span class="tiny muted">(สารที่ไม่มีในรายการ ใส่กลุ่มเองได้)</span>`}:{custom:'',html:'<b>อื่นๆ</b> <span class="tiny muted">(สารที่ไม่มีในรายการ)</span>'});return out},
+ pick:(inp,it)=>{if(!F)return;if(it.c){F.activeId=it.c.id;F.active=it.c.th;F.g=it.c.g}else{F.activeId='__custom';F.active=it.custom||'';F.g=''}pfRe();if(F._live)F._live()},
+ reset:inp=>{inp.value=pfActLabel()}};
 const pfRe=()=>{const b=$('#pf');if(b&&F&&F._body){const y=b.scrollTop;b.innerHTML=F._body();b.scrollTop=y}};
 Object.assign(ACT,{
  pfKind:a=>{const k=a.dataset.k;if(!PK[k]||!F)return;const oc=F.cat;if(F.kind!==k)delete F.chem;F.kind=k;F.cat=PK[k].cat;if(oc!==F.cat){F.activeId='';F.form=''}if(!F._uT)F.unit=PK[k].u;if(k==='micro'&&F.chel==null)F.chel=true;F.el=(k==='micro'&&!MICRO_EL[F.el])||((k==='sec'||k==='secE')&&!SEC_EL[F.el])?'':F.el;pfRe()},
