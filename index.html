@@ -1746,7 +1746,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v89';
+const APP_VER='v90';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3705,7 +3705,7 @@ const MICRO_EL={Zn:'สังกะสี',Fe:'เหล็ก',Mn:'แมงก
 const SEC_EL={Ca:'แคลเซียม',Mg:'แมกนีเซียม',S:'กำมะถัน'};
 const ADJ_T={stick:'จับใบ/แผ่กระจาย',ph:'ปรับ pH/น้ำกระด้าง',foam:'ลดฟอง',drift:'ลดการปลิว'};
 const BIO_T={amino:'อะมิโน',sugar:'น้ำตาล',sea:'สาหร่าย',humic:'ฮิวมิก/ฟุลวิก',horm:'ฮอร์โมน'};
-const PFORMS=['WG','WP','SP','SC','CS','SE','EW','ME','OD','EC','OIL','SL'];/* เรียงตามลำดับเทลงถัง (FORMS.ord) */
+const PFORMS=['WP','WG','SG','SP','SC','CS','SL','EW','SE','ME','EC','OD','OIL'];/* เรียงตามลำดับเทลงถัง (FORMS.ord) */
 const MULTS=[[4,'ข้าว พืชไร่ ผัก'],[10,'ไม้ผล'],[15,'ไม้ผลใหญ่'],[20,'ทรงพุ่มทึบมาก']];
 const pkOf=p=>p&&p.kind&&PK[p.kind]?p.kind:({ins:'ins',fun:'fun',her:'her',pgr:'bio',adj:'adj'})[p&&p.cat]||'flake';
 const pUnit=p=>p.unit||PK[pkOf(p)].u;
@@ -3739,7 +3739,7 @@ function pCap(p,sens){const k=pkOf(p),K=PK[k];if(num(p.cap)>0)return num(p.cap);
  if(sens&&(pIsSalt(p)||k==='secE'))c=Math.min(c,1);return c}
 function pForm(p){const k=pkOf(p),K=PK[k],f=p.form&&FORMS[p.form]&&!NOTPROD(p.form)?p.form:'';if(K.pest)return f||formDetect(p.name)||'';if(K.adj)return p.adj==='drift'?'DRT':p.adj==='ph'||p.adj==='foam'?'':'ADJ';return f||formDetect(p.name)||(pUnit(p)==='g'?'FOLS':'FOL')}
 /* สูตรสำหรับประเมินใบไหม้/ความเค็ม: ปุ๋ยยังเป็นเกลือปุ๋ยแม้ฉลากเขียน SL/SP */
-const pFormR=p=>{const f=pForm(p);return PK[pkOf(p)].cat==='fer'&&f&&!['FOL','FOLS'].includes(f)?(['WP','WG','SP'].includes(f)?'FOLS':'FOL'):f};
+const pFormR=p=>{const f=pForm(p);return PK[pkOf(p)].cat==='fer'&&f&&!['FOL','FOLS'].includes(f)?(['WP','WG','SG','SP'].includes(f)?'FOLS':'FOL'):f};
 const HERB_PRE=new Set(['pendi','alach','pretil','butac','clomaz','oxadiaz','smetol']);
 const pMob=p=>{const K=PK[pkOf(p)];if(!K.pest)return null;return (p.activeId&&typeof MOB_ID!=='undefined'&&MOB_ID[p.activeId])||(p.act==='con'?'con':p.act==='sys'?'xy':null)};
 function pLabel(p){const r1=num(p.r1),r2=num(p.r2);if(!r1)return '';const u=pUnit(p)==='g'?'ก.':'ซีซี';const per=PER[p.per||'w20']||PER.w20;return `${fmt(r1,2)}${r2>r1?'–'+fmt(r2,2):''} ${u}/${per[1]?'น้ำ '+per[1]+' ล.':'ไร่'}`}
@@ -3968,13 +3968,13 @@ function tmSyncFly(){const T=tmFlyTarget(),f=flyState(),ak0=f._ak||'[]';
 /* ลำดับเทลงถัง พร้อมปริมาณต่อถัง */
 function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  const cond=items.filter(x=>x.o.K.adj&&!x.form);
- const main=items.filter(x=>x.form&&!NOTPROD(x.form)).sort((a,b)=>(FORMS[a.form]?.ord??4.5)-(FORMS[b.form]?.ord??4.5));
- const noForm=items.filter(x=>!x.o.K.adj&&!x.form);
+ const noForm=items.filter(x=>!x.o.K.adj&&!x.form),oN=x=>x.form?(FORMS[x.form]?.ord??6.5):6.5;/* ไม่รู้สูตร = วางหลังผง/เม็ด/SC ก่อน SL และกลุ่มน้ำมัน (จุดที่ผิดน้อยสุดไม่ว่าจริงๆ เป็นสูตรไหน) */
+ const main=items.filter(x=>x.form&&!NOTPROD(x.form)).concat(noForm).sort((a,b)=>oN(a)-oN(b));
  const last=items.filter(x=>x.form&&NOTPROD(x.form)).sort((a,b)=>(FORMS[a.form].ord)-(FORMS[b.form].ord));
  const amt=x=>`<b>${qf(x.o.tUse,x.o.u)}</b>`;
  const st=[`เติมน้ำ ${Math.round(X.tank*0.5)}–${Math.round(X.tank*0.75)} ล. แล้วเปิดกวน อย่าเทยาลงถังเปล่า`];
  if(cond.length)st.push(cond.map(x=>`${esc(pNm(x.o.p))} ${amt(x)}`).join(' · ')+' <span class="muted">ปรับน้ำก่อนใส่ยา</span>');
- main.concat(noForm).forEach(x=>{const F_=FORMS[x.form];st.push(`${esc(pNm(x.o.p))} ${amt(x)} <span class="muted">${x.o.K.pest?(x.form?fLab(x.form):'ยังไม่ระบุสูตร'):x.o.K.n+(x.form&&!['FOL','FOLS'].includes(x.form)?' '+fLab(x.form):'')}${F_&&F_.tip?' · '+esc(F_.tip.split(' · ')[0]):''}</span>`)});
+ main.forEach(x=>{const F_=FORMS[x.form];st.push(`${esc(pNm(x.o.p))} ${amt(x)} <span class="muted">${x.o.K.pest?(x.form?fLab(x.form):'⚠️ ยังไม่ระบุสูตร วางกลางกลุ่มยาไว้ก่อน'):x.o.K.n+(x.form&&!['FOL','FOLS'].includes(x.form)?' '+fLab(x.form):'')}${F_&&F_.tip?' · '+esc(F_.tip.split(' · ')[0]):''}</span>`)});
  st.push(`เติมน้ำจนเกือบเต็ม ${X.tank} ล.`);
  last.forEach(x=>st.push(`${esc(pNm(x.o.p))} ${amt(x)} <span class="muted">${x.form==='DRT'?'ใส่หลังสุด กวนเบาๆ':'ใส่หลังเติมน้ำ ฟองน้อยลง'}</span>`));
  st.push('กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง พ่นให้หมดภายใน 2–4 ชม.');
@@ -4110,7 +4110,7 @@ CBP.pfact={max:120,items:(inp,q)=>{if(!F)return[];const K=PK[F.kind];if(!K||!K.p
 function pfFormHTML(K){if(!F)return '';const dt=formDetect(F.name),none=!F.form;
  const hint=K.adj?'สารช่วยผสมเรียงลำดับตามชนิดที่เลือกด้านบน (ปรับน้ำใส่ก่อน · จับใบท้าย · ลดการปลิวหลังสุด) สูตรบนขวดบันทึกไว้ดูได้'
   :K.pest?(dt&&none?`ไม่ระบุ = ใช้ตามชื่อ (${dt})`:'')
-  :none?(dt?`ไม่ระบุ = ใช้ตามชื่อ (${dt})`:`ฉลากไม่ได้ระบุ เว้นไว้ได้ — แอปจัดเป็น${pUnit(F)==='g'?'ผงละลายน้ำ ใส่ก่อนยา':'ของเหลวละลายน้ำ ใส่ท้ายกลุ่มยา'}ให้เอง`):'';
+  :none?(dt?`ไม่ระบุ = ใช้ตามชื่อ (${dt})`:`ฉลากไม่ได้ระบุ เว้นไว้ได้ — แอปจัดเป็น${pUnit(F)==='g'?'ผงละลายน้ำ ใส่ก่อนยา':'ของเหลวละลายน้ำ ใส่หลังยาทุกตัว'}ให้เอง`):'';
  return `<div class="field"><label>สูตร (ตัวอักษรท้ายชื่อบนขวด${K.pest?'':' ถ้ามี'})</label><div class="fstg"><button type="button" class="fchip ${none?'on':''}" data-act="pfSet" data-k="form" data-v="">ไม่ระบุ</button>${PFORMS.map(f=>`<button type="button" class="fchip ${F.form===f?'on':''}" data-act="pfSet" data-k="form" data-v="${f}" title="${esc(FORMS[f]?.n||f)}">${fLab(f)}</button>`).join('')}</div>${hint?`<div class="tiny muted">${esc(hint)}</div>`:''}</div>`}
 const pfRe=()=>{const b=$('#pf');if(b&&F&&F._body){const y=b.scrollTop;b.innerHTML=F._body();b.scrollTop=y}};
 Object.assign(ACT,{
@@ -4244,8 +4244,8 @@ CBP.pfnpk={noAuto:true,items:(inp,q)=>{if(F){if(String(F.npk||'')!==inp.value)de
  reset:inp=>{if(F){F.npk=inp.value;if(F._live)F._live()}}};
 Object.assign(ACT,{pfOpen:a=>{const p=S.products.find(x=>x.id===a.dataset.id);if(p){const keep=F&&F._toMix;openProd(p,{toMix:keep})}}});
 /* ---------- ลำดับเทลงถังของสินค้าตัวนี้ (FORMS.ord ชุดเดียวกับหน้าผสมถัง/แผงผสม/ฟอร์มงาน) ---------- */
-const ORD_WHY={cond:'ปรับน้ำก่อนใส่ยาทุกตัว',FOLS:'เกล็ด/ผงต้องละลายให้ใสหมดก่อนใส่ยาตัวแรก (ละลายแล้วน้ำเย็นลง ต้องกวนนาน)',WG:'ผง/เม็ดต้องแตกตัวในน้ำให้หมดก่อนมีน้ำมัน/ตัวทำละลาย — ถ้า EC มาก่อน ผงจะถูกเคลือบ จับเป็นก้อนอุดหัวพ่น',SP:'ละลายให้ใสก่อนตัวถัดไป',SC:'ของเหลวแขวนลอย เขย่าขวดก่อนตวง ใส่หลังผง/เม็ด',SE:'อิมัลชันสำเร็จรูป ใส่หลังสารแขวนลอย',OD:'มีน้ำมันในตัว — ใส่หลังผงและสารแขวนลอยเสมอ',EC:'มีตัวทำละลาย/น้ำมัน — ใส่หลังผง เม็ด และสารแขวนลอยเสมอ ถ้าเทก่อน ผงจะจับเป็นก้อน',SL:'สารละลายใส ผสมง่าย ใส่ท้ายกลุ่มยา',FOL:'เกลือปุ๋ยทำให้อนุภาคยาจับตัว — ใส่หลังยาทุกตัว เทช้าๆ ขณะกวน',ADJ:'ใส่หลังเติมน้ำเกือบเต็ม ฟองน้อยลง',DRT:'ใส่หลังสุด กวนเบาๆ'};
-ORD_WHY.WP=ORD_WHY.WG;ORD_WHY.CS=ORD_WHY.SC;ORD_WHY.EW=ORD_WHY.SE;ORD_WHY.ME=ORD_WHY.SE;ORD_WHY.OIL=ORD_WHY.EC;
+const ORD_WHY={cond:'ปรับน้ำก่อนใส่ยาทุกตัว',FOLS:'เกล็ด/ผงต้องละลายให้ใสหมดก่อนใส่ยาตัวแรก (ละลายแล้วน้ำเย็นลง ต้องกวนนาน)',WG:'ผง/เม็ดต้องแตกตัวในน้ำให้หมดก่อนมีน้ำมัน/ตัวทำละลาย — ถ้า EC มาก่อน ผงจะถูกเคลือบ จับเป็นก้อนอุดหัวพ่น',SG:'เม็ดละลายน้ำ ละลายให้ใสหมดก่อนตัวถัดไป',SP:'ผงละลายน้ำ ละลายให้ใสหมดก่อนตัวถัดไป',SC:'ของเหลวแขวนลอย เขย่าขวดก่อนตวง ใส่หลังผง/เม็ด',SL:'สารละลายน้ำ (ฐานน้ำ) ใส่ต่อจากสารแขวนลอย ก่อนสูตรที่มีน้ำมัน (EW ME EC) — ฐานน้ำเข้าก่อน ฐานน้ำมันเข้าทีหลัง',EW:'มีน้ำมันกระจายตัวในน้ำ ใส่หลังสารฐานน้ำ (SL) ก่อน ME และ EC',ME:'ไมโครอิมัลชัน (น้ำมันเม็ดละเอียดมาก) ใส่หลัง EW ก่อน EC',EC:'มีตัวทำละลาย/น้ำมันมากที่สุด ใส่ท้ายกลุ่มยา — ถ้าเทก่อน ผง/เม็ดจะถูกเคลือบ จับเป็นก้อนอุดหัวพ่น',OD:'สารแขวนลอยในน้ำมัน — ใส่พร้อมกลุ่ม EC ท้ายกลุ่มยา',FOL:'เกลือปุ๋ยทำให้อนุภาคยาจับตัว — ใส่หลังยาทุกตัว เทช้าๆ ขณะกวน',ADJ:'ใส่หลังเติมน้ำเกือบเต็ม ฟองน้อยลง',DRT:'ใส่หลังสุด กวนเบาๆ'};
+ORD_WHY.WP=ORD_WHY.WG;ORD_WHY.CS=ORD_WHY.SC;ORD_WHY.SE=ORD_WHY.EW;ORD_WHY.OIL=ORD_WHY.EC;
 function pfOrderHTML(){if(!F)return '';const K=PK[F.kind]||{};const fm=pForm(F),cond=!!K.adj&&!fm;
  const by={};FORM_KEYS.forEach(k=>{const o=FORMS[k].ord;(by[o]=by[o]||[]).push(k)});
  const steps=[{ks:[],n:'ปรับสภาพน้ำ/กันฟอง'}].concat(Object.keys(by).map(Number).sort((a,b)=>a-b).map(o=>({ks:by[o],n:by[o].map(fLab).join('/')})));
@@ -7200,27 +7200,28 @@ Object.assign(ACT,{
 /* =========================================================
    ส่วนที่ 13: สูตรสาร (WP WG SC SL EC …) · ถังผสม · ประโยชน์ต่อพืช % · อันตราย · ธาตุอาหารครบทุกธาตุ
    ========================================================= */
-/* ord=ลำดับผสม · burn=ไวต่อการไหม้ (0–1) · heat=ไหม้เพิ่มตามความร้อนผิวใบ (ตัวทำละลาย/น้ำมัน) · salt=ไหม้เพิ่มตามความแห้ง (เกลือ) · rain=ทนฝน (0–1) · rainH=ชม.ที่ต้องแห้ง · agit=ต้องกวน */
+/* ord=ลำดับเทลงถัง ตามนักวิชาการเกษตรไทย: ผง/เม็ด (WP→WG→SG→SP) → SC → SL (ฐานน้ำ) → EW → ME → EC (ฐานน้ำมัน) → สารจับใบ · burn=ไวต่อการไหม้ (0–1) · heat=ไหม้เพิ่มตามความร้อนผิวใบ (ตัวทำละลาย/น้ำมัน) · salt=ไหม้เพิ่มตามความแห้ง (เกลือ) · rain=ทนฝน (0–1) · rainH=ชม.ที่ต้องแห้ง · agit=ต้องกวน */
 const FORMS={
  FOLS:{n:'ปุ๋ยเกล็ด/ผงละลายน้ำ',ord:1,burn:0.5,heat:0,salt:1,rain:0.3,rainH:4,agit:0,tip:'ละลายให้ใสหมดก่อนใส่ยาตัวแรก · ยูเรีย/โพแทสเซียมไนเตรตละลายแล้วน้ำเย็นลง ต้องกวนนานขึ้น'},
- WG:{n:'WG/WDG เม็ดกระจายตัว',ord:2,burn:0.15,heat:0,salt:0.2,rain:0.55,rainH:2,agit:1,tip:'ละลายในถังเล็ก (เกลี่ยน้ำ) จนแตกตัวหมดก่อนเท'},
  WP:{n:'WP ผงละลายน้ำ',ord:2,burn:0.2,heat:0,salt:0.2,rain:0.45,rainH:3,agit:1,tip:'ทำเป็นน้ำข้นในถังเล็กก่อน · ตกตะกอนถ้าไม่กวน · ทิ้งคราบขาวบนใบ'},
- SP:{n:'SP/SG ผง/เม็ดละลายใส',ord:3,burn:0.35,heat:0,salt:0.6,rain:0.35,rainH:4,agit:0,tip:'ละลายให้ใสก่อนเติมตัวถัดไป'},
- SC:{n:'SC สารแขวนลอยเข้มข้น',ord:4,burn:0.2,heat:0.1,salt:0.1,rain:0.6,rainH:1.5,agit:1,tip:'เขย่าขวดก่อนตวง'},
- CS:{n:'CS แคปซูลแขวนลอย',ord:4,burn:0.1,heat:0,salt:0,rain:0.65,rainH:1.5,agit:1,tip:'ไหม้น้อยสุด ปลดปล่อยช้า'},
- SE:{n:'SE แขวนลอย+อิมัลชัน',ord:5,burn:0.4,heat:0.5,salt:0,rain:0.7,rainH:1,agit:1,tip:''},
- EW:{n:'EW อิมัลชันในน้ำ',ord:5,burn:0.4,heat:0.5,salt:0,rain:0.7,rainH:1,agit:0,tip:'ตัวทำละลายน้อยกว่า EC'},
- ME:{n:'ME ไมโครอิมัลชัน',ord:5,burn:0.5,heat:0.6,salt:0,rain:0.75,rainH:1,agit:0,tip:'ซึมเข้าใบเร็ว'},
- OD:{n:'OD แขวนลอยในน้ำมัน',ord:5,burn:0.6,heat:0.8,salt:0,rain:0.8,rainH:1,agit:1,tip:'มีน้ำมันในตัว ไม่ต้องเติมสารจับใบน้ำมันซ้ำ'},
- EC:{n:'EC อิมัลชันเข้มข้น (ตัวทำละลาย)',ord:6,burn:0.7,heat:1,salt:0,rain:0.75,rainH:1,agit:0,tip:'ไหม้ง่ายเมื่อใบร้อน >30°C · ผสมหลายตัว EC ยิ่งเสี่ยง'},
- OIL:{n:'น้ำมันปิโตรเลียม/ไวท์ออยล์',ord:6,burn:0.9,heat:1.2,salt:0,rain:0.8,rainH:1,agit:1,tip:'ห้ามใช้ใกล้กำมะถัน (ห่าง ≥2–3 สัปดาห์) · ใบไหม้เมื่อ >32°C'},
+ WG:{n:'WG/WDG เม็ดกระจายตัว',ord:3,burn:0.15,heat:0,salt:0.2,rain:0.55,rainH:2,agit:1,tip:'ละลายในถังเล็ก (เกลี่ยน้ำ) จนแตกตัวหมดก่อนเท'},
+ SG:{n:'SG เม็ดละลายน้ำ',ord:4,burn:0.35,heat:0,salt:0.6,rain:0.35,rainH:4,agit:0,tip:'ละลายให้ใสก่อนเติมตัวถัดไป'},
+ SP:{n:'SP ผงละลายน้ำ',ord:5,burn:0.35,heat:0,salt:0.6,rain:0.35,rainH:4,agit:0,tip:'ละลายให้ใสก่อนเติมตัวถัดไป'},
+ SC:{n:'SC สารแขวนลอยเข้มข้น',ord:6,burn:0.2,heat:0.1,salt:0.1,rain:0.6,rainH:1.5,agit:1,tip:'เขย่าขวดก่อนตวง'},
+ CS:{n:'CS แคปซูลแขวนลอย',ord:6,burn:0.1,heat:0,salt:0,rain:0.65,rainH:1.5,agit:1,tip:'ไหม้น้อยสุด ปลดปล่อยช้า'},
  SL:{n:'SL สารละลายน้ำ',ord:7,burn:0.35,heat:0.1,salt:0.6,rain:0.3,rainH:4,agit:0,tip:'เกลือของสาร (เช่น ไกลโฟเซต) เสื่อมฤทธิ์ในน้ำกระด้าง'},
- FOL:{n:'ปุ๋ยน้ำ/ธาตุอาหารทางใบ',ord:8,burn:0.5,heat:0,salt:1,rain:0.3,rainH:4,agit:0,tip:'เกลือปุ๋ยทำให้สารบางตัวตกตะกอน — ใส่ท้าย ทดสอบในขวดก่อน'},
- ADJ:{n:'สารจับใบ/สารเสริม',ord:9,burn:0.3,heat:0.4,salt:0,rain:0,rainH:0,agit:0,tip:'ใส่หลังเติมน้ำเกือบเต็ม · ซิลิโคน/น้ำมันเพิ่มการซึม = เพิ่มทั้งผลและความเสี่ยงไหม้'},
- DRT:{n:'สารลดการปลิว/ลดการระเหย',ord:10,burn:0,heat:0,salt:0,rain:1,rainH:0,agit:0,tip:'ใส่หลังสุด กวนเบาๆ — ชนิดโพลิเมอร์ถ้ากวนแรง/ปั๊มวนนาน สายโพลิเมอร์ขาด ลดการปลิวได้น้อยลง'}};
+ EW:{n:'EW อิมัลชันในน้ำ',ord:8,burn:0.4,heat:0.5,salt:0,rain:0.7,rainH:1,agit:0,tip:'ตัวทำละลายน้อยกว่า EC'},
+ SE:{n:'SE แขวนลอย+อิมัลชัน',ord:8,burn:0.4,heat:0.5,salt:0,rain:0.7,rainH:1,agit:1,tip:''},
+ ME:{n:'ME ไมโครอิมัลชัน',ord:9,burn:0.5,heat:0.6,salt:0,rain:0.75,rainH:1,agit:0,tip:'ซึมเข้าใบเร็ว'},
+ EC:{n:'EC อิมัลชันเข้มข้น (ตัวทำละลาย)',ord:10,burn:0.7,heat:1,salt:0,rain:0.75,rainH:1,agit:0,tip:'ไหม้ง่ายเมื่อใบร้อน >30°C · ผสมหลายตัว EC ยิ่งเสี่ยง'},
+ OD:{n:'OD แขวนลอยในน้ำมัน',ord:10,burn:0.6,heat:0.8,salt:0,rain:0.8,rainH:1,agit:1,tip:'มีน้ำมันในตัว ไม่ต้องเติมสารจับใบน้ำมันซ้ำ'},
+ OIL:{n:'น้ำมันปิโตรเลียม/ไวท์ออยล์',ord:10,burn:0.9,heat:1.2,salt:0,rain:0.8,rainH:1,agit:1,tip:'ห้ามใช้ใกล้กำมะถัน (ห่าง ≥2–3 สัปดาห์) · ใบไหม้เมื่อ >32°C'},
+ FOL:{n:'ปุ๋ยน้ำ/ธาตุอาหารทางใบ',ord:11,burn:0.5,heat:0,salt:1,rain:0.3,rainH:4,agit:0,tip:'เกลือปุ๋ยทำให้สารบางตัวตกตะกอน — ใส่ท้าย ทดสอบในขวดก่อน'},
+ ADJ:{n:'สารจับใบ/สารเสริม',ord:12,burn:0.3,heat:0.4,salt:0,rain:0,rainH:0,agit:0,tip:'ใส่หลังเติมน้ำเกือบเต็ม · ซิลิโคน/น้ำมันเพิ่มการซึม = เพิ่มทั้งผลและความเสี่ยงไหม้'},
+ DRT:{n:'สารลดการปลิว/ลดการระเหย',ord:13,burn:0,heat:0,salt:0,rain:1,rainH:0,agit:0,tip:'ใส่หลังสุด กวนเบาๆ — ชนิดโพลิเมอร์ถ้ากวนแรง/ปั๊มวนนาน สายโพลิเมอร์ขาด ลดการปลิวได้น้อยลง'}};
 const fLab=k=>({FOL:'ปุ๋ยน้ำ',FOLS:'ปุ๋ยเกล็ด',ADJ:'สารจับใบ',DRT:'ลดการปลิว',OIL:'น้ำมัน'})[k]||k,NOTPROD=k=>k==='ADJ'||k==='DRT';
 const FORM_KEYS=Object.keys(FORMS);
-const formDetect=t=>{t=String(t||'').toUpperCase();const m=t.match(/\b(WDG|WG|DF|WP|SP|SG|SC|FS|CS|ZC|SE|EW|ME|OD|EC|SL|AS)\b/);if(!m)return '';return {WDG:'WG',DF:'WG',SG:'SP',FS:'SC',ZC:'CS',AS:'SL'}[m[1]]||m[1]};
+const formDetect=t=>{t=String(t||'').toUpperCase();const m=t.match(/\b(WDG|WG|DF|WP|SP|SG|SC|FS|CS|ZC|SE|EW|ME|OD|EC|SL|AS)\b/);if(!m)return '';return {WDG:'WG',DF:'WG',FS:'SC',ZC:'CS',AS:'SL'}[m[1]]||m[1]};
 const lineForm=l=>l.form||formDetect(l.product)||formDetect(l.active)||(l.cat==='fer'?'FOL':l.cat==='adj'?'ADJ':'');
 const WATER={tap:{n:'ประปา/น้ำฝน',f:1},well:{n:'บาดาล (กระด้าง/ด่าง)',f:1},canal:{n:'คลอง/บ่อ (ขุ่น)',f:1}};
 /* ---------- ถังผสม: ลำดับ · ความเข้มข้นเทียบถังสะพาย · ทดสอบในขวด · ความเข้ากัน ---------- */
@@ -7231,7 +7232,7 @@ function mixPlan(items,w,water,groups){/* items:[{form,name,rate,unit,cat,g}] */
  if(conc&&conc>4)warn.push(`โดรนใช้น้ำ ${fmt(w,1)} ล./ไร่ → ทุกสารเข้มข้นกว่าถังสะพาย ~${fmt(conc,0)} เท่า — สารที่เคยผสมกันได้ในถังสะพายอาจตกตะกอนในถังโดรน: ทดสอบในขวดก่อนทุกครั้ง`);
  if((has('WP')||has('WG'))&&(has('EC')||has('OIL')))warn.push('ผงแขวนลอย (WP/WG) + EC/น้ำมัน: ถ้าเท EC ก่อน ผงจะจับตัวเป็นก้อน (ข้นเหมือนโยเกิร์ต) อุดหัวพ่น — ต้องผสม WP/WG ให้แตกตัวก่อนเสมอ');
  const nmF=k=>{const n=it.filter(x=>x.form===k).map(x=>x.name).filter(Boolean);return n.length?` (${n.slice(0,3).join(', ')}${n.length>3?' …':''})`:''};
- const DRYF=['WP','WG','SP'],ferL=x=>x.form==='FOL'||(x.cat==='fer'&&x.form!=='FOLS'&&!DRYF.includes(x.form)),ferD=x=>x.form==='FOLS'||(x.cat==='fer'&&DRYF.includes(x.form)),nmX=f=>{const n=it.filter(f).map(x=>x.name).filter(Boolean);return n.length?` (${n.slice(0,3).join(', ')}${n.length>3?' …':''})`:''};
+ const DRYF=['WP','WG','SG','SP'],ferL=x=>x.form==='FOL'||(x.cat==='fer'&&x.form!=='FOLS'&&!DRYF.includes(x.form)),ferD=x=>x.form==='FOLS'||(x.cat==='fer'&&DRYF.includes(x.form)),nmX=f=>{const n=it.filter(f).map(x=>x.name).filter(Boolean);return n.length?` (${n.slice(0,3).join(', ')}${n.length>3?' …':''})`:''};
  if(it.some(ferL)&&it.some(x=>!ferL(x)&&!ferD(x)&&['WP','WG','SC'].includes(x.form)))warn.push(`ปุ๋ยน้ำ/ธาตุอาหารทางใบ${nmX(ferL)} + สารแขวนลอย: เกลือในปุ๋ยทำให้อนุภาคจับตัว — ใส่ปุ๋ยน้ำเป็นอันดับท้าย และใช้ภายใน 1 ชม.`);
  if(it.some(ferD)&&it.some(x=>!ferD(x)&&!ferL(x)&&['WP','WG','SC','CS'].includes(x.form)))warn.push(`ปุ๋ยเกล็ด/ผง${nmX(ferD)} + สารแขวนลอย: ละลายปุ๋ยให้หมดก่อน แล้วค่อยๆ เทสารแขวนลอยที่ละลายแยกไว้ — ถ้าเห็นเป็นเกล็ด/ก้อนลอย = ไม่เข้ากัน ให้แยกพ่น · ใช้ภายใน 1 ชม.`);
  {const all=items||[],metal=x=>/แคลเซียม|แมกนีเซียม|ดีเกลือ|สังกะสี|ซิงค์|ทองแดง|คอปเปอร์|แมงกานีส|เหล็ก|จุลธาตุ|calcium|magnes|zinc|copper|mangan|iron|chelat/i.test(String(x.name||''))||/^(Ca|Mg|Zn|Cu|Mn|Fe|mix)$/.test(String(x.el||''));
@@ -7307,7 +7308,7 @@ function mixPanelHTML(o){const mp=o.mix;
  ${mp.warn.map(t=>`<div class="note warn small" style="margin-top:6px">${esc(t)}</div>`).join('')}${mp.ok.map(t=>`<div class="tiny muted">• ${esc(t)}</div>`).join('')}
  <div class="small" style="margin-top:6px">☔ ต้องปลอดฝนหลังพ่น ~<b>${fmt(mp.rainH,1)} ชม.</b> (ตัวที่ต้องการนานสุดในถัง)</div>`:''}
  <div class="fden-h" style="margin-top:8px">🕐 ช่วงไหนพ่นดี / ช่วงไหนเสี่ยงไหม้</div>${hourWindowHTML(o)}
- <div class="tiny muted" style="margin-top:6px">ลำดับมาตรฐาน (ถ้าฉลากระบุต่างจากนี้ ให้ทำตามฉลาก): น้ำ ½–¾ + กวน → สารปรับสภาพน้ำ/กันฟอง → ปุ๋ยเกล็ด (ละลายให้หมด) → ผง/เม็ด (WG/WP → SP/SG) → ของเหลวแขวนลอย (SC/CS) → อิมัลชัน (SE/EW/ME/OD) → EC/น้ำมัน → สารละลาย (SL) → ปุ๋ยน้ำ → เติมน้ำเกือบเต็ม → สารจับใบ → สารลดการปลิว (หลังสุด กวนเบา)</div></details>`}
+ <div class="tiny muted" style="margin-top:6px">ลำดับมาตรฐาน (ถ้าฉลากระบุต่างจากนี้ ให้ทำตามฉลาก): น้ำ ½–¾ + กวน → สารปรับสภาพน้ำ/กันฟอง → ปุ๋ยเกล็ด (ละลายให้หมด) → WP → WG → SG → SP → SC/CS → SL (ฐานน้ำ) → EW/SE → ME → EC/OD/น้ำมัน (ฐานน้ำมัน) → ปุ๋ยน้ำ → เติมน้ำเกือบเต็ม → สารจับใบ → สารลดการปลิว (หลังสุด กวนเบา)</div></details>`}
 /* ---------- รวมแผงการพ่น (หน้าแนะนำ) ---------- */
 function sprayPanels(f,md,wx){const env=envOf(wx),tgt=f.tgt||defTgt(f.svc);const forms=f.forms||[];const items=forms.map(k=>({form:k,name:'',cat:k==='FOL'||k==='FOLS'?'fer':k==='ADJ'?'adj':''}));
  const mix=mixPlan(items,f.w,f.water||'tap',[]);const burn=burnRisk({crop:f.crop,stg:f.stg,tgt,temp:wx.temp,rh:wx.rh,w:f.w,d:f.d,env,forms});
