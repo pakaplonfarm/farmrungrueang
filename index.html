@@ -1746,7 +1746,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v88';
+const APP_VER='v89';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3737,7 +3737,9 @@ function pCap(p,sens){const k=pkOf(p),K=PK[k];if(num(p.cap)>0)return num(p.cap);
  /* แคลเซียมไนเตรตที่บันทึกเป็นปุ๋ยเกล็ด (สูตร 15-0-0 หรือกรอก CaO) — เกลือแคลเซียมทางใบ 0.5–1% เท่ากับธาตุรองแคลเซียม */
  if(k==='flake'&&(npkIs(npkP(p),15,0,0)||npkIs(npkP(p),15.5,0,0)||(typeof pNut==='function'&&pNut(p).CaO>0)))c=1;
  if(sens&&(pIsSalt(p)||k==='secE'))c=Math.min(c,1);return c}
-function pForm(p){const k=pkOf(p),K=PK[k];if(K.pest)return p.form||formDetect(p.name)||'';if(K.adj)return p.adj==='drift'?'DRT':p.adj==='ph'||p.adj==='foam'?'':'ADJ';return pUnit(p)==='g'?'FOLS':'FOL'}
+function pForm(p){const k=pkOf(p),K=PK[k],f=p.form&&FORMS[p.form]&&!NOTPROD(p.form)?p.form:'';if(K.pest)return f||formDetect(p.name)||'';if(K.adj)return p.adj==='drift'?'DRT':p.adj==='ph'||p.adj==='foam'?'':'ADJ';return f||formDetect(p.name)||(pUnit(p)==='g'?'FOLS':'FOL')}
+/* สูตรสำหรับประเมินใบไหม้/ความเค็ม: ปุ๋ยยังเป็นเกลือปุ๋ยแม้ฉลากเขียน SL/SP */
+const pFormR=p=>{const f=pForm(p);return PK[pkOf(p)].cat==='fer'&&f&&!['FOL','FOLS'].includes(f)?(['WP','WG','SP'].includes(f)?'FOLS':'FOL'):f};
 const HERB_PRE=new Set(['pendi','alach','pretil','butac','clomaz','oxadiaz','smetol']);
 const pMob=p=>{const K=PK[pkOf(p)];if(!K.pest)return null;return (p.activeId&&typeof MOB_ID!=='undefined'&&MOB_ID[p.activeId])||(p.act==='con'?'con':p.act==='sys'?'xy':null)};
 function pLabel(p){const r1=num(p.r1),r2=num(p.r2);if(!r1)return '';const u=pUnit(p)==='g'?'ก.':'ซีซี';const per=PER[p.per||'w20']||PER.w20;return `${fmt(r1,2)}${r2>r1?'–'+fmt(r2,2):''} ${u}/${per[1]?'น้ำ '+per[1]+' ล.':'ไร่'}`}
@@ -3956,7 +3958,7 @@ function tmFlyTarget(){const st=tmState();const ps=st.items.map(it=>S.products.f
  if(has('her')){svc='herb';const hs=ps.filter(p=>pkOf(p)==='her');tgt=herbTgtOf(hs.map(p=>({pre:HERB_PRE.has(p.activeId),mob:pMob(p)})))}
  else if(has('ins')||has('fun')){svc='spray';tgt=has('fun')?'fun':'ins';const ms=ps.map(pMob).filter(m=>m&&MOB[m]&&MOB[m].D);if(ms.length)mob=ms.sort((a,b)=>MOB[b].D-MOB[a].D)[0]}
  else if(ks.some(k=>!PK[k].adj)){svc='foliar';tgt='fol'}else return null;
- const forms=[...new Set(ps.map(pForm).filter(f=>f&&FORMS[f]))];return {svc,tgt,mob,forms}}
+ const forms=[...new Set(ps.map(pFormR).filter(f=>f&&FORMS[f]))];return {svc,tgt,mob,forms}}
 /* ถังเปลี่ยน → โหมด/เป้าของค่าบินตามสารที่เข้มสุดในถัง · ถ้าชุดเป้าร่วม (ยา+ปุ๋ย) เปลี่ยน ก็คำนวณน้ำ/ความเร็วใหม่ ให้ถังใช้น้ำเท่ากับที่ค่าบินแสดง */
 function tmSyncFly(){const T=tmFlyTarget(),f=flyState(),ak0=f._ak||'[]';
  if(!T){if(ak0!=='[]'){f._ak='[]';flyApply(true);return true}return false}
@@ -3972,7 +3974,7 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  const amt=x=>`<b>${qf(x.o.tUse,x.o.u)}</b>`;
  const st=[`เติมน้ำ ${Math.round(X.tank*0.5)}–${Math.round(X.tank*0.75)} ล. แล้วเปิดกวน อย่าเทยาลงถังเปล่า`];
  if(cond.length)st.push(cond.map(x=>`${esc(pNm(x.o.p))} ${amt(x)}`).join(' · ')+' <span class="muted">ปรับน้ำก่อนใส่ยา</span>');
- main.concat(noForm).forEach(x=>{const F_=FORMS[x.form];st.push(`${esc(pNm(x.o.p))} ${amt(x)} <span class="muted">${x.o.K.pest?(x.form?fLab(x.form):'ยังไม่ระบุสูตร'):x.o.K.n}${F_&&F_.tip?' · '+esc(F_.tip.split(' · ')[0]):''}</span>`)});
+ main.concat(noForm).forEach(x=>{const F_=FORMS[x.form];st.push(`${esc(pNm(x.o.p))} ${amt(x)} <span class="muted">${x.o.K.pest?(x.form?fLab(x.form):'ยังไม่ระบุสูตร'):x.o.K.n+(x.form&&!['FOL','FOLS'].includes(x.form)?' '+fLab(x.form):'')}${F_&&F_.tip?' · '+esc(F_.tip.split(' · ')[0]):''}</span>`)});
  st.push(`เติมน้ำจนเกือบเต็ม ${X.tank} ล.`);
  last.forEach(x=>st.push(`${esc(pNm(x.o.p))} ${amt(x)} <span class="muted">${x.form==='DRT'?'ใส่หลังสุด กวนเบาๆ':'ใส่หลังเติมน้ำ ฟองน้อยลง'}</span>`));
  st.push('กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง พ่นให้หมดภายใน 2–4 ชม.');
@@ -4074,7 +4076,6 @@ function openProd(p,opt){
   if(K.pest)sp=`<div class="field"><label>สารสำคัญ (พิมพ์ค้นหา)</label>${cbHTML('pfact',pfActLabel(),'🔍 พิมพ์ชื่อสาร ยี่ห้อ ศัตรูพืช หรือกลุ่ม เช่น 3A','enterkeyhint="search" autocorrect="off" autocapitalize="off" name="pfa'+uid().slice(-4)+'"')}</div>
    ${F.activeId==='__custom'?`<div class="grid g2"><div class="field"><label>ชื่อสารสำคัญ</label><input data-e="active" value="${esc(F.active)}"></div><div class="field"><label>กลุ่ม (เลข IRAC/FRAC/HRAC)</label><input data-e="g" data-rer="1" value="${esc(F.g)}"></div></div>`:''}
    ${gInfoHTML(K.cat,gOfP(F),F.activeId&&F.activeId!=='__custom'?F.activeId:'')}
-   <div class="field"><label>สูตร (ตัวอักษรท้ายชื่อบนขวด)</label><div class="fstg">${PFORMS.map(f=>ch('form',f,fLab(f))).join('')}</div>${formDetect(F.name)&&!F.form?`<div class="tiny muted">จากชื่อน่าจะเป็น ${formDetect(F.name)}</div>`:''}</div>
    <div class="field"><label>การออกฤทธิ์</label><div class="fstg">${ch('act','sys','ดูดซึม')}${ch('act','con','สัมผัส')}${ch('act','','ไม่แน่ใจ')}</div></div>`;
   else if(k==='flake'||k==='liq')sp=`<div class="field"><label>สูตรปุ๋ย</label>${cbHTML('pfnpk',F.npk||'','เช่น 13-0-46','inputmode="text" autocorrect="off" autocapitalize="off" name="pfn'+uid().slice(-4)+'"')}</div>`;
   else if(k==='sec'||k==='secE')sp=`<div class="field"><label>ธาตุหลัก</label><div class="fstg">${Object.entries(SEC_EL).filter(([e])=>k==='sec'||e!=='S').map(([e,n])=>ch('el',e,n)).join('')}</div></div>`;
@@ -4084,6 +4085,7 @@ function openProd(p,opt){
   return `<div class="field"><label>ชื่อการค้า/ยี่ห้อ *</label>${cbHTML('pfname',F.name,'พิมพ์ชื่อบนกล่อง ยี่ห้อ หรือสารสำคัญ','enterkeyhint="done" autocorrect="off" autocapitalize="off" name="pfq'+uid().slice(-4)+'"')}<div class="tiny muted" id="pf-dup">${pfDupHTML()}</div></div>
  <div class="field"><label>ประเภท</label><div class="pk-g">${PK_KEYS.map(x=>`<button type="button" class="pk ${k===x?'on':''}" data-act="pfKind" data-k="${x}" aria-pressed="${k===x}"><i>${PK[x].ic}</i><span>${PK[x].n}</span></button>`).join('')}</div>${K.ex?`<div class="tiny muted">เช่น ${esc(K.ex)}</div>`:''}${pKindHint(F)?`<div class="note warn small" style="margin-top:6px">${esc(pKindHint(F))} <button type="button" class="btn sm" data-act="pfKind" data-k="liq">เป็นปุ๋ยน้ำ</button> <button type="button" class="btn sm" data-act="pfKind" data-k="flake">เป็นปุ๋ยเกล็ด</button></div>`:''}</div>
  ${sp}
+ ${pfFormHTML(K)}
  ${pfNutHTML(ch)}
  ${pfOrderHTML()}
  <div class="field"><label>อัตราข้างกล่อง</label><div class="pf-rate"><input data-e="r1" inputmode="decimal" value="${esc(F.r1||'')}" placeholder="ค่าต่ำ" aria-label="อัตราต่ำ"><span>–</span><input data-e="r2" inputmode="decimal" value="${esc(F.r2||'')}" placeholder="ค่าสูง (ถ้ามี)" aria-label="อัตราสูง"><div class="seg">${['g','cc'].map(u=>`<button type="button" class="${F.unit===u?'on':''}" data-act="pfSet" data-k="unit" data-v="${u}">${u==='g'?'กรัม':'ซีซี'}</button>`).join('')}</div></div>
@@ -4105,6 +4107,11 @@ CBP.pfact={max:120,items:(inp,q)=>{if(!F)return[];const K=PK[F.kind];if(!K||!K.p
   out.push(q?{custom:q,html:`<b>อื่นๆ ใช้ชื่อที่พิมพ์ “${esc(q)}”</b> <span class="tiny muted">(สารที่ไม่มีในรายการ ใส่กลุ่มเองได้)</span>`}:{custom:'',html:'<b>อื่นๆ</b> <span class="tiny muted">(สารที่ไม่มีในรายการ)</span>'});return out},
  pick:(inp,it)=>{if(!F)return;if(it.c){F.activeId=it.c.id;F.active=it.c.th;F.g=it.c.g}else{F.activeId='__custom';F.active=it.custom||'';F.g=''}pfRe();if(F._live)F._live()},
  reset:inp=>{inp.value=pfActLabel()}};
+function pfFormHTML(K){if(!F)return '';const dt=formDetect(F.name),none=!F.form;
+ const hint=K.adj?'สารช่วยผสมเรียงลำดับตามชนิดที่เลือกด้านบน (ปรับน้ำใส่ก่อน · จับใบท้าย · ลดการปลิวหลังสุด) สูตรบนขวดบันทึกไว้ดูได้'
+  :K.pest?(dt&&none?`ไม่ระบุ = ใช้ตามชื่อ (${dt})`:'')
+  :none?(dt?`ไม่ระบุ = ใช้ตามชื่อ (${dt})`:`ฉลากไม่ได้ระบุ เว้นไว้ได้ — แอปจัดเป็น${pUnit(F)==='g'?'ผงละลายน้ำ ใส่ก่อนยา':'ของเหลวละลายน้ำ ใส่ท้ายกลุ่มยา'}ให้เอง`):'';
+ return `<div class="field"><label>สูตร (ตัวอักษรท้ายชื่อบนขวด${K.pest?'':' ถ้ามี'})</label><div class="fstg"><button type="button" class="fchip ${none?'on':''}" data-act="pfSet" data-k="form" data-v="">ไม่ระบุ</button>${PFORMS.map(f=>`<button type="button" class="fchip ${F.form===f?'on':''}" data-act="pfSet" data-k="form" data-v="${f}" title="${esc(FORMS[f]?.n||f)}">${fLab(f)}</button>`).join('')}</div>${hint?`<div class="tiny muted">${esc(hint)}</div>`:''}</div>`}
 const pfRe=()=>{const b=$('#pf');if(b&&F&&F._body){const y=b.scrollTop;b.innerHTML=F._body();b.scrollTop=y}};
 Object.assign(ACT,{
  pfKind:a=>{const k=a.dataset.k;if(!PK[k]||!F)return;const oc=F.cat;if(F.kind!==k)delete F.chem;F.kind=k;F.cat=PK[k].cat;if(oc!==F.cat){F.activeId='';F.form=''}if(!F._uT)F.unit=PK[k].u;if(k==='micro'&&F.chel==null)F.chel=true;F.el=(k==='micro'&&!MICRO_EL[F.el])||((k==='sec'||k==='secE')&&!SEC_EL[F.el])?'':F.el;pfRe()},
@@ -4243,7 +4250,7 @@ function pfOrderHTML(){if(!F)return '';const K=PK[F.kind]||{};const fm=pForm(F),
  const by={};FORM_KEYS.forEach(k=>{const o=FORMS[k].ord;(by[o]=by[o]||[]).push(k)});
  const steps=[{ks:[],n:'ปรับสภาพน้ำ/กันฟอง'}].concat(Object.keys(by).map(Number).sort((a,b)=>a-b).map(o=>({ks:by[o],n:by[o].map(fLab).join('/')})));
  const cur=cond?0:steps.findIndex(x=>x.ks.includes(fm));
- return `<div class="pf-ord"><div class="pf-ord-h">ลำดับเทลงถัง${cur>=0?` — ตัวนี้เป็น<b>ลำดับที่ ${cur+1}</b>`:''}</div><div class="pf-ord-l">${steps.map((x,i)=>`<span class="st${i===cur?' on':''}">${i+1} ${esc(x.n)}</span>`).join('<i>›</i>')}</div>${cur>=0?`<div class="pf-ord-w">${esc(ORD_WHY[cond?'cond':fm]||'')}</div>`:K.pest?'<div class="pf-ord-w muted">เลือกสูตร (ตัวอักษรท้ายชื่อบนขวด) แอปจะจัดลำดับเทให้</div>':''}</div>`}
+ return `<div class="pf-ord"><div class="pf-ord-h">ลำดับเทลงถัง${cur>=0?` — ตัวนี้เป็น<b>ลำดับที่ ${cur+1}</b>`:''}</div><div class="pf-ord-l">${steps.map((x,i)=>`<span class="st${i===cur?' on':''}">${i+1} ${esc(x.n)}</span>`).join('<i>›</i>')}</div>${cur>=0?`<div class="pf-ord-w">${esc(ORD_WHY[cond?'cond':fm]||'')}${!K.pest&&!K.adj&&!F.form&&!formDetect(F.name)?' (จัดตามประเภท เพราะยังไม่ระบุสูตร)':''}</div>`:K.pest?'<div class="pf-ord-w muted">เลือกสูตร (ตัวอักษรท้ายชื่อบนขวด) แอปจะจัดลำดับเทให้</div>':''}</div>`}
 /* ===== ผลวิเคราะห์ถังผสม: ธาตุอาหาร · ผังผสมสารของกรมวิชาการเกษตร · ธาตุที่ข่มกัน ===== */
 /* ธาตุอาหารตามฉลากปุ๋ยไทย: N P₂O₅ K₂O (จากสูตร) · CaO MgO เป็นออกไซด์ · S และจุลธาตุเป็นธาตุ */
 const NUT=[['N','ไนโตรเจน'],['P2O5','ฟอสเฟต'],['K2O','โพแทช'],['CaO','แคลเซียม'],['MgO','แมกนีเซียม'],['S','กำมะถัน'],['Zn','สังกะสี'],['Fe','เหล็ก'],['Mn','แมงกานีส'],['Cu','ทองแดง'],['B','โบรอน'],['Mo','โมลิบดีนัม']];
@@ -7224,8 +7231,9 @@ function mixPlan(items,w,water,groups){/* items:[{form,name,rate,unit,cat,g}] */
  if(conc&&conc>4)warn.push(`โดรนใช้น้ำ ${fmt(w,1)} ล./ไร่ → ทุกสารเข้มข้นกว่าถังสะพาย ~${fmt(conc,0)} เท่า — สารที่เคยผสมกันได้ในถังสะพายอาจตกตะกอนในถังโดรน: ทดสอบในขวดก่อนทุกครั้ง`);
  if((has('WP')||has('WG'))&&(has('EC')||has('OIL')))warn.push('ผงแขวนลอย (WP/WG) + EC/น้ำมัน: ถ้าเท EC ก่อน ผงจะจับตัวเป็นก้อน (ข้นเหมือนโยเกิร์ต) อุดหัวพ่น — ต้องผสม WP/WG ให้แตกตัวก่อนเสมอ');
  const nmF=k=>{const n=it.filter(x=>x.form===k).map(x=>x.name).filter(Boolean);return n.length?` (${n.slice(0,3).join(', ')}${n.length>3?' …':''})`:''};
- if(has('FOL')&&(has('WP')||has('WG')||has('SC')))warn.push(`ปุ๋ยน้ำ/ธาตุอาหารทางใบ${nmF('FOL')} + สารแขวนลอย: เกลือในปุ๋ยทำให้อนุภาคจับตัว — ใส่ปุ๋ยน้ำเป็นอันดับท้าย และใช้ภายใน 1 ชม.`);
- if(has('FOLS')&&(has('WP')||has('WG')||has('SC')||has('CS')))warn.push(`ปุ๋ยเกล็ด/ผง${nmF('FOLS')} + สารแขวนลอย: ละลายปุ๋ยให้หมดก่อน แล้วค่อยๆ เทสารแขวนลอยที่ละลายแยกไว้ — ถ้าเห็นเป็นเกล็ด/ก้อนลอย = ไม่เข้ากัน ให้แยกพ่น · ใช้ภายใน 1 ชม.`);
+ const DRYF=['WP','WG','SP'],ferL=x=>x.form==='FOL'||(x.cat==='fer'&&x.form!=='FOLS'&&!DRYF.includes(x.form)),ferD=x=>x.form==='FOLS'||(x.cat==='fer'&&DRYF.includes(x.form)),nmX=f=>{const n=it.filter(f).map(x=>x.name).filter(Boolean);return n.length?` (${n.slice(0,3).join(', ')}${n.length>3?' …':''})`:''};
+ if(it.some(ferL)&&it.some(x=>!ferL(x)&&!ferD(x)&&['WP','WG','SC'].includes(x.form)))warn.push(`ปุ๋ยน้ำ/ธาตุอาหารทางใบ${nmX(ferL)} + สารแขวนลอย: เกลือในปุ๋ยทำให้อนุภาคจับตัว — ใส่ปุ๋ยน้ำเป็นอันดับท้าย และใช้ภายใน 1 ชม.`);
+ if(it.some(ferD)&&it.some(x=>!ferD(x)&&!ferL(x)&&['WP','WG','SC','CS'].includes(x.form)))warn.push(`ปุ๋ยเกล็ด/ผง${nmX(ferD)} + สารแขวนลอย: ละลายปุ๋ยให้หมดก่อน แล้วค่อยๆ เทสารแขวนลอยที่ละลายแยกไว้ — ถ้าเห็นเป็นเกล็ด/ก้อนลอย = ไม่เข้ากัน ให้แยกพ่น · ใช้ภายใน 1 ชม.`);
  {const all=items||[],metal=x=>/แคลเซียม|แมกนีเซียม|ดีเกลือ|สังกะสี|ซิงค์|ทองแดง|คอปเปอร์|แมงกานีส|เหล็ก|จุลธาตุ|calcium|magnes|zinc|copper|mangan|iron|chelat/i.test(String(x.name||''))||/^(Ca|Mg|Zn|Cu|Mn|Fe|mix)$/.test(String(x.el||''));
   const herbSalt=all.some(x=>x.cat==='her'&&(x.form==='SL'||/ไกลโฟเซต|glyphosate|2,4-ดี|2,4-D|กลูโฟซิเนต/i.test(String(x.name||''))||['glypho','d24','glufo'].includes(x.activeId)));
   if(herbSalt&&all.some(x=>(x.form==='FOL'||x.form==='FOLS'||x.cat==='fer')&&metal(x)))warn.push('ยาหญ้ากลุ่มเกลือ (เช่น ไกลโฟเซต 2,4-ดี อามีน) + ปุ๋ยที่มีแคลเซียม แมกนีเซียม หรือจุลธาตุ (สังกะสี ทองแดง แมงกานีส เหล็ก): ไอออนโลหะจับกับยา ยาซึมเข้าใบได้น้อยลง ฤทธิ์ลด — แยกพ่นคนละรอบ')}
