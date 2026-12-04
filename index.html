@@ -1954,6 +1954,12 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .tm-ldmix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
 .tm-ldmix>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid}
 .tm-ldmix span{font-size:12px;color:var(--muted)}.tm-ldmix b{font-size:17px;font-family:var(--fd)}.tm-ldmix small{font-size:12px;color:var(--muted)}
+
+/* v96 มือถือ: โครงแอปคงที่ เลื่อนเฉพาะเนื้อหาใน .app — แถบล่างไม่ขยับตามการเลื่อน */
+@media (max-width:900px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+ .app{position:fixed;top:0;right:0;bottom:0;left:0;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+}
 </style>
 </head>
 <body>
@@ -1990,7 +1996,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v95';
+const APP_VER='v96';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2770,10 +2776,10 @@ const IC={
 const VIEWS=[['home','หน้าหลัก','home'],['queue','คิวงาน','queue'],['finance','การเงิน','fin'],['dashboard','Dashboard ภาพรวม','dash'],['tx','รายการธุรกรรม','tx'],['reports','รายงานและสถิติ','rep'],['records','งานบริการฉีดพ่น','drone'],['customers','ลูกค้า','cust'],['team','ทีมงาน','team'],['map','แผนที่งาน','map'],['advisor','คำแนะนำการพ่น','adv'],['diseases','โรคและศัตรูพืช','bug'],['library','คลังสาร','lib'],['voice','ผู้ช่วยเสียง','mic'],['settings','ตั้งค่าระบบ','set']];
 const UI={tx:{q:'',from:'',to:'',type:'',cat:'',status:'',limit:50},view:'dashboard',period:{mode:'month',ym:today().slice(0,7)},rec:{tab:'jobs',q:'',ym:'',svc:''},custQ:'',custId:null,adv:null,libCat:'ins',libQ:'',mapFocus:null,mapSel:null};
 UI.stack=[];
-function pushNav(){const cur={view:UI.view,custId:UI.custId,y:window.scrollY};const top=UI.stack[UI.stack.length-1];if(!top||top.view!==cur.view||top.custId!==cur.custId)UI.stack.push(cur);if(UI.stack.length>25)UI.stack.shift()}
+function pushNav(){const cur={view:UI.view,custId:UI.custId,y:scY()};const top=UI.stack[UI.stack.length-1];if(!top||top.view!==cur.view||top.custId!==cur.custId)UI.stack.push(cur);if(UI.stack.length>25)UI.stack.shift()}
 function setHash(v){try{history.replaceState(null,'','#'+v)}catch(e){try{location.hash=v}catch(e2){}}}
-function go(v,o={}){if(o.reset)UI.stack=[];else if(o.push!==false&&(UI.view!==v||UI.custId))pushNav();UI.view=v;if(v!=='customers')UI.custId=null;setHash(v);render();window.scrollTo(0,0)}
-function goBack(){const s=UI.stack.pop();if(!s){if(UI.custId){UI.custId=null;render()}return}UI.view=s.view;UI.custId=s.custId||null;setHash(s.view);render();setTimeout(()=>window.scrollTo(0,s.y||0),0);setTimeout(()=>window.scrollTo(0,s.y||0),250)}
+function go(v,o={}){if(o.reset)UI.stack=[];else if(o.push!==false&&(UI.view!==v||UI.custId))pushNav();UI.view=v;if(v!=='customers')UI.custId=null;setHash(v);render();scTo(0,0)}
+function goBack(){const s=UI.stack.pop();if(!s){if(UI.custId){UI.custId=null;render()}return}UI.view=s.view;UI.custId=s.custId||null;setHash(s.view);render();setTimeout(()=>scTo(0,s.y||0),0);setTimeout(()=>scTo(0,s.y||0),250)}
 function backBar(){const s=UI.stack[UI.stack.length-1];if(!s)return '';const lab=s.custId?('ลูกค้า: '+(custById(s.custId)?.name||'')):(VIEWS.find(v=>v[0]===s.view)?.[1]||'หน้าก่อน');
  return `<div class="backbar"><button class="backbtn" data-act="back" title="ย้อนกลับ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4.5 6 12l10 7.5z" fill="currentColor"/></svg><span>ย้อนกลับ</span></button><span class="backto">ไปหน้า ${esc(lab)}</span></div>`}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h)&&h!==UI.view){UI.view=h;render()}});
@@ -3444,33 +3450,46 @@ function cashDetail(){const a=summarize({mode:'all',ym:today().slice(0,7)});cons
  iOS เลื่อนหน้าจอเองตอนแป้นพิมพ์ขึ้น (แม้หน้าถูกล็อก) แล้วบางครั้งไม่คืนตอนแป้นพิมพ์ปิด
  → แถบล่าง/หน้าต่างลอยถูกวาดเลื่อนจากตำแหน่งที่กดได้จริง · คืนตำแหน่งเดิมทุกครั้งที่แป้นพิมพ์ปิด */
 const isField=el=>!!el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);
+/* v96 มือถือ: เอกสารไม่เลื่อน ให้เลื่อนใน .app แทน — iOS แอปจากหน้าโฮมลากแถบล่าง (position:fixed) ตามเมื่อเลื่อนทั้งหน้า
+   scY/scTo = ตำแหน่งเลื่อนของหน้า ใช้ได้ทั้งมือถือ (.app) และจอใหญ่ (window) */
+const SHELL_MQ=window.matchMedia?matchMedia('(max-width:900px)'):null;
+const isShell=()=>!!(SHELL_MQ&&SHELL_MQ.matches);
+function scEl(){return isShell()?document.querySelector('.app'):null}
+function scY(){const e=scEl();return e?e.scrollTop:window.scrollY}
+function scTo(a,b){const y=a&&typeof a==='object'?(+a.top||0):(+b||0),e=scEl();if(e)e.scrollTop=y;else window.scrollTo(0,y)}
 function vpFix(){
  const vv=window.visualViewport;
  requestAnimationFrame(()=>{
   if(isField(document.activeElement))return;
+  if(isShell()){
+   /* เอกสารต้องอยู่ที่ 0 เสมอ — iOS เลื่อนเอกสารเองตอนแป้นพิมพ์ขึ้น แล้วไม่คืน แถบล่างจึงลอย */
+   if(window.scrollY||window.scrollX)window.scrollTo(0,0);
+   const e=scEl();if(e&&!e._ndg){const y=e.scrollTop,d=y>0?-1:1;e._ndg=1;e.scrollTop=y+d;setTimeout(()=>{if(Math.abs(e.scrollTop-(y+d))<2)e.scrollTop=y;e._ndg=0},40)}
+   return}
   const y=window.scrollY,max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
   if(document.documentElement.classList.contains('m-open')&&UI.mY!=null){if(Math.abs(y-UI.mY)>1)window.scrollTo(0,UI.mY)}
   else if(y>max)window.scrollTo(0,max);
   else if(vv&&vv.offsetTop>0.5)window.scrollTo(window.scrollX,y);
-  /* iOS บางรุ่นวาดแถบล่าง/หน้าต่างลอยค้างที่เดิมจนกว่าจะเลื่อนจอ → ขยับ 1 จุดแล้วคืน */
   const y2=window.scrollY,d=y2>0?-1:1;window.scrollTo(window.scrollX,y2+d);setTimeout(()=>{if(Math.abs(window.scrollY-(y2+d))<2)window.scrollTo(window.scrollX,y2)},40);
  })
 }
 (function(){
  let t=null,kbY=null;
- document.addEventListener('focusin',e=>{if(!isField(e.target))return;clearTimeout(t);if(kbY==null)kbY=window.scrollY});
+ document.addEventListener('focusin',e=>{if(!isField(e.target))return;clearTimeout(t);if(kbY==null)kbY=scY()});
  document.addEventListener('focusout',e=>{if(!isField(e.target))return;clearTimeout(t);t=setTimeout(()=>{if(isField(document.activeElement))return;
   const y=kbY;kbY=null;
-  if(document.documentElement.classList.contains('m-open')){if(UI.mY!=null&&Math.abs(window.scrollY-UI.mY)>1)window.scrollTo(0,UI.mY)}
-  else if(y!=null&&window.visualViewport&&window.visualViewport.offsetTop>0.5)window.scrollTo(0,window.scrollY);
+  if(!isShell()){if(document.documentElement.classList.contains('m-open')){if(UI.mY!=null&&Math.abs(window.scrollY-UI.mY)>1)window.scrollTo(0,UI.mY)}
+   else if(y!=null&&window.visualViewport&&window.visualViewport.offsetTop>0.5)window.scrollTo(0,window.scrollY)}
   vpFix()},150)});
  const vv=window.visualViewport;
  if(vv){let h0=vv.height;vv.addEventListener('resize',()=>{const h=vv.height;if(h>h0+80)vpFix();h0=h})}
  window.addEventListener('orientationchange',()=>setTimeout(vpFix,300));
  window.addEventListener('pageshow',vpFix);
+ /* มือถือ: ถ้าเอกสารถูกเลื่อน (ลากเกินขอบ/แป้นพิมพ์) ตอนไม่ได้พิมพ์ ดึงกลับที่ 0 ทันที */
+ window.addEventListener('scroll',()=>{if(isShell()&&!isField(document.activeElement)&&(window.scrollY||window.scrollX))window.scrollTo(0,0)},{passive:true});
 })();
-function openModal(html,narrow){const m=$('#modal');if(m.classList.contains('hidden'))UI.mY=window.scrollY;m.innerHTML=`<div class="sheet ${narrow?'narrow':''}">${html}</div>`;m.classList.remove('hidden');m.scrollTop=0;document.body.style.overflow='hidden';document.documentElement.classList.add('m-open')}
-function closeModal(){const m=$('#modal');if(CBS&&m.contains(CBS.inp))CBS=null;const ae=document.activeElement;if(ae&&m.contains(ae)&&ae.blur)ae.blur();m.classList.add('hidden');m.innerHTML='';document.body.style.overflow='';document.documentElement.classList.remove('m-open');F=null;if(UI.mY!=null){const y=UI.mY;UI.mY=null;if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}vpFix()}
+function openModal(html,narrow){const m=$('#modal');if(m.classList.contains('hidden'))UI.mY=scY();m.innerHTML=`<div class="sheet ${narrow?'narrow':''}">${html}</div>`;m.classList.remove('hidden');m.scrollTop=0;document.body.style.overflow='hidden';document.documentElement.classList.add('m-open')}
+function closeModal(){const m=$('#modal');if(CBS&&m.contains(CBS.inp))CBS=null;const ae=document.activeElement;if(ae&&m.contains(ae)&&ae.blur)ae.blur();m.classList.add('hidden');m.innerHTML='';document.body.style.overflow='';document.documentElement.classList.remove('m-open');F=null;if(UI.mY!=null){const y=UI.mY;UI.mY=null;if(Math.abs(scY()-y)>1)scTo(0,y)}vpFix()}
 function confirmBox(text,okText='ยืนยัน',danger=true){return new Promise(res=>{const prevF=F;openModal(`<div class="sh-h"><b>ยืนยัน</b></div><div class="sh-b"><div>${text}</div></div><div class="sh-f"><button class="btn" id="cf-no">ยกเลิก</button><button class="btn ${danger?'danger':'primary'}" id="cf-ok">${okText}</button></div>`,true);
  $('#cf-no').onclick=()=>{closeModal();res(false)};$('#cf-ok').onclick=()=>{closeModal();res(true)}})}
 function textDialog(title,text){openModal(`<div class="sh-h"><b>${esc(title)}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b"><div class="small muted">คัดลอกข้อความด้านล่างไปใช้งาน</div><textarea id="td-text" style="min-height:260px">${esc(text)}</textarea></div><div class="sh-f"><button class="btn primary" data-act="copyTd">คัดลอก</button></div>`)}
@@ -3889,7 +3908,7 @@ const ACT={
  editExp:a=>{const e=S.expenses.find(x=>x.id===a.dataset.id);if(e)openExp(e)},
  newCust:()=>{closeModal();openCust(null)},
  editCust:a=>{const c=custById(a.dataset.id);if(c)openCust(c)},
- openCust:a=>{closeModal();pushNav();UI.custId=a.dataset.id;UI.view='customers';setHash('customers');render();window.scrollTo(0,0)},
+ openCust:a=>{closeModal();pushNav();UI.custId=a.dataset.id;UI.view='customers';setHash('customers');render();scTo(0,0)},
  backCust:()=>{if(UI.stack.length)goBack();else{UI.custId=null;render()}},
  newPlot:a=>openPlot(null,a.dataset.cid),
  editPlot:a=>{const p=plotById(a.dataset.id);if(p)openPlot(p)},
@@ -4438,31 +4457,31 @@ const pfRe=()=>{const b=$('#pf');if(b&&F&&F._body){const y=b.scrollTop;b.innerHT
 Object.assign(ACT,{
  pfKind:a=>{const k=a.dataset.k;if(!PK[k]||!F)return;const oc=F.cat;if(F.kind!==k)delete F.chem;F.kind=k;F.cat=PK[k].cat;if(oc!==F.cat){F.activeId='';F.form=''}if(!F._uT)F.unit=PK[k].u;if(k==='micro'&&F.chel==null)F.chel=true;F.el=(k==='micro'&&!MICRO_EL[F.el])||((k==='sec'||k==='secE')&&!SEC_EL[F.el])?'':F.el;pfRe()},
  pfSet:a=>{if(!F)return;const k=a.dataset.k;let v=a.dataset.v;if(k==='chel')v=v==='true';else if(['el','form','bio','adj','act'].includes(k)&&String(F[k])===v)v='';if(k==='unit'){F._uT=1;F.pkU=''}F[k]=v;if(k==='form')pfFormU();pfRe()},
- tmLoad:a=>{UI.tmLoad=a.dataset.k;const y=window.scrollY;tmRefresh(false);window.scrollTo(0,y)},
- tmClear:()=>{const st=tmState();if(!st.items.length)return;const arm=UI.tmClrArm&&Date.now()-UI.tmClrArm<4000;const y=window.scrollY;
-  if(!arm){UI.tmClrArm=Date.now();render();window.scrollTo(0,y);setTimeout(()=>{if(UI.tmClrArm&&Date.now()-UI.tmClrArm>=4000){UI.tmClrArm=0;if(UI.advTab==='mix')render()}},4100);return}
-  const n=st.items.length;UI.tmClrArm=0;st.items=[];UI.tmPick=undefined;UI.tmLoad='full';tmSave();if(typeof tmSyncFly==='function')tmSyncFly();render();window.scrollTo(0,y);toast(`ล้างถังแล้ว ${n} รายการ`)},
- advCtx:()=>{const A=UI.adv||{};UI.advCtxOpen=!(UI.advCtxOpen!=null?UI.advCtxOpen:!A.stage);const y=window.scrollY;render();window.scrollTo(0,y)},
- tmPick:()=>{const st=tmState();UI.tmPick=!(UI.tmPick!=null?UI.tmPick:!st.items.length);const y=window.scrollY;render();window.scrollTo(0,y)},
- tmToggle:a=>{const st=tmState(),id=a.dataset.id;const add=!st.items.some(x=>x.id===id);if(!add)st.items=st.items.filter(x=>x.id!==id);else{st.items.push({id,dose:'rec'});if(UI.tmPick==null)UI.tmPick=true}tmSave();tmSyncFly();const y=window.scrollY;render();window.scrollTo(0,y);if(a.dataset.toast)toast(add?'ใส่ในถังผสมแล้ว':'เอาออกจากถังแล้ว')},
+ tmLoad:a=>{UI.tmLoad=a.dataset.k;const y=scY();tmRefresh(false);scTo(0,y)},
+ tmClear:()=>{const st=tmState();if(!st.items.length)return;const arm=UI.tmClrArm&&Date.now()-UI.tmClrArm<4000;const y=scY();
+  if(!arm){UI.tmClrArm=Date.now();render();scTo(0,y);setTimeout(()=>{if(UI.tmClrArm&&Date.now()-UI.tmClrArm>=4000){UI.tmClrArm=0;if(UI.advTab==='mix')render()}},4100);return}
+  const n=st.items.length;UI.tmClrArm=0;st.items=[];UI.tmPick=undefined;UI.tmLoad='full';tmSave();if(typeof tmSyncFly==='function')tmSyncFly();render();scTo(0,y);toast(`ล้างถังแล้ว ${n} รายการ`)},
+ advCtx:()=>{const A=UI.adv||{};UI.advCtxOpen=!(UI.advCtxOpen!=null?UI.advCtxOpen:!A.stage);const y=scY();render();scTo(0,y)},
+ tmPick:()=>{const st=tmState();UI.tmPick=!(UI.tmPick!=null?UI.tmPick:!st.items.length);const y=scY();render();scTo(0,y)},
+ tmToggle:a=>{const st=tmState(),id=a.dataset.id;const add=!st.items.some(x=>x.id===id);if(!add)st.items=st.items.filter(x=>x.id!==id);else{st.items.push({id,dose:'rec'});if(UI.tmPick==null)UI.tmPick=true}tmSave();tmSyncFly();const y=scY();render();scTo(0,y);if(a.dataset.toast)toast(add?'ใส่ในถังผสมแล้ว':'เอาออกจากถังแล้ว')},
  tmNewFrom:a=>{const c=CHEMMAP[a.dataset.c];if(!c)return;openProd({id:uid(),name:'',cat:c.cat,kind:({ins:'ins',fun:'fun',her:'her',pgr:'bio',adj:'adj'})[c.cat]||'flake',activeId:c.id,active:c.th,g:c.g,note:''},{toMix:1,isNew:1})},
  tmDose:a=>{const st=tmState(),it=st.items.find(x=>x.id===a.dataset.id);if(it){it.dose=a.dataset.d;tmSave();tmRefresh()}},
- tmMult:a=>{const st=tmState();st.mult=+a.dataset.m||0;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)},
- tmMultEd:()=>{UI.tmMultEd=!UI.tmMultEd;const y=window.scrollY;render();window.scrollTo(0,y)},
- tmMixV:a=>{const st=tmState();st.mixV=+a.dataset.v||0;UI.tmMixEd=false;UI.tmLoad=null;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)},
- tmMixEd:()=>{UI.tmMixEd=!UI.tmMixEd;const y=window.scrollY;render();window.scrollTo(0,y)},
- tmMultCalc:()=>{const st=tmState(),X=tmCtx(),t=num(st.tpr)||TREES_RAI[X.crop]||0,l=num(st.lpt);if(!(t>0&&l>0)){toast('ใส่จำนวนต้นต่อไร่ และลิตรต่อต้น');return}st.mult=Math.min(40,Math.max(0.5,Math.round(t*l/20*2)/2));tmSave();const y=window.scrollY;render();window.scrollTo(0,y);toast(`ตั้งตัวคูณ ×${fmt(st.mult,1)} แล้ว`)},
+ tmMult:a=>{const st=tmState();st.mult=+a.dataset.m||0;tmSave();const y=scY();render();scTo(0,y)},
+ tmMultEd:()=>{UI.tmMultEd=!UI.tmMultEd;const y=scY();render();scTo(0,y)},
+ tmMixV:a=>{const st=tmState();st.mixV=+a.dataset.v||0;UI.tmMixEd=false;UI.tmLoad=null;tmSave();const y=scY();render();scTo(0,y)},
+ tmMixEd:()=>{UI.tmMixEd=!UI.tmMixEd;const y=scY();render();scTo(0,y)},
+ tmMultCalc:()=>{const st=tmState(),X=tmCtx(),t=num(st.tpr)||TREES_RAI[X.crop]||0,l=num(st.lpt);if(!(t>0&&l>0)){toast('ใส่จำนวนต้นต่อไร่ และลิตรต่อต้น');return}st.mult=Math.min(40,Math.max(0.5,Math.round(t*l/20*2)/2));tmSave();const y=scY();render();scTo(0,y);toast(`ตั้งตัวคูณ ×${fmt(st.mult,1)} แล้ว`)},
  tmNew:()=>openProd(null,{toMix:1}),
- tmAll:()=>{const st=tmState();S.products.forEach(p=>{if(!st.items.some(x=>x.id===p.id))st.items.push({id:p.id,dose:'rec'})});tmSave();tmSyncFly();const y=window.scrollY;render();window.scrollTo(0,y);toast(`ใส่ทั้ง ${st.items.length} รายการลงถังแล้ว`);setTimeout(()=>ACT.tmJump(),120)},
+ tmAll:()=>{const st=tmState();S.products.forEach(p=>{if(!st.items.some(x=>x.id===p.id))st.items.push({id:p.id,dose:'rec'})});tmSave();tmSyncFly();const y=scY();render();scTo(0,y);toast(`ใส่ทั้ง ${st.items.length} รายการลงถังแล้ว`);setTimeout(()=>ACT.tmJump(),120)},
  tmJump:()=>{const e=$('#tm-ana');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
- tmUseW:a=>{const f=flyState(),w=+a.dataset.w;if(!w)return;f.w=w;f.touched=true;f.lk=(f.lk||[]).filter(x=>x!=='w');f.lk.push('w');if(f.lk.length>2)f.lk.shift();flyApply(true);const y=window.scrollY;render();window.scrollTo(0,y);toast(`ตั้งน้ำ ${fmt(w,1)} ล./ไร่ แล้ว ค่าบินอื่นคำนวณตามให้`)},
+ tmUseW:a=>{const f=flyState(),w=+a.dataset.w;if(!w)return;f.w=w;f.touched=true;f.lk=(f.lk||[]).filter(x=>x!=='w');f.lk.push('w');if(f.lk.length>2)f.lk.shift();flyApply(true);const y=scY();render();scTo(0,y);toast(`ตั้งน้ำ ${fmt(w,1)} ล./ไร่ แล้ว ค่าบินอื่นคำนวณตามให้`)},
  goMix:()=>{closeModal();UI.advTab='mix';go('advisor')}
 });
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='area'){st.area=t.value;tmSave();tmRefresh()}
   else if(t.dataset.tm==='mixV'){const v=num(t.value);tmState().mixV=v>=5?Math.min(5000,v):0;UI.tmLoad=null;tmSave();tmRefresh()}
  else if(t.dataset.tm==='multC'){const v=num(t.value);st.mult=t.value.trim()===''?0:Math.min(40,Math.max(0.5,v||0.5));tmSave();tmRefresh()}
  else if(t.dataset.tm==='tpr'||t.dataset.tm==='lpt'){st[t.dataset.tm]=t.value;tmSave();const o=$('#tm-mc-o');if(o){const X=tmCtx();o.innerHTML=tmMcOut(st,TREES_RAI[X.crop]||'')}}});
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='multC'||t.dataset.tm==='mixV'){const y=window.scrollY;render();window.scrollTo(0,y);return}if(t.dataset.tm==='sens'){st.sens=t.checked;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='multC'||t.dataset.tm==='mixV'){const y=scY();render();scTo(0,y);return}if(t.dataset.tm==='sens'){st.sens=t.checked;tmSave();const y=scY();render();scTo(0,y)}});
 
 /* แท็บยาแนะนำ: สารที่แนะนำ → ยี่ห้อของฉัน → ใส่ถัง */
 function tmSolHTML(ch){if(!ch||!ch.id)return '';const st=tmState();const mine=S.products.filter(p=>p.activeId===ch.id);
@@ -8109,7 +8128,7 @@ function folSrcHTML(f){const B=leafBio(f.crop,f.stg),sel=f.fsrc||[],sug=suggestS
 function advCenterSel(){['.ctiles','.stl'].forEach(q=>{const c=document.querySelector(q),on=c&&c.querySelector('.on');if(c&&on)c.scrollLeft=Math.max(0,on.offsetLeft-c.clientWidth/2+on.clientWidth/2)})}
 Object.assign(ACT,{
  advTab:a=>{UI.advTab=a.dataset.t;if(UI.advTab==='mix'&&typeof tmRefresh==='function')tmRefresh(true);if(UI.advTab==='wx'||UI.advTab==='chem')advWxSync(true);document.querySelectorAll('.apane').forEach(p=>p.classList.toggle('on',p.dataset.pane===UI.advTab));document.querySelectorAll('.atabs button').forEach(b=>{const on=b.dataset.t===UI.advTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
-  const t=document.querySelector('.atabs');if(t){const y=t.getBoundingClientRect().top+window.scrollY-(parseFloat(getComputedStyle(t).top)||0)-2;if(window.scrollY>y+4)window.scrollTo({top:y})}},
+  const t=document.querySelector('.atabs');if(t){const y=t.getBoundingClientRect().top+scY()-(parseFloat(getComputedStyle(t).top)||0)-2;if(scY()>y+4)scTo({top:y})}},
  jfJump:a=>{const el=document.getElementById(a.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
 });
 document.addEventListener('toggle',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tog)return;const k={fm:'fmOpen',cal:'calOpen',tray:'trayOpen',src:'srcOpen',why:'whyOpen',man:'manOpen',cmp:'cmpOpen',note:'noteOpen',res:'resOpen'}[t.dataset.tog];if(k)UI[k]=t.open},true);
