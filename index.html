@@ -1945,6 +1945,15 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .tm-mc-2 b{padding-bottom:14px}
 .tm-mc-2 .btn{align-self:flex-start;margin-top:0}
 .tm-mc-o{font-size:13.5px}
+
+/* v95 ถังผสม */
+.tm-mixb{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.tm-mixb button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:6px 2px;display:grid;justify-items:center;cursor:pointer;font-weight:700;font-size:14.5px;color:var(--ink)}
+.tm-mixb button small{font-size:10.5px;font-weight:500;color:var(--muted)}
+.tm-mixb button.on{background:var(--brand);border-color:var(--brand);color:#fff}.tm-mixb button.on small{color:#dff0e5}
+.tm-ldmix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 6px}
+.tm-ldmix>div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid}
+.tm-ldmix span{font-size:12px;color:var(--muted)}.tm-ldmix b{font-size:17px;font-family:var(--fd)}.tm-ldmix small{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1981,7 +1990,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v94';
+const APP_VER='v95';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4035,7 +4044,7 @@ function tmCalc(p,X){
  return o}
 /* ---------- สถานะถังผสม (เก็บในเครื่อง) ---------- */
 var TM=null;
-function tmState(){if(!TM){try{TM=JSON.parse(localStorage.getItem('tankMix')||'null')}catch(e){}if(!TM||!Array.isArray(TM.items))TM={items:[],mult:0,sens:null,area:'',water:''}}TM.items=TM.items.filter(it=>S.products.some(p=>p.id===it.id));return TM}
+function tmState(){if(!TM){try{TM=JSON.parse(localStorage.getItem('tankMix')||'null')}catch(e){}if(!TM||!Array.isArray(TM.items))TM={items:[],mult:0,sens:null,area:'',water:'',mixV:0}}TM.items=TM.items.filter(it=>S.products.some(p=>p.id===it.id));return TM}
 function tmSave(){try{localStorage.setItem('tankMix',JSON.stringify(TM))}catch(e){}}
 function tmAdd(id){const st=tmState();if(!st.items.some(x=>x.id===id))st.items.push({id,dose:'rec'});tmSave()}
 /* ---------- เวลาพ่นกับใบไหม้จากปุ๋ยเกลือ (v75) ----------
@@ -4112,7 +4121,8 @@ function tmSensAuto(f){const A=UI.adv||{};return /flush|flower|bud|tassel|seedli
 function tmCtx(){const f=flyState(),st=tmState(),P=FLY[f.crop]||FLY.other||{};const multA=P.orchard?(MULT_CAN[f.can]||10):4;const multWhy=P.orchard?`${P.n||'ไม้ผล'} ทรงพุ่ม${(CANOPY[f.can]||CANOPY.m)[0]}`:(P.n||'พืช');const sensA=tmSensAuto(f);
  const A=UI.adv||{},pl=A.plotId?plotById(A.plotId):null;const areaA=pl?num(pl.area):0;
  const wxc=tmWxCtx();
- return {f,crop:f.crop,cropN:P.n||'พืช',w:num(f.w),tank:TANK,mult:st.mult||multA,multA,multWhy,multAuto:!st.mult,orchard:!!P.orchard,sens:st.sens==null?sensA:!!st.sens,sensAuto:st.sens==null,area:st.area!==''&&st.area!=null?num(st.area):areaA,areaA,svc:f.svc,wxc,wf:wxc?wxc.f:1}}
+ const mixV=num(st.mixV)>0?num(st.mixV):0;
+ return {f,crop:f.crop,cropN:P.n||'พืช',w:num(f.w),tank:TANK,drone:TANK,mixV,mult:st.mult||multA,multA,multWhy,multAuto:!st.mult,orchard:!!P.orchard,sens:st.sens==null?sensA:!!st.sens,sensAuto:st.sens==null,area:st.area!==''&&st.area!=null?num(st.area):areaA,areaA,svc:f.svc,wxc,wf:wxc?wxc.f:1}}
 /* ตกตะกอนในถัง (L = รายการที่มี .p): แคลเซียมกับซัลเฟต/ฟอสเฟต · แมกนีเซียมแบบเกลือกับฟอสเฟต · โลหะซัลเฟตกับฟอสเฟต */
 function precipPairs(L){const warn=[],bad=[],pairs=[],fl=L.map(o=>({o,f:pFlags(o.p)}));const pr=(lv,a,B)=>B.forEach(b=>pairs.push({lv,a:a.o.p.id,b:b.o.p.id,an:pNm(a.o.p),bn:pNm(b.o.p)}));const caI=fl.filter(x=>x.f.ca),soI=fl.filter(x=>x.f.so4||x.f.po4);
  caI.forEach(c=>{const other=soI.filter(x=>x.o!==c.o);if(other.length){pr(c.f.caChel?'warn':'bad',c,other);const ph=other.some(x=>x.f.po4),su=other.some(x=>x.f.so4);(c.f.caChel?warn:bad).push(`${pNm(c.o.p)} (แคลเซียม) กับ ${other.map(x=>pNm(x.o.p)).join(', ')} (${[su?'ซัลเฟต':'',ph?'ฟอสเฟต':''].filter(Boolean).join('/')}): ${c.f.caChel?'แคลเซียมคีเลตตกตะกอนยากกว่า แต่ถังโดรนเข้มข้น ควรลองในขวดก่อน':`ตกตะกอนเป็น${[su?'ยิปซัม':'',ph?'แคลเซียมฟอสเฟต':''].filter(Boolean).join('และ')} อุดหัวฉีด ให้แยกฉีดคนละรอบ`}`)}});
@@ -4254,9 +4264,9 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  if(cond.length){seq.push({t:'group',name:'ปรับสภาพน้ำ',hint:'ใส่ก่อนยาทุกตัว'});cond.forEach(item)}
  let gk=null;
  main.forEach(x=>{const g=MXG.find(G=>oN(x)<=G[0])||MXG[MXG.length-1];if(g!==gk){gk=g;seq.push({t:'group',name:g[1],hint:g[2],warn:!!g[3]})}item(x)});
- no++;seq.push({t:'water',no,name:`เติมน้ำจนเกือบเต็ม ${X.tank} ล.`,sub:''});
+ no++;seq.push({t:'water',no,name:X.mixT?`เติมน้ำจนครบ ${fmt(X.tank,1)} ล.`:`เติมน้ำจนเกือบเต็ม ${fmt(X.tank,1)} ล.`,sub:X.mixT?'ใส่ยาและปุ๋ยแล้ว น้ำรวมให้ได้เท่านี้':''});
  if(last.length){seq.push({t:'group',name:'หลังเติมน้ำ',hint:'สารจับใบก่อน สารลดการปลิวหลังสุด · กวนเบาๆ'});last.forEach(item)}
- no++;seq.push({t:'end',no,name:'กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง',sub:'พ่นให้หมดภายใน 2–4 ชม.'});
+ no++;seq.push(X.mixT?{t:'end',no,name:`ดูดเข้าถังโดรนผ่านตะแกรงกรอง เที่ยวละ ${X.drone} ล.`,sub:(main.some(x=>FORMS[x.form]&&FORMS[x.form].agit)?'กวนถังผสมก่อนดูดทุกเที่ยว ยาผง/SC ตกตะกอนถ้าตั้งทิ้ง · ':'')+'พ่นให้หมดภายใน 2–4 ชม.'}:{t:'end',no,name:'กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง',sub:'พ่นให้หมดภายใน 2–4 ชม.'});
  const mp=mixPlan(items.filter(x=>x.form).map(x=>({form:x.form,name:pNm(x.o.p),cat:x.o.p.cat,g:x.o.p.g,el:x.o.p.el||'',activeId:x.o.p.activeId||''})),X.w,(UI.fly&&UI.fly.water)||'tap',items.map(x=>x.o.p.g).filter(Boolean));
  const doa=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
  return {st,seq,rank,warn:mp.warn.filter(t=>!/^โดรนใช้น้ำ/.test(t)),noForm,doa}}
@@ -4307,6 +4317,10 @@ function tmPaneHTML(){if(typeof preFixRun==='function')preFixRun();const X=tmCtx
  <div class="tiny muted tm-mnote">×${fmt(X.mult,1)} = ฉลากคิดน้ำ ≈${fmt(X.mult*20,0)} ล./ไร่${X.multAuto?` · ตั้งตาม${esc(X.multWhy)}${X.orchard?' — เปลี่ยนทรงพุ่มได้ที่หน้าตั้งค่าบิน':''}`:''}</div>
  <div class="tm-2"><label class="tm-sw"><input type="checkbox" data-tm="sens" ${X.sens?'checked':''}><span>ใบอ่อน ออกดอก หรือกล้าเล็ก <small>ปุ๋ยเกลือไม่เกิน 1%${X.sensAuto?' · ตั้งตามระยะพืช':''}</small></span></label>
  <label class="tm-area"><span>พื้นที่</span><input data-tm="area" inputmode="decimal" value="${X.area?esc(String(X.area)):''}" placeholder="${X.areaA?fmt(X.areaA,1):'—'}"><span>ไร่</span></label></div>
+ ${(()=>{const V=X.mixV,own=V>0&&![100,200].includes(V),ed=UI.tmMixEd||own;const b=(v,t,s2)=>`<button type="button" class="${(v===0?!V&&!UI.tmMixEd:V===v&&!UI.tmMixEd)?'on':''}" data-act="tmMixV" data-v="${v}">${t}<small>${s2}</small></button>`;
+  return `<div class="tm-l" style="margin-top:12px">ผสมในถังไหน <span class="tiny muted">แอปคิดน้ำทั้งแปลง แล้วบอกว่าผสมกี่ครั้ง</span></div>
+  <div class="tm-mixb">${b(0,'ถังโดรน',X.drone+' ล.')}${b(100,'100 ล.','ถังผสม')}${b(200,'200 ล.','ถังผสม')}<button type="button" class="${ed?'on':''}" data-act="tmMixEd">${own?fmt(V,0)+' ล.':'✎'}<small>ระบุเอง</small></button></div>
+  ${ed?`<label class="tm-area" style="margin-top:8px"><span>ถังผสมจุ</span><input data-tm="mixV" inputmode="decimal" value="${own?esc(String(V)):''}" placeholder="เช่น 150"><span>ลิตร</span></label>`:''}`})()}
  </div>
  <div class="card"><div class="pane-h"><h2><span class="stp">2</span>เลือกยา/ปุ๋ยใส่ถัง</h2></div><div class="tm-acts"><button class="btn sm" data-act="preOpen">⚡ ชุดดวงตะวันเพชร</button><button class="btn sm" data-act="tmNew">+ เพิ่มยา/ปุ๋ยใหม่</button></div>
  ${pick||`<div class="empty-cta small">ยังไม่มียาหรือปุ๋ยในคลัง กด “เพิ่มยา/ปุ๋ยใหม่” แล้วใส่อัตราตามข้างกล่อง ระบบจะคิดให้ว่าใส่ต่อไร่และต่อถังเท่าไหร่ หรือแตะ “⚡ ชุดดวงตะวันเพชร” เพื่อเพิ่มปุ๋ยยี่ห้อนี้พร้อม % ธาตุและอัตราตามฉลาก</div>`}
@@ -4329,25 +4343,37 @@ function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const kh=pKindHint(p)?`<div class="note warn small">${esc(pKindHint(p))} <button class="lnk" data-act="editProd" data-id="${p.id}">แก้ประเภท</button></div>`:'';
  return `<div class="tm-r">${head}${kh}<div class="tm-qs">${box('แนะนำ',o.rec,o.tRec,o.dose==='rec')}${box('ไม่เกิน',o.max,o.tMax,o.dose==='max')}</div>${bar}${typeof pPriLine==='function'&&!K.pest&&!K.adj?pPriLine(o,M_&&M_.PR):''}${st}${scl}${shortN}<div class="tiny muted tm-why">${esc(o.why||'')}</div></div>`}
 /* แผนเติมถังตามพื้นที่: น้ำรวม = น้ำต่อไร่ × ไร่ → ถังเต็มกี่ถัง + ถังสุดท้ายเท่าไร (ยา/ปุ๋ยต่อถังแปรตามลิตรน้ำในถังนั้น) */
-function tmLoads(X){if(!(X.area>0)||!(X.w>0))return null;const tot=Math.round(X.w*X.area*10)/10,cap=X.tank,nF=Math.floor(tot/cap+1e-9);let rem=Math.round((tot-nF*cap)*10)/10;if(rem<0.5)rem=0;
+function tmLoads(X){if(!(X.area>0)||!(X.w>0))return null;const tot=Math.round(X.w*X.area*10)/10;
+ /* ถังผสมแยก: ใส่ทั้งแปลงได้ = ผสมครั้งเดียวเท่าที่ใช้ · ไม่พอ = ผสมเต็มถังโดยปัดลงให้ลงตัวกับถังโดรน (ไม่เหลือเศษค้างถัง) + ครั้งสุดท้าย */
+ if(X.mixV>0){const D=X.drone||X.tank,fl=v=>Math.ceil(v/D-1e-9),r1=v=>Math.round(v*10)/10;
+  if(tot<=X.mixV+1e-9)return {tot,mix:true,cap:X.mixV,fl:fl(tot),L:[{k:'last',v:tot,n:1,rai:tot/X.w,fl:fl(tot),one:1}]};
+  const cap=X.mixV>=D?Math.floor(X.mixV/D+1e-9)*D:X.mixV,nF=Math.floor(tot/cap+1e-9);let rem=r1(tot-nF*cap);if(rem<0.5)rem=0;
+  const L=[{k:'full',v:cap,n:nF,rai:cap/X.w,fl:fl(cap)}];if(rem)L.push({k:'last',v:rem,n:1,rai:rem/X.w,fl:fl(rem)});return {tot,mix:true,cap:X.mixV,fl:fl(tot),L}}
+ const cap=X.tank,nF=Math.floor(tot/cap+1e-9);let rem=Math.round((tot-nF*cap)*10)/10;if(rem<0.5)rem=0;
  const L=[];if(nF)L.push({k:'full',v:cap,n:nF,rai:cap/X.w});if(rem)L.push({k:'last',v:rem,n:1,rai:rem/X.w});return {tot,L}}
 function tmBodyHTML(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S.products.length?`<div class="card tm-ana-ph"><h2><span class="stp">3</span>ถังนี้ทำอะไร</h2><div class="small muted">ยังไม่มีอะไรในถัง — เลือกยา/ปุ๋ยด้านบน แล้วแอปจะสรุปว่าถังนี้บำรุงอะไร กำจัดแมลงและโรคอะไร พร้อมอัตรา ค่าเกลือ ความเข้ากันได้ และลำดับเทลงถัง</div></div>`:'';
- const O=tmOrder(M,X),LD=tmLoads(X),selK=LD&&LD.L.some(x=>x.k===UI.tmLoad)?UI.tmLoad:(LD?LD.L[0].k:'full'),LV=LD?LD.L.find(x=>x.k===selK):null,Vt=LV?LV.v:X.tank;
- const OL=Vt!==X.tank?tmOrder(tmMix({...X,tank:Vt}),{...X,tank:Vt}):O;
+ const O=tmOrder(M,X),LD=tmLoads(X),selK=LD&&LD.L.some(x=>x.k===UI.tmLoad)?UI.tmLoad:(LD?LD.L[0].k:'full'),LV=LD?LD.L.find(x=>x.k===selK):null,Vt=LV?LV.v:(X.mixV>0?X.mixV:X.tank),mixT=X.mixV>0;
+ const OL=Vt!==X.tank||mixT?tmOrder(tmMix({...X,tank:Vt,mixT}),{...X,tank:Vt,mixT}):O;
  const RK=O.rank||{};
  const area=X.area>0?M.ok.filter(o=>o.use>0).sort((a,b)=>(RK[a.p.id]??99)-(RK[b.p.id]??99)).map(o=>{const tot=o.use*X.area;const pk=num(o.p.pk)*(o.p.pkU==='kg'||o.p.pkU==='l'?1000:1);const n=pk?tot/pk:0;const cost=n&&num(o.p.price)?n*num(o.p.price):0;return `<tr><td><span class="tm-no">${RK[o.p.id]||''}</span>${esc(pNm(o.p))}</td><td class="n">${qf(tot,o.u)}</td><td class="n">${n?fmt(Math.ceil(n*10)/10,1)+' '+(o.u==='g'?'ถุง':'ขวด'):'—'}</td><td class="n">${cost?baht(cost):'—'}</td></tr>`}).join(''):'';
  const tCost=X.area>0?M.ok.reduce((a,o)=>{const pk=num(o.p.pk)*(o.p.pkU==='kg'||o.p.pkU==='l'?1000:1);return a+(pk&&num(o.p.price)?o.use*X.area/pk*num(o.p.price):0)},0):0;
  return `${tmRecapHTML(M,X)}${tmWNote(M,X)}
  <div class="card tm-rates"><div class="pane-h"><h2><span class="stp">4</span>อัตราใส่แต่ละตัว</h2><span>แตะ แนะนำ หรือ ไม่เกิน</span></div>${M.rows.map(o=>tmRowHTML(o,X,M)).join('')}</div>
  ${tmAnaHTML(M,X,O)}
- <div class="card"><h2><span class="stp">6</span>เทลงถัง ${fmt(Vt,1)} ลิตร ตามลำดับ</h2>
- ${LD?`<div class="tm-ld"><div class="tm-ld-sum">🗺️ ${fmt(X.area,1)} ไร่ × ${fmt(X.w,1)} ล./ไร่ = น้ำรวม <b>${fmt(LD.tot,1)} ล.</b> → ${LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล.${x.n>1?` × ${x.n} ถัง`:''}`:(LD.L.length>1?`ถังสุดท้าย ${fmt(x.v,1)} ล.`:`ผสมน้ำ ${fmt(x.v,1)} ล. ถังเดียวพอ`)).join(' + ')}</div>
+ <div class="card"><h2><span class="stp">6</span>เทลง${mixT?'ถังผสม':'ถัง'} ${fmt(Vt,1)} ลิตร ตามลำดับ</h2>
+ ${LD&&LD.mix?(()=>{const D=X.drone||X.tank,pour=n=>{const a=[];let r=Math.round(n*10)/10;while(r>0.05){const t=Math.min(D,r);a.push(fmt(t,1));r=Math.round((r-t)*10)/10}return a},nB=LD.L.reduce((a,x)=>a+x.n,0),F=LD.L.find(x=>x.k==='full'),La=LD.L.find(x=>x.k==='last'),pf=pour(LD.tot);
+  const sum=nB===1?`ผสม <b>ครั้งเดียว ${fmt(LD.tot,1)} ล.</b> ในถัง ${fmt(LD.cap,0)} ล.`:`ผสม <b>${nB} ครั้ง</b>: เต็มถัง ${fmt(F.v,0)} ล.${F.n>1?` × ${F.n}`:''}${La?` + ครั้งสุดท้าย ${fmt(La.v,1)} ล.`:''}${F.v<LD.cap?` <span class="muted">(ใส่ ${fmt(F.v,0)} ล. ให้ลงตัวกับถังโดรน ${D} ล.)</span>`:''}`;
+  return `<div class="tm-ld"><div class="tm-ld-sum">🗺️ ${fmt(X.area,1)} ไร่ × ${fmt(X.w,1)} ล./ไร่ = น้ำรวม <b>${fmt(LD.tot,1)} ล.</b> → ${sum}</div>
+  <div class="tm-ldmix"><div><span>ผสม</span><b>${nB} ครั้ง</b><small>${nB===1?fmt(LD.tot,1)+' ล. · '+fmt(X.area,1)+' ไร่':'ในถัง '+fmt(LD.cap,0)+' ล.'}</small></div><div><span>เติมโดรน</span><b>${LD.fl} เที่ยว</b><small>${pf.length>4?pf.slice(0,3).join(' + ')+' + … ':pf.join(' + ')} ล.</small></div></div>
+  ${LD.L.length>1?`<div class="tm-ldsel" role="tablist">${LD.L.map(x=>`<button type="button" role="tab" aria-selected="${selK===x.k}" class="${selK===x.k?'on':''}" data-act="tmLoad" data-k="${x.k}"><b>${x.k==='full'?`ผสมเต็ม ${fmt(x.v,0)} ล.`:`ครั้งสุดท้าย ${fmt(x.v,1)} ล.`}</b><small>${x.k==='full'&&x.n>1?`${x.n} ครั้ง · `:''}${fmt(x.rai,1)} ไร่ · โดรน ${x.fl} เที่ยว</small></button>`).join('')}</div>`:''}
+  <div class="tiny muted">สูตรด้านล่างคิดสำหรับน้ำ ${fmt(Vt,1)} ล. ทั้งถังผสม — ดูดเข้าโดรนกี่เที่ยวก็ความเข้มเท่ากัน</div></div>`})()
+ :LD?`<div class="tm-ld"><div class="tm-ld-sum">🗺️ ${fmt(X.area,1)} ไร่ × ${fmt(X.w,1)} ล./ไร่ = น้ำรวม <b>${fmt(LD.tot,1)} ล.</b> → ${LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล.${x.n>1?` × ${x.n} ถัง`:''}`:(LD.L.length>1?`ถังสุดท้าย ${fmt(x.v,1)} ล.`:`ผสมน้ำ ${fmt(x.v,1)} ล. ถังเดียวพอ`)).join(' + ')}</div>
   ${LD.L.length>1?`<div class="tm-ldsel" role="tablist">${LD.L.map(x=>`<button type="button" role="tab" aria-selected="${selK===x.k}" class="${selK===x.k?'on':''}" data-act="tmLoad" data-k="${x.k}"><b>${x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล.`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`}</b><small>${x.k==='full'&&x.n>1?`${x.n} ถัง · ถังละ `:''}${fmt(x.rai,1)} ไร่</small></button>`).join('')}</div>`:''}
-  <div class="tiny muted">ยา/ปุ๋ยในแต่ละถังคิดตามลิตรน้ำของถังนั้น ความเข้มเท่ากันทุกถัง</div></div>`:`<div class="tiny muted" style="margin-bottom:6px">นี่คือสูตรต่อถังเต็ม ${X.tank} ล. — ใส่ “พื้นที่” ในขั้นที่ 1 แล้วแอปจะคิดน้ำรวมทั้งแปลงและแบ่งถังให้</div>`}
+  <div class="tiny muted">ยา/ปุ๋ยในแต่ละถังคิดตามลิตรน้ำของถังนั้น ความเข้มเท่ากันทุกถัง</div></div>`:`<div class="tiny muted" style="margin-bottom:6px">${mixT?`นี่คือสูตรต่อถังผสมเต็ม ${fmt(X.mixV,0)} ล. — ใส่ “พื้นที่” ในขั้นที่ 1 แล้วแอปจะคิดน้ำที่ต้องใช้จริง ผสมเท่าที่ใช้`:`นี่คือสูตรต่อถังเต็ม ${X.tank} ล. — ใส่ “พื้นที่” ในขั้นที่ 1 แล้วแอปจะคิดน้ำรวมทั้งแปลงและแบ่งถังให้`}</div>`}
  ${tmSeqHTML(OL)}
  ${O.noForm.length?`<div class="tiny muted">ยังไม่ระบุสูตรยา (WP SC EC…) ของ ${O.noForm.map(x=>esc(pNm(x.o.p))).join(', ')} ลำดับอาจไม่ตรง แตะ “แก้” เพื่อเลือกสูตรตามข้างขวด</div>`:''}
  <div class="small" style="margin-top:8px">🧫 ผสมครั้งแรก ลองในขวดใส 1 ลิตรก่อน ใส่ตามลำดับเดียวกัน ตั้งทิ้ง 30 นาที ถ้าแยกชั้น เป็นก้อน หรือตกตะกอน ให้แยกฉีด</div></div>
- ${area?`<div class="card"><h2>ทั้งแปลง ${fmt(X.area,1)} ไร่</h2><div class="tiny muted" style="margin:-4px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ล.</td><td class="n">${LD.L.reduce((a,x)=>a+x.n,0)} ถัง</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + ')+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div></div>`:''}
+ ${area?`<div class="card"><h2>ทั้งแปลง ${fmt(X.area,1)} ไร่</h2><div class="tiny muted" style="margin:-4px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ล.</td><td class="n">${LD.mix?`ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง`:LD.L.reduce((a,x)=>a+x.n,0)+' ถัง'}</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?(LD.mix?`ถังผสม ${fmt(LD.cap,0)} ล.: ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง · เติมโดรน ${LD.fl} เที่ยว`:LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + '))+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div></div>`:''}
  <div class="tiny muted" style="margin:0 2px 12px">ตัวเลขคิดจากฉลากแบบเครื่องพ่นสะพาย แปลงเป็นโดรน ถ้าฉลากมีอัตราโดรนหรือต่อไร่ ให้เลือก “ต่อไร่” ในหน้าแก้สินค้า · ใช้ครั้งแรกลองแปลงเล็กก่อน</div>`}
 /* ข้อความในการ์ดตั้งค่าบิน */
 function tmFlyNote(){try{const st=tmState();if(!st.items.length)return '';const X=tmCtx();const M=tmMix(X);if(!M.ok.length)return '';const wSet=Math.ceil(M.needW*2)/2;
@@ -4423,6 +4449,8 @@ Object.assign(ACT,{
  tmDose:a=>{const st=tmState(),it=st.items.find(x=>x.id===a.dataset.id);if(it){it.dose=a.dataset.d;tmSave();tmRefresh()}},
  tmMult:a=>{const st=tmState();st.mult=+a.dataset.m||0;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)},
  tmMultEd:()=>{UI.tmMultEd=!UI.tmMultEd;const y=window.scrollY;render();window.scrollTo(0,y)},
+ tmMixV:a=>{const st=tmState();st.mixV=+a.dataset.v||0;UI.tmMixEd=false;UI.tmLoad=null;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)},
+ tmMixEd:()=>{UI.tmMixEd=!UI.tmMixEd;const y=window.scrollY;render();window.scrollTo(0,y)},
  tmMultCalc:()=>{const st=tmState(),X=tmCtx(),t=num(st.tpr)||TREES_RAI[X.crop]||0,l=num(st.lpt);if(!(t>0&&l>0)){toast('ใส่จำนวนต้นต่อไร่ และลิตรต่อต้น');return}st.mult=Math.min(40,Math.max(0.5,Math.round(t*l/20*2)/2));tmSave();const y=window.scrollY;render();window.scrollTo(0,y);toast(`ตั้งตัวคูณ ×${fmt(st.mult,1)} แล้ว`)},
  tmNew:()=>openProd(null,{toMix:1}),
  tmAll:()=>{const st=tmState();S.products.forEach(p=>{if(!st.items.some(x=>x.id===p.id))st.items.push({id:p.id,dose:'rec'})});tmSave();tmSyncFly();const y=window.scrollY;render();window.scrollTo(0,y);toast(`ใส่ทั้ง ${st.items.length} รายการลงถังแล้ว`);setTimeout(()=>ACT.tmJump(),120)},
@@ -4431,9 +4459,10 @@ Object.assign(ACT,{
  goMix:()=>{closeModal();UI.advTab='mix';go('advisor')}
 });
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='area'){st.area=t.value;tmSave();tmRefresh()}
+  else if(t.dataset.tm==='mixV'){const v=num(t.value);tmState().mixV=v>=5?Math.min(5000,v):0;UI.tmLoad=null;tmSave();tmRefresh()}
  else if(t.dataset.tm==='multC'){const v=num(t.value);st.mult=t.value.trim()===''?0:Math.min(40,Math.max(0.5,v||0.5));tmSave();tmRefresh()}
  else if(t.dataset.tm==='tpr'||t.dataset.tm==='lpt'){st[t.dataset.tm]=t.value;tmSave();const o=$('#tm-mc-o');if(o){const X=tmCtx();o.innerHTML=tmMcOut(st,TREES_RAI[X.crop]||'')}}});
-document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='multC'){const y=window.scrollY;render();window.scrollTo(0,y);return}if(t.dataset.tm==='sens'){st.sens=t.checked;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)}});
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='multC'||t.dataset.tm==='mixV'){const y=window.scrollY;render();window.scrollTo(0,y);return}if(t.dataset.tm==='sens'){st.sens=t.checked;tmSave();const y=window.scrollY;render();window.scrollTo(0,y)}});
 
 /* แท็บยาแนะนำ: สารที่แนะนำ → ยี่ห้อของฉัน → ใส่ถัง */
 function tmSolHTML(ch){if(!ch||!ch.id)return '';const st=tmState();const mine=S.products.filter(p=>p.activeId===ch.id);
