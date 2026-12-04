@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>โดรนเกษตรคำชะอี · สมุดบัญชี</title>
 <meta name="apple-mobile-web-app-title" content="โดรนเกษตรคำชะอี">
 <meta name="theme-color" content="#16301f">
@@ -1885,6 +1885,18 @@ body:not([data-view="home"]):not([data-view="settings"]) .note.warn.banner{displ
 #view input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not(.cb-in),#view select,#view textarea{border-radius:14px;border:1px solid var(--line);background:#fff;min-height:44px}
 #view textarea{min-height:88px}
 .modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),.modal select,.modal textarea{border-radius:14px}
+
+/* v92 แก้กดไม่ตรงจุดบน iPhone */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+@media (max-width:900px){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}
+ .ah{-webkit-backdrop-filter:none;backdrop-filter:none;background:#EEF2F6}
+ .modal{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(15,23,42,.5);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+ .sheet{min-height:100vh;min-height:100dvh;max-height:100vh;max-height:100dvh}
+ .modal .sheet,.modal>.box{border-radius:0}
+ .hb2{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.12)}
+}
+html.m-open,html.m-open body{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -1921,7 +1933,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v91';
+const APP_VER='v92';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3371,8 +3383,35 @@ function cashDetail(){const a=summarize({mode:'all',ym:today().slice(0,7)});cons
 /* =========================================================
    ส่วนที่ 6.5: หน้าต่างฟอร์ม
    ========================================================= */
-function openModal(html,narrow){const m=$('#modal');m.innerHTML=`<div class="sheet ${narrow?'narrow':''}">${html}</div>`;m.classList.remove('hidden');document.body.style.overflow='hidden'}
-function closeModal(){const m=$('#modal');if(CBS&&m.contains(CBS.inp))CBS=null;m.classList.add('hidden');m.innerHTML='';document.body.style.overflow='';F=null}
+/* ---------- แก้กดไม่ตรงจุดบน iPhone ----------
+ iOS เลื่อนหน้าจอเองตอนแป้นพิมพ์ขึ้น (แม้หน้าถูกล็อก) แล้วบางครั้งไม่คืนตอนแป้นพิมพ์ปิด
+ → แถบล่าง/หน้าต่างลอยถูกวาดเลื่อนจากตำแหน่งที่กดได้จริง · คืนตำแหน่งเดิมทุกครั้งที่แป้นพิมพ์ปิด */
+const isField=el=>!!el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);
+function vpFix(){
+ const vv=window.visualViewport;
+ requestAnimationFrame(()=>{
+  if(isField(document.activeElement))return;
+  const y=window.scrollY,max=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+  if(document.documentElement.classList.contains('m-open')&&UI.mY!=null){if(Math.abs(y-UI.mY)>1)window.scrollTo(0,UI.mY)}
+  else if(y>max)window.scrollTo(0,max);
+  else if(vv&&vv.offsetTop>0.5)window.scrollTo(window.scrollX,y);
+ })
+}
+(function(){
+ let t=null,kbY=null;
+ document.addEventListener('focusin',e=>{if(!isField(e.target))return;clearTimeout(t);if(kbY==null)kbY=window.scrollY});
+ document.addEventListener('focusout',e=>{if(!isField(e.target))return;clearTimeout(t);t=setTimeout(()=>{if(isField(document.activeElement))return;
+  const y=kbY;kbY=null;
+  if(document.documentElement.classList.contains('m-open')){if(UI.mY!=null&&Math.abs(window.scrollY-UI.mY)>1)window.scrollTo(0,UI.mY)}
+  else if(y!=null&&window.visualViewport&&window.visualViewport.offsetTop>0.5)window.scrollTo(0,window.scrollY);
+  vpFix()},150)});
+ const vv=window.visualViewport;
+ if(vv){let h0=vv.height;vv.addEventListener('resize',()=>{const h=vv.height;if(h>h0+80)vpFix();h0=h})}
+ window.addEventListener('orientationchange',()=>setTimeout(vpFix,300));
+ window.addEventListener('pageshow',vpFix);
+})();
+function openModal(html,narrow){const m=$('#modal');if(m.classList.contains('hidden'))UI.mY=window.scrollY;m.innerHTML=`<div class="sheet ${narrow?'narrow':''}">${html}</div>`;m.classList.remove('hidden');m.scrollTop=0;document.body.style.overflow='hidden';document.documentElement.classList.add('m-open')}
+function closeModal(){const m=$('#modal');if(CBS&&m.contains(CBS.inp))CBS=null;const ae=document.activeElement;if(ae&&m.contains(ae)&&ae.blur)ae.blur();m.classList.add('hidden');m.innerHTML='';document.body.style.overflow='';document.documentElement.classList.remove('m-open');F=null;if(UI.mY!=null){const y=UI.mY;UI.mY=null;if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}vpFix()}
 function confirmBox(text,okText='ยืนยัน',danger=true){return new Promise(res=>{const prevF=F;openModal(`<div class="sh-h"><b>ยืนยัน</b></div><div class="sh-b"><div>${text}</div></div><div class="sh-f"><button class="btn" id="cf-no">ยกเลิก</button><button class="btn ${danger?'danger':'primary'}" id="cf-ok">${okText}</button></div>`,true);
  $('#cf-no').onclick=()=>{closeModal();res(false)};$('#cf-ok').onclick=()=>{closeModal();res(true)}})}
 function textDialog(title,text){openModal(`<div class="sh-h"><b>${esc(title)}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b"><div class="small muted">คัดลอกข้อความด้านล่างไปใช้งาน</div><textarea id="td-text" style="min-height:260px">${esc(text)}</textarea></div><div class="sh-f"><button class="btn primary" data-act="copyTd">คัดลอก</button></div>`)}
