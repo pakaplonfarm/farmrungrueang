@@ -1958,7 +1958,8 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 /* v96 มือถือ: โครงแอปคงที่ เลื่อนเฉพาะเนื้อหาใน .app — แถบล่างไม่ขยับตามการเลื่อน */
 @media (max-width:900px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
- .app{position:fixed;top:0;right:0;bottom:0;left:0;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+ .app{position:fixed;top:0;right:0;bottom:0;left:0;min-height:0;display:block;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+ main{min-height:100%}
 }
 </style>
 </head>
@@ -1996,7 +1997,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v96';
+const APP_VER='v97';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4879,7 +4880,7 @@ const PRESET_DTWP=[
  {g:'bio',key:'amino80',name:'ไฮโดรเมท อะมิโน 80',kind:'bio',bio:'amino',r1:'10',r2:'20',unit:'g',note:'กรดอะมิโน 80% (ย่อยด้วยเอนไซม์) ใช้ในน้ำ pH 5–6.5 · อัตรา 10–20 ก./น้ำ 20 ล. ตามผงอะมิโน 80% ในตลาด (100–200 ก./น้ำ 200 ล.) — ฉลากไฮโดรเมทยังไม่พบ'},
  {g:'bio',key:'lmet',name:'ไฮโดรเมท แอล-เมไทโอนีน',kind:'bio',bio:'amino',r1:'1',r2:'2',unit:'g',note:'กรดอะมิโนแอล-เมไทโอนีน pH 7 · อัตรา 1–2 ก./น้ำ 20 ล. = 50–100 มก./ล. ตามงานวิจัยพ่นทางใบ (หอมหัวใหญ่ Khater 2024 · อินทผลัม 2026) — ไม่พบฉลากขายในไทย'},
  {g:'bio',key:'seaweed',name:'ไฮโดรเมท ซีวีด',kind:'bio',bio:'sea',r1:'3',r2:'5',unit:'g',note:'สาหร่ายทะเลสกัดเย็น ใช้ในน้ำ pH 5–7 · อัตรา 3–5 ก./น้ำ 20 ล. ตามผงสาหร่ายสกัดในตลาด (เร่งแตกตาใช้ได้ถึง 10–15 ก.) — ฉลากไฮโดรเมทยังไม่พบ'},
- {g:'bio',key:'fulvic90',name:'ไฮโดรเมท ฟูลวิก HQ 90',kind:'bio',bio:'humic',form:'HUM',r1:'3',r2:'5',unit:'g',note:'กล่อง: กรดฟูลวิก (Fulvic acid) 90% · pH 5–7 · OMRI Listed ใช้ในเกษตรอินทรีย์ได้ · 10 ซอง × 50 ก. · ใช้ได้ทั้งพ่นทางใบ น้ำหยด สปริงเกอร์ · สารเสริมประสิทธิภาพ ไม่ใช่ปุ๋ยหลัก: จับธาตุอาหารแบบคีเลตธรรมชาติ ช่วยพาปุ๋ยและยาเข้าใบ · ละลายได้ทุก pH จึงไม่ตกตะกอนกับปุ๋ยที่เป็นกรด (ต่างจากฮิวมิก) · ลำดับผสม: ละลายผงในถังเล็กก่อน แล้วเทท้ายสุดหลังยาและปุ๋ยน้ำ ตามฉลากฟูลวิก 90% ที่ให้ใส่ตอนท้ายลงในถังที่ผสมแล้ว · อัตรา 3–5 ก./น้ำ 20 ล. (ผงฟูลวิก 90% ในตลาด 2–3 ก. · 1 ซอง 50 ก. ต่อน้ำ 200 ล. = 5 ก.) — ยังไม่เห็นอัตราหลังกล่อง ถ้ากล่องเขียนต่าง ให้แก้ตามกล่อง'},
+ {g:'bio',key:'fulvic90',name:'ไฮโดรเมท ฟูลวิก HQ 90',kind:'bio',bio:'humic',form:'HUM',r1:'5',r2:'5',unit:'g',note:'ฉลากหลังกล่อง: กรดฟูลวิก (Fulvic acid) 90% · pH 5–7 · OMRI Listed · 10 ซอง × 50 ก. · อัตรา: ฉีดพ่นทางใบ 5 ก./น้ำ 20 ล. ทุก 7–14 วัน · ฉีดพ่นลงดิน 300–500 ก./ไร่ · น้ำหยด 300 ก./ไร่ หรือ 100 ก./น้ำ 200 ล. · สรรพคุณตามกล่อง: ปรับโครงสร้างดิน เสริมระบบราก เพิ่มการดูดซึมธาตุอาหาร ลดพิษโลหะหนัก ช่วยพืชฟื้นตัว ตอบสนองต่อปุ๋ยและยาดีขึ้น ลดความเครียดจากแล้ง · ละลายได้ทุก pH ไม่ตกตะกอนกับปุ๋ยที่เป็นกรด · ลำดับผสม: ละลายผงในถังเล็กก่อน แล้วเทท้ายสุดหลังยาและปุ๋ยน้ำ'},
  {g:'bio',key:'surf',name:'ดวงตะวันเพชร ซุปเปอร์เซอร์เฟส',kind:'adj',adj:'stick',r1:'2',r2:'3',unit:'cc',note:'สารจับใบ ใส่หลังสุด · 2–3 ซีซี ต่อน้ำที่ผสมยาแล้ว 20 ล.'}];
 /* สรุปสั้น: ธาตุตามฉลาก · อัตรา */
 function preSum(x){const nu=x.nut||{},a=[];if(x.npk)a.push(x.npk);
@@ -4903,7 +4904,9 @@ const PRE_FIX=[{k:'znedta',if:p=>String(p.r1)==='20'&&String(p.r2||'20')==='20',
  {k:'amino80',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'10',r2:'20'}},
  {k:'lmet',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'1',r2:'2'}},
  {k:'seaweed',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'3',r2:'5'}},
- {k:'g18',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'50',r2:'100'}}];
+ {k:'g18',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'50',r2:'100'}},
+ /* v97: ฟูลวิกตามฉลากหลังกล่อง */
+ {k:'fulvic90',if:p=>String(p.r1)==='3'&&String(p.r2)==='5',set:{r1:'5',r2:'5',form:'HUM'}}];
 /* หมายเหตุฉลาก: เติมเมื่อยังว่าง หรือยังเป็นข้อความเดิมของแอป (ไม่ทับที่ผู้ใช้เขียนเอง) — ไม่แจ้งเตือน */
 const PRE_NOTE_OLD=['สาหร่าย Ascophyllum nodosum และสไปรูลินา','% ธาตุจากตัวแทนจำหน่าย · ละลายดีที่ pH 4–6.5','สารจับใบ ใส่หลังสุด'];
 let _preFixed=false;
