@@ -804,6 +804,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 .cb-item.on,.cb-item:hover{background:var(--brand-l)}
 .cb-item .ico{width:16px;height:16px;vertical-align:-3px}
 .cb-empty{padding:10px;color:var(--muted);font-size:13px}
+#pf .cb-list.cb-kbd{max-height:min(62vh,560px)}.cb-list.cb-kbd{max-height:min(62vh,560px)}
 #pf .cb-list{position:static;margin-top:4px;max-height:300px;box-shadow:0 6px 18px rgba(20,40,25,.12)}#pf .cb-item{padding:9px 10px;border-bottom:1px solid #f0f3ee}#pf .cb-item:last-child{border-bottom:0}
 mark{background:#fde68a;color:inherit;border-radius:3px;padding:0 1px}
 .tg{display:inline-block;background:#f1f4ee;border-radius:6px;padding:0 6px;margin:1px 2px 1px 0;font-size:12.5px}
@@ -1997,7 +1998,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v97';
+const APP_VER='v98';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2067,7 +2068,7 @@ const CHEM=[
  C('metarh','เชื้อราเมตาไรเซียม','Metarhizium','ins','UNF','ชีวภัณฑ์'),
  C('triflu','ไตรฟลูมีโซไพริม','triflumezopyrim','ins','4E','เพลี้ยกระโดดในนาข้าว'),
  C('niclo','นิโคลซาไมด์','niclosamide','ins','','สารกำจัดหอย'),
- C('petoil','ปิโตรเลียมสเปรย์ออยล์','petroleum spray oil','ins','NC','กลไกทางกายภาพ ระวังพ่นช่วงร้อนจัด'),
+ C('petoil','ปิโตรเลียมสเปรย์ออยล์','petroleum spray oil','ins','UNM','กลไกทางกายภาพ ระวังพ่นช่วงร้อนจัด'),
  // ---------- โรคพืช (FRAC) ----------
  C('carben','คาร์เบนดาซิม','carbendazim','fun','1'),
  C('benomyl','เบโนมิล','benomyl','fun','1'),
@@ -2105,7 +2106,7 @@ const CHEM=[
  C('bacsub','บาซิลลัส ซับทิลิส','Bacillus subtilis','fun','BM02','ชีวภัณฑ์'),
  C('isopro','ไอโซโปรไทโอเลน','isoprothiolane','fun','6','โรคไหม้ข้าว'),
  C('tricy','ไตรไซคลาโซล','tricyclazole','fun','16.1','โรคไหม้ข้าว'),
- C('valida','วาลิดามัยซิน','validamycin','fun','26','โรคกาบใบแห้ง'),
+ C('valida','วาลิดามัยซิน','validamycin','fun','U18','โรคกาบใบแห้ง'),
  C('thiflu','ไทฟลูซาไมด์','thifluzamide','fun','7','โรคกาบใบแห้ง'),
  // ---------- วัชพืช (HRAC) ----------
  C('nicos','นิโคซัลฟูรอน','nicosulfuron','her','2','หลังงอก ข้าวโพด'),
@@ -2185,16 +2186,163 @@ const CHEM=[
  C('fluroxy','ฟลูโรซีเพอร์','fluroxypyr','her','4','ใบกว้าง ระวังปลิว'),C('triclo','ไตรโคลเพอร์','triclopyr','her','4','ไม้พุ่ม/ใบกว้าง ระวังปลิว'),C('hexazin','เฮกซะซิโนน','hexazinone','her','5','อ้อย'),
  C('clomaz','โคลมาโซน','clomazone','her','13','ก่อนงอก ไอระเหยฟอกขาวพืชข้างเคียง'),C('oxyfl','ออกซีฟลูออร์เฟน','oxyfluorfen','her','14','ก่อนงอก/หลังงอกระยะแรก สัมผัส'),C('oxadiaz','ออกซาไดอะซอน','oxadiazon','her','14','ก่อนงอก'),
  C('smetol','เอส-เมโทลาคลอร์','S-metolachlor','her','15','ก่อนงอก'),C('diquat','ไดควอต','diquat','her','22','ไม่เลือกทำลาย สัมผัส (คนละตัวกับพาราควอตที่ห้ามใช้)'),
+ /* v98: ให้ครบทุกกลุ่ม — HRAC 2024 (+ปรับ 2026) · IRAC MoA v11.5 (ก.พ. 2569) · FRAC Code List 2025 */
+ C('flumiox','ฟลูมิออกซาซิน','flumioxazin','her','14','คุม (ก่อนงอก) พ่นลงดินชื้น ค้างนาน และไหม้วัชพืชเล็กแบบสัมผัส · ใช้กับพืชตามที่ฉลากระบุเท่านั้น (เช่น อ้อย มันสำปะหลัง ถั่ว) · ละอองโดนใบพืชปลูกไหม้'),
+ C('carfen','คาร์เฟนทราโซน-เอทิล','carfentrazone-ethyl','her','14','หลังงอก สัมผัส ไหม้เร็ว'),
+ C('saflufen','ซาฟลูเฟนาซิล','saflufenacil','her','14','ใบกว้าง สัมผัส มักผสมไกลโฟเซตเผาไหม้เร็ว'),
+ C('oxadiarg','ออกซาไดอาร์จิล','oxadiargyl','her','14','คุม (ก่อนงอก) นาข้าว'),
+ C('fomesaf','โฟมีซาเฟน','fomesafen','her','14','หลังงอก ใบกว้างในถั่ว'),
+ C('bentaz','เบนทาซอน','bentazone','her','6','หลังงอก สัมผัส ต้องโดนใบทั่ว'),
+ C('bromox','โบรม็อกซินิล','bromoxynil','her','6','หลังงอก สัมผัส ใบกว้าง'),
+ C('diflufen','ไดฟลูเฟนิแคน','diflufenican','her','12','คุมใบกว้าง มักผสมกับสารอื่น'),
+ C('norflur','นอร์ฟลูราซอน','norflurazon','her','12','คุม (ก่อนงอก) ฟอกขาว ค้างนาน'),
+ C('asulam','อะซูแลม','asulam','her','18','หลังงอก ดูดซึม ออกฤทธิ์ช้า'),
+ C('dfzopyr','ไดฟลูเฟนโซเพอร์','diflufenzopyr','her','19','ใช้ผสมไดแคมบา (ต่างประเทศ ไม่มีจดทะเบียนในไทย)'),
+ C('chlorprop','คลอร์โพรแฟม','chlorpropham','her','23','คุม (ก่อนงอก) · ใช้ยับยั้งการงอกหัวมันฝรั่งด้วย'),
+ C('carbetam','คาร์บีทาไมด์','carbetamide','her','23','คุมหญ้า (ต่างประเทศ)'),
+ C('dnoc','ดีเอ็นโอซี','DNOC','her','24','HRAC 2026 ถอดออกจากบัญชี · พิษสูง ไม่มีจดทะเบียนในไทย (ใส่ไว้ให้ครบกลุ่ม)'),
+ C('tetflup','เททฟลูไพโรลิเมท','tetflupyrolimet','her','28','กลไกใหม่ (DHODH) แก้หญ้าดื้อกลุ่ม 1 และ 2 ในนาข้าว · ตรวจการขึ้นทะเบียนในไทย'),
+ C('indazif','อินดาซิแฟลม','indaziflam','her','29','คุม (ก่อนงอก) ค้างนานหลายเดือน · สวนปาล์ม ยาง ไม้ผลที่โตแล้ว อ้อย'),
+ C('isoxab','ไอซอกซาเบน','isoxaben','her','29','คุมใบกว้าง (ไม้ประดับ สนามหญ้า)'),
+ C('cinmeth','ซินเมทิลิน','cinmethylin','her','30','คุมหญ้า (ก่อนงอก)'),
+ C('endoth','เอนโดทอล','endothall','her','31','วัชพืชน้ำ · HRAC 2026 ถอดออกจากบัญชี ไม่มีจดทะเบียนในไทย (ใส่ไว้ให้ครบกลุ่ม)'),
+ C('aclonif','อะโคลนิเฟน','aclonifen','her','32','คุม (ก่อนงอก) (ต่างประเทศ)'),
+ C('cyclopy','ไซโคลไพริมอเรท','cyclopyrimorate','her','33','นาข้าว ฟอกขาว (ญี่ปุ่น)'),
+ C('amitrol','อะมิโทรล','amitrole','her','34','ไม่เลือกทำลาย ฟอกขาว (ต่างประเทศ)'),
+ C('msma','เอ็มเอสเอ็มเอ','MSMA','her','0','มีสารหนู ห้ามใช้ใกล้แหล่งน้ำ/ในนา'),
+ C('pelarg','กรดเพลาร์โกนิก','pelargonic acid','her','0','สัมผัส เผาไหม้ใบใน 1–2 ชม. ไม่ดูดซึม ไม่ถึงราก'),
+ C('anilof','อะนิโลฟอส','anilofos','her','15','คุม นาข้าว'),
+ C('thioben','ไธโอเบนคาร์บ','thiobencarb','her','15','คุม นาข้าว'),
+ C('acetoch','อะเซโทคลอร์','acetochlor','her','15','คุม (ก่อนงอก) ข้าวโพด อ้อย'),
+ C('pyroxas','ไพรอกซาซัลโฟน','pyroxasulfone','her','15','คุม (ก่อนงอก) ค้างนาน'),
+ C('imazapic','อิมาซาปิก','imazapic','her','2','ค้างในดินนาน ระวังพืชที่ปลูกตาม'),
+ C('imazeth','อิมาซีทาเพอร์','imazethapyr','her','2','ถั่ว'),
+ C('imazapyr','อิมาซาเพอร์','imazapyr','her','2','ไม่เลือกทำลาย ค้างในดินนาน (พื้นที่ว่าง)'),
+ C('ethoxys','อีทอกซีซัลฟูรอน','ethoxysulfuron','her','2','นาข้าว หลังงอก'),
+ C('triflur','ไตรฟลูราลิน','trifluralin','her','3','คุม (ก่อนงอก) ต้องคลุกดิน'),
+ C('dicamba','ไดแคมบา','dicamba','her','4','ใบกว้าง ระวังไอระเหยและละอองปลิว'),
+ C('quinclo','ควินคลอแรค','quinclorac','her','4','หลังงอก นาข้าว'),
+ C('mcpa','เอ็มซีพีเอ','MCPA','her','4','หลังงอก ระวังปลิว'),
+ C('piclor','พิคลอแรม','picloram','her','4','ไม้พุ่ม ใบกว้าง ค้างในดินนาน ระวังปลิว'),
+ C('simaz','ซิมาซีน','simazine','her','5','คุม (ก่อนงอก)'),
+ C('bromac','โบรมาซิล','bromacil','her','5','ไม่เลือกทำลาย ค้างนาน'),
+ C('metamif','เมตามิฟอป','metamifop','her','1','หลังงอก นาข้าว'),
+ C('clethod','เคลโทดิม','clethodim','her','1','หญ้าใบแคบในพืชใบกว้าง'),
+ C('fluazif','ฟลูอาซิฟอป-พี-บิวทิล','fluazifop-P-butyl','her','1','หญ้าใบแคบในพืชใบกว้าง'),
+ C('haloxy','ฮาลอกซีฟอป-พี-เมทิล','haloxyfop-P-methyl','her','1','หญ้าใบแคบในพืชใบกว้าง'),
+ C('tembot','เทมโบไตรโอน','tembotrione','her','27','หลังงอก ข้าวโพด'),
+ C('isoxaf','ไอซอกซาฟลูโทล','isoxaflutole','her','27','คุม (ก่อนงอก) ข้าวโพด อ้อย'),
+ C('benzobi','เบนโซไบไซคลอน','benzobicyclon','her','27','นาข้าว'),
+ C('endosul','เอนโดซัลแฟน','endosulfan','ins','2A','🚫 ห้ามใช้ในไทย (ใส่ไว้ให้ครบกลุ่ม)'),
+ C('ddt','ดีดีที','DDT','ins','3B','🚫 ห้ามใช้ในไทย (ใส่ไว้ให้ครบกลุ่ม)'),
+ C('nicot','นิโคติน (สารสกัดยาสูบ)','nicotine','ins','4B','พิษสูงต่อคน · ยังนับเป็นกลุ่ม 4'),
+ C('methopr','เมโทพรีน','methoprene','ins','7A','ลูกน้ำยุง แมลงในโรงเก็บ'),
+ C('fenoxyc','ฟีนอกซีคาร์บ','fenoxycarb','ins','7B','ระยะไข่และตัวอ่อน ออกฤทธิ์ช้า'),
+ C('mebr','เมทิลโบรไมด์','methyl bromide','ins','8A','สารรม ไม่ใช่สารพ่น · จำกัดการใช้ (ทำลายโอโซน)'),
+ C('chlpic','คลอโรพิคริน','chloropicrin','ins','8B','สารรมดิน ไม่ใช่สารพ่น พิษสูง'),
+ C('sulfluo','ซัลฟูริลฟลูออไรด์','sulfuryl fluoride','ins','8C','สารรมโรงเก็บ/อาคาร ไม่ใช่สารพ่น'),
+ C('boric','กรดบอริก','boric acid','ins','8D','ใช้เป็นเหยื่อ ไม่ใช่สารพ่นพืช'),
+ C('tartar','ทาร์ทาร์อีเมติก','tartar emetic','ins','8E','เหยื่อ (แทบไม่มีใช้แล้ว)'),
+ C('dazomet','ดาโซเมต','dazomet','ins','8F','รมดินก่อนปลูก ต้องเว้นระยะก่อนปลูก · ไม่ใช่สารพ่น'),
+ C('afidop','อะฟิโดไพโรเพน','afidopyropen','ins','9D','แมลงหยุดดูดกินเร็ว · ยังนับเป็นกลุ่ม 9 เดียวกับไพมีโทรซีน'),
+ C('bsphae','บาซิลลัส สฟีริคัส','Bacillus sphaericus','ins','11B','ชีวภัณฑ์ ใช้ในแหล่งน้ำ'),
+ C('fenbut','เฟนบูทาทินออกไซด์','fenbutatin oxide','ins','12B','สารฆ่าไร พิษสูงต่อปลา'),
+ C('tetradi','เตตระไดฟอน','tetradifon','ins','12D','สารฆ่าไร (ไข่ ตัวอ่อน)'),
+ C('hydram','ไฮดราเมทิลนอน','hydramethylnon','ins','20A','ใช้เป็นเหยื่อ'),
+ C('acequin','อะซีควิโนซิล','acequinocyl','ins','20B','สารฆ่าไร ทุกระยะ'),
+ C('fluacry','ฟลูอะคริไพริม','fluacrypyrim','ins','20C','สารฆ่าไร'),
+ C('roten','โรทีโนน (โล่ติ๊น/หางไหล)','rotenone','ins','21B','สารจากพืช พิษสูงมากต่อปลา'),
+ C('metaflu','เมทาฟลูมิโซน','metaflumizone','ins','22B','กินตาย หนอนหยุดกินเร็ว · กลุ่ม 22 เดียวกับอินดอกซาคาร์บ'),
+ C('alphos','อะลูมิเนียมฟอสไฟด์','aluminium phosphide','ins','24A','สารรมโรงเก็บ พิษร้ายแรงถึงตาย ผู้ชำนาญการรมเท่านั้น · ไม่ใช่สารพ่น'),
+ C('cyanid','สารกลุ่มไซยาไนด์','cyanides','ins','24B','สารรม พิษร้ายแรง ไม่มีจดทะเบียนใช้ในการเกษตรไทย (ใส่ไว้ให้ครบกลุ่ม)'),
+ C('pyflub','ไพฟลูบูไมด์','pyflubumide','ins','25B','สารฆ่าไร'),
+ C('hxtx','เปปไทด์จากพิษแมงมุม (HXTX-Hv1a)','GS-omega/kappa HXTX-Hv1a peptide','ins','32','ชีวภัณฑ์รุ่นใหม่ ตรวจการขึ้นทะเบียน'),
+ C('acynon','อะไซโนนาไพร์','acynonapyr','ins','33','สารฆ่าไร กลไกใหม่'),
+ C('flometo','ฟลอเมโทควิน','flometoquin','ins','34','กลไกใหม่'),
+ C('ledpron','เลดโพรนา (อาร์เอ็นเอ)','ledprona','ins','35','เฉพาะด้วงมันฝรั่ง ไม่มีในไทย'),
+ C('dimpro','ดิมโพรไพริดาซ','dimpropyridaz','ins','36','กลไกใหม่ แมลงหยุดดูดกิน'),
+ C('oxazos','ออกซาโซซัลฟิล','oxazosulfyl','ins','37','กลไกใหม่ นาข้าว'),
+ C('burkh','เบอร์โคลเดอเรีย','Burkholderia spp.','ins','UNB','ชีวภัณฑ์แบคทีเรีย'),
+ C('neemoil','น้ำมันสะเดา','neem oil','ins','UNE','ไล่ ยับยั้งการกิน ฤทธิ์อ่อน ใช้ป้องกัน'),
+ C('acephat','อะซีเฟต','acephate','ins','1B','ดูดซึม'),
+ C('flupyrm','ฟลูไพริมิน','flupyrimin','ins','4F','นาข้าว · ยังนับเป็นกลุ่ม 4'),
+ C('pyridal','ไพริดาลิล','pyridalyl','ins','UN'),
+ C('benzpyr','เบนซ์ไพริม็อกแซน','benzpyrimoxan','ins','UN','ตัวอ่อนเพลี้ยกระโดด นาข้าว'),
+ C('fluxame','ฟลูซาเมตาไมด์','fluxametamide','ins','30'),
+ C('isocyc','ไอโซไซโคลเซแรม','isocycloseram','ins','30','สารใหม่'),
+ C('spirox','สไปรอกซามีน','spiroxamine','fun','5'),
+ C('bupiri','บูไพริเมท','bupirimate','fun','8'),
+ C('cyprod','ไซโปรดินิล','cyprodinil','fun','9'),
+ C('pyrimet','ไพริเมทานิล','pyrimethanil','fun','9'),
+ C('diethof','ไดเอโทเฟนคาร์บ','diethofencarb','fun','10','ใช้คู่คาร์เบนดาซิม (ดื้อสลับกัน)'),
+ C('metylte','เมทิลเตตระโพรล','metyltetraprole','fun','11A','ยังได้ผลกับเชื้อที่ดื้อกลุ่ม 11'),
+ C('fludiox','ฟลูไดออกโซนิล','fludioxonil','fun','12','คลุกเมล็ด/หลังเก็บเกี่ยว'),
+ C('quinoxy','ควินอกซีเฟน','quinoxyfen','fun','13','ป้องกันเท่านั้น'),
+ C('tolclof','โทลโคลฟอส-เมทิล','tolclofos-methyl','fun','14','ราดดิน/คลุกเมล็ด'),
+ C('carprop','คาร์โพรพามิด','carpropamid','fun','16.2','ป้องกัน'),
+ C('fenoxan','ฟีน็อกซานิล','fenoxanil','fun','16.2','ป้องกัน'),
+ C('tolproc','โทลโพรคาร์บ','tolprocarb','fun','16.3'),
+ C('fenhex','เฟนเฮกซามิด','fenhexamid','fun','17'),
+ C('pyribut','ไพริบูติคาร์บ','pyributicarb','fun','18','ญี่ปุ่น'),
+ C('polyox','โพลีออกซิน','polyoxin','fun','19','ยาปฏิชีวนะจากจุลินทรีย์'),
+ C('zoxam','ซอกซาไมด์','zoxamide','fun','22'),
+ C('ethabox','อีทาบ็อกแซม','ethaboxam','fun','22'),
+ C('blasti','บลาสติซิดิน-เอส','blasticidin-S','fun','23','ระคายเคืองตา'),
+ C('fluazin','ฟลูอะซินาม','fluazinam','fun','29','ความเสี่ยงดื้อต่ำ'),
+ C('fentin','เฟนทินไฮดรอกไซด์','fentin hydroxide','fun','30','ดีบุกอินทรีย์ พิษสูง ไม่มีจดทะเบียนในไทย'),
+ C('hymex','ไฮเม็กซาโซล','hymexazol','fun','32','ราดดิน/คลุกเมล็ด'),
+ C('teclof','เทคลอฟทาแลม','tecloftalam','fun','34','ญี่ปุ่น'),
+ C('triazox','ไตรอะซอกไซด์','triazoxide','fun','35','คลุกเมล็ด'),
+ C('flusulf','ฟลูซัลฟาไมด์','flusulfamide','fun','36','คลุกดินก่อนปลูก'),
+ C('diclomez','ไดโคลเมซีน','diclomezine','fun','37'),
+ C('silthio','ซิลไธโอแฟม','silthiofam','fun','38','คลุกเมล็ดข้าวสาลี ไม่ใช้ในไทย'),
+ C('diflumet','ไดฟลูเมโทริม','diflumetorim','fun','39'),
+ C('oxytet','ออกซีเตตราไซคลิน','oxytetracycline','fun','41','ยาปฏิชีวนะ ใช้ตามฉลากเท่านั้น'),
+ C('ametoc','อะเมทอคทราดิน','ametoctradin','fun','45','มักผสมไดเมโทมอร์ฟ'),
+ C('phenam','ฟีนามาคริล','phenamacril','fun','47'),
+ C('natamy','นาทามัยซิน','natamycin','fun','48','ใช้หลังเก็บเกี่ยว'),
+ C('metraf','เมทราฟีโนน','metrafenone','fun','50'),
+ C('asfbio','เปปไทด์ ASFBIOF01-02','polypeptide ASFBIOF01-02','fun','51','สารใหม่ ตรวจการขึ้นทะเบียน'),
+ C('ipfluf','อิปฟลูเฟโนควิน','ipflufenoquin','fun','52','กลไกใหม่'),
+ C('quinofu','ควิโนฟูเมลิน','quinofumelin','fun','52','กลไกใหม่'),
+ C('pyridac','ไพริดาคลอเมทิล','pyridachlometyl','fun','53','สารใหม่'),
+ C('tavabor','ทาวาโบรอล','tavaborole','fun','54','ใช้หลังเก็บเกี่ยวเท่านั้น'),
+ C('dichlof','ไดคลอฟลูอานิด','dichlofluanid','fun','M06'),
+ C('iminoct','อิมิโนคตาดีน','iminoctadine','fun','M07'),
+ C('anilaz','อะนิลาซีน','anilazine','fun','M08','สารเก่า แทบไม่มีใช้'),
+ C('dithian','ไดไทอานอน','dithianon','fun','M09','ห้ามผสมน้ำมัน'),
+ C('chinome','ควิโนเมไทโอเนต','chinomethionat','fun','M10'),
+ C('fluoroi','ฟลูออโรอิไมด์','fluoroimide','fun','M11'),
+ C('methasu','เมทาซัลโฟคาร์บ','methasulfocarb','fun','M12','ญี่ปุ่น'),
+ C('acibenz','อะซิเบนโซลาร์-เอส-เมทิล','acibenzolar-S-methyl','fun','P01','กระตุ้นภูมิพืช ใช้ก่อนเกิดโรค'),
+ C('proben','โพรบีนาโซล','probenazole','fun','P02','กระตุ้นภูมิ ใช้ก่อนเกิดโรค'),
+ C('isotian','ไอโซไทอะนิล','isotianil','fun','P03','กระตุ้นภูมิ'),
+ C('lamin','ลามินาริน','laminarin','fun','P04','สารจากสาหร่าย กระตุ้นภูมิพืช'),
+ C('reyno','สารสกัดเรย์นูเทรีย','Reynoutria sachalinensis extract','fun','P05','สารสกัดพืช กระตุ้นภูมิ'),
+ C('bmyco','บาซิลลัส ไมคอยเดส (isolate J)','Bacillus mycoides isolate J','fun','P06','จุลินทรีย์กระตุ้นภูมิพืช'),
+ C('dichlob','ไดคลอเบนไทอะซอกซ์','dichlobentiazox','fun','P08','กระตุ้นภูมิ'),
+ C('flg22','เปปไทด์ Flg22-Bt','Flg22-Bt','fun','P09','เปปไทด์กระตุ้นภูมิพืช'),
+ C('ascr18','แอสคาโรไซด์ ascr#18','ascaroside ascr#18','fun','P10','กระตุ้นภูมิพืชล่วงหน้า สารใหม่'),
+ C('cyflufe','ไซฟลูเฟนามิด','cyflufenamid','fun','U06'),
+ C('dodine','โดดีน','dodine','fun','U12'),
+ C('flutian','ฟลูเทียนิล','flutianil','fun','U13'),
+ C('ferimz','เฟริมโซน','ferimzone','fun','U14'),
+ C('tebuflo','เทบูฟลอควิน','tebufloquin','fun','U16'),
+ C('picarb','พิคาร์บูทราซอกซ์','picarbutrazox','fun','U17'),
+ C('cartapf','คาร์แทป (ใช้กับโรคพืช)','cartap','fun','U19','สารเดียวกับยาแมลง IRAC 14'),
+ C('teatree','น้ำมันทีทรี/สารสกัดพืช','tea tree oil / plant extracts','fun','BM01','ฤทธิ์อ่อน ใช้ป้องกัน'),
+ C('cinnam','ซินนามัลดีไฮด์','cinnamaldehyde','fun','BM03','สารบริสุทธิ์จากธรรมชาติ'),
+ C('khco3','โพแทสเซียมไบคาร์บอเนต','potassium bicarbonate','fun','NC','สัมผัส ความเสี่ยงดื้อต่ำ'),
 ];
 const CHEMMAP=Object.fromEntries(CHEM.map(c=>[c.id,c]));
 const GROUPS={
- ins:{'1A':'คาร์บาเมต','1B':'ออร์กาโนฟอสเฟต','2B':'ฟีนิลไพราโซล','3A':'ไพรีทรอยด์','4A':'นีโอนิโคตินอยด์','4C':'ซัลฟอกซิมีน','4D':'บิวทีโนไลด์','4E':'มีโซไอออนิก','4F':'ไพริดิลิดีน','12A':'ไดอะเฟนไทยูรอน','17':'ไซโรมาซีน','19':'อะมิทราซ (ออกโทพามีน)','20D':'ไบฟีนาเซต','31':'แบคคูโลไวรัส (ชีวภัณฑ์)','5':'สไปโนซิน','6':'อะเวอร์เมกติน','7C':'ไพริพรอกซีเฟน','9B':'ไพมีโทรซีน','10A':'สารฆ่าไรกลุ่ม 10A','10B':'อีทอกซาโซล','11A':'บีที (ชีวภัณฑ์)','12C':'โพรพาร์ไกต์','13':'ไพร์โรล','14':'เนอรีสท็อกซิน','15':'เบนโซอิลยูเรีย','16':'บูโพรเฟซิน','18':'ไดอะซิลไฮดราซีน','21A':'METI','22A':'ออกซาไดอะซีน','23':'เตตรอนิก/เตตระมิก','25A':'เบตา-คีโตไนไตรล์','28':'ไดอะไมด์','29':'ฟลอนิคามิด','30':'เมตา-ไดอะไมด์','UN':'สารจากพืช/ไม่ทราบกลไก','UNF':'เชื้อราชีวภัณฑ์','NC':'น้ำมัน (กายภาพ)'},
- fun:{'1':'เบนซิมิดาโซล (MBC)','2':'ไดคาร์บอกซิไมด์','3':'DMI (ไตรอะโซล/อิมิดาโซล)','4':'ฟีนิลเอไมด์','6':'ฟอสโฟโรไทโอเลต/ไดไทโอเลน','16.1':'ยับยั้งการสร้างเมลานิน (MBI-R)','26':'วาลิดามัยซิน','7':'SDHI','11':'สโตรบิลูริน (QoI)','11+3':'QoI + DMI','21':'QiI','24':'คาซูกะมัยซิน','27':'ไซม็อกซานิล','40':'CAA','43':'เบนซาไมด์','P07':'ฟอสโฟเนต','M01':'ทองแดง (หลายจุด)','M02':'กำมะถัน (หลายจุด)','M03':'ไดไทโอคาร์บาเมต (หลายจุด)','M05':'คลอโรไนไตรล์ (หลายจุด)','M04':'ฟทาลิไมด์ (หลายจุด)','20':'ฟีนิลยูเรีย','25':'กลูโคไพราโนซิล (สเตรปโตมัยซิน)','28':'คาร์บาเมต (โพรพาโมคาร์บ)','31':'กรดคาร์บอกซิลิก (แบคทีเรีย)','49':'OSBPI','BM02':'จุลินทรีย์ชีวภัณฑ์'},
- her:{'1':'ACCase','2':'ALS','3':'ยับยั้งไมโครทิวบูล','4':'ออกซินสังเคราะห์','5':'ยับยั้ง PSII','9':'EPSPS','10':'กลูตามีนซินธิเทส','13':'DXP (ฟอกขาว)','14':'PPO','15':'VLCFA','22':'PSI (ดึงอิเล็กตรอน)','27':'HPPD'}
+ ins:{'1A':'คาร์บาเมต','1B':'ออร์กาโนฟอสเฟต','2B':'ฟีนิลไพราโซล','3A':'ไพรีทรอยด์','4A':'นีโอนิโคตินอยด์','4C':'ซัลฟอกซิมีน','4D':'บิวทีโนไลด์','4E':'มีโซไอออนิก','4F':'ไพริดิลิดีน','12A':'ไดอะเฟนไทยูรอน','17':'ไซโรมาซีน','19':'อะมิทราซ (ออกโทพามีน)','20D':'ไบฟีนาเซต','31':'แบคคูโลไวรัส (ชีวภัณฑ์)','5':'สไปโนซิน','6':'อะเวอร์เมกติน','7C':'ไพริพรอกซีเฟน','9B':'ไพมีโทรซีน','10A':'สารฆ่าไรกลุ่ม 10A','10B':'อีทอกซาโซล','11A':'บีที (ชีวภัณฑ์)','12C':'โพรพาร์ไกต์','13':'ไพร์โรล','14':'เนอรีสท็อกซิน','15':'เบนโซอิลยูเรีย','16':'บูโพรเฟซิน','18':'ไดอะซิลไฮดราซีน','21A':'METI','22A':'ออกซาไดอะซีน','23':'เตตรอนิก/เตตระมิก','25A':'เบตา-คีโตไนไตรล์','28':'ไดอะไมด์','29':'ฟลอนิคามิด','30':'เมตา-ไดอะไมด์','UN':'สารจากพืช/ไม่ทราบกลไก','UNF':'เชื้อราชีวภัณฑ์','NC':'น้ำมัน (กายภาพ)','2A':'ไซโคลไดอีน (ออร์กาโนคลอรีน)','3B':'ดีดีที/เมทอกซีคลอร์','4B':'นิโคติน','7A':'เลียนแบบฮอร์โมนวัยอ่อน','7B':'ฟีนอกซีคาร์บ','8A':'อัลคิลเฮไลด์ (สารรม)','8B':'คลอโรพิคริน (สารรม)','8C':'ฟลูออไรด์ (สารรม)','8D':'บอเรต','8E':'ทาร์ทาร์อีเมติก','8F':'ปล่อย MITC (รมดิน)','9D':'ไพโรพีน','11B':'บาซิลลัส สฟีริคัส','12B':'ออร์กาโนทิน (ยาไร)','12D':'เตตระไดฟอน','20A':'ไฮดราเมทิลนอน','20B':'อะซีควิโนซิล','20C':'ฟลูอะคริไพริม','21B':'โรทีโนน','22B':'เซมิคาร์บาโซน','24A':'ฟอสไฟด์ (สารรม)','24B':'ไซยาไนด์ (สารรม)','25B':'คาร์บอกซานิไลด์','32':'เปปไทด์ (ตัวรับนิโคตินิก จุด II)','33':'ช่องโพแทสเซียม KCa2','34':'หายใจ คอมเพล็กซ์ III จุด Qi','35':'อาร์เอ็นเอ (RNAi)','36':'อวัยวะรับรู้การทรงตัว (ไม่ระบุจุด)','37':'ยับยั้งการขนส่งอะเซทิลโคลีน (VAChT)','UNB':'แบคทีเรีย (ไม่ใช่บีที)','UNE':'สารสกัด/น้ำมันพืช','UNM':'กายภาพ (น้ำมัน ดินเบา)','UNP':'เปปไทด์ (ไม่ทราบกลไก)','UNV':'ไวรัส (ไม่ใช่แบคิวโลไวรัส)'},
+ fun:{'1':'เบนซิมิดาโซล (MBC)','2':'ไดคาร์บอกซิไมด์','3':'DMI (ไตรอะโซล/อิมิดาโซล)','4':'ฟีนิลเอไมด์','6':'ฟอสโฟโรไทโอเลต/ไดไทโอเลน','16.1':'ยับยั้งการสร้างเมลานิน (MBI-R)','26':'วาลิดามัยซิน (รหัสเดิม — FRAC 2025 ย้ายเป็น U18)','7':'SDHI','11':'สโตรบิลูริน (QoI)','11+3':'QoI + DMI','21':'QiI','24':'คาซูกะมัยซิน','27':'ไซม็อกซานิล','40':'CAA','43':'เบนซาไมด์','P07':'ฟอสโฟเนต','M01':'ทองแดง (หลายจุด)','M02':'กำมะถัน (หลายจุด)','M03':'ไดไทโอคาร์บาเมต (หลายจุด)','M05':'คลอโรไนไตรล์ (หลายจุด)','M04':'ฟทาลิไมด์ (หลายจุด)','20':'ฟีนิลยูเรีย','25':'กลูโคไพราโนซิล (สเตรปโตมัยซิน)','28':'คาร์บาเมต (โพรพาโมคาร์บ)','31':'กรดคาร์บอกซิลิก (แบคทีเรีย)','49':'OSBPI','BM02':'จุลินทรีย์ชีวภัณฑ์','5':'มอร์โฟลีน/สไปโรคีทาลามีน','8':'ไฮดรอกซีไพริมิดีน','9':'แอนิลิโนไพริมิดีน (AP)','10':'เอ็น-ฟีนิลคาร์บาเมต','11A':'QoI กลุ่มย่อย A','12':'ฟีนิลไพร์โรล (PP)','13':'อะซาแนฟทาลีน','14':'อะโรมาติกไฮโดรคาร์บอน','16.2':'ยับยั้งการสร้างเมลานิน (MBI-D)','16.3':'ยับยั้งการสร้างเมลานิน (MBI-P)','17':'KRI','18':'ยับยั้ง squalene epoxidase','19':'โพลีออกซิน','22':'เบนซาไมด์','23':'บลาสติซิดิน','29':'ตัดการสร้างพลังงาน (uncoupler)','30':'ดีบุกอินทรีย์','32':'ยับยั้ง DNA/RNA (ไฮเม็กซาโซล)','34':'เทคลอฟทาแลม','35':'เบนโซไตรอะซีน','36':'เบนซีนซัลโฟนาไมด์','37':'ไพริดาซิโนน','38':'ขนส่ง ATP (ซิลไธโอแฟม)','39':'หายใจ คอมเพล็กซ์ I (QxI)','41':'เตตราไซคลิน','45':'QoSI','47':'ไซยาโนอะคริเลต (ไมโอซิน)','48':'โพลีอีน','50':'แอริลฟีนิลคีโตน','51':'เปปไทด์ทำลายเยื่อหุ้มเซลล์','52':'DHODH','53':'ทูบูลิน (ไพริดาซีน)','54':'เบนโซซาโบรอล','M06':'ซัลฟาไมด์','M07':'บิส-กัวนิดีน','M08':'ไตรอะซีน','M09':'ควิโนน','M10':'ควิน็อกซาลีน','M11':'มาลีอิไมด์','M12':'ไทโอคาร์บาเมต','P01':'กระตุ้นภูมิ (BTH)','P02':'กระตุ้นภูมิ (เบนซิโซไทอะโซล)','P03':'กระตุ้นภูมิ (ไทอะไดอะโซลคาร์บอกซาไมด์)','P04':'กระตุ้นภูมิ (โพลีแซ็กคาไรด์)','P05':'กระตุ้นภูมิ (สารสกัดพืช)','P06':'กระตุ้นภูมิ (จุลินทรีย์)','P08':'กระตุ้นภูมิ (ไอโซไทอะโซล)','P09':'กระตุ้นภูมิ (เปปไทด์)','P10':'กระตุ้นภูมิล่วงหน้า (priming)','U06':'ฟีนิลอะเซทาไมด์','U12':'กัวนิดีน','U13':'ไซยาโนเมทิลีนไทอะโซลิดีน','U14':'ไพริมิดิโนนไฮดราโซน','U16':'ควิโนลิลอะซิเตต','U17':'เตตระโซลิลออกซีม','U18':'วาลิดามัยซิน','U19':'เนรีสท็อกซิน (คาร์แทป)','BM01':'สารสกัดพืช/น้ำมันพืช','BM03':'สารบริสุทธิ์จากธรรมชาติ','NC':'ไม่จัดกลุ่ม (เกลือ น้ำมัน)'},
+ her:{'1':'ACCase','2':'ALS','3':'ยับยั้งไมโครทิวบูล','4':'ออกซินสังเคราะห์','5':'ยับยั้ง PSII','9':'EPSPS','10':'กลูตามีนซินธิเทส','13':'DXP (ฟอกขาว)','14':'PPO','15':'VLCFA','22':'PSI (ดึงอิเล็กตรอน)','27':'HPPD','0':'ไม่ทราบกลไก','6':'ยับยั้ง PSII (ไนไตรล์ เบนทาซอน)','12':'PDS (ฟอกขาว)','18':'DHPS (อะซูแลม)','19':'ยับยั้งการขนส่งออกซิน','23':'รบกวนไมโครทิวบูล (คาร์บาเมต)','24':'ตัดการสร้างพลังงาน (uncoupler)','28':'DHODH','29':'ยับยั้งการสร้างเซลลูโลส','30':'FAT (ไทโอเอสเทอเรส)','31':'ยับยั้งฟอสฟาเทส (STPP)','32':'SDPS (ฟอกขาว)','33':'HST (ฟอกขาว)','34':'ไลโคปีนไซเคลส (ฟอกขาว)'}
 };
 const LOWRISK=g=>/^(M\d|BM)/.test(g)||['NC','UN','UNF','11A'].includes(g);
 /* กลุ่มที่เป็นพิษเฉียบพลันสูงต่อผึ้ง (LD50 <2 µg/ตัว) + รายสารในกลุ่มที่ส่วนใหญ่ไม่เป็นพิษ: ไซแอนทรานิลิโพรล (28) */
-const BEE_TOXIC=['1A','1B','2B','3A','4A','4C','5','6','12A','13','21A','22A','30'];const BEE_ID=['cyant'];
+const BEE_TOXIC=['1A','1B','2A','2B','3A','3B','4B','4A','4C','5','6','12A','13','21A','22A','30'];const BEE_ID=['cyant'];
 const beeTox=c=>!!c&&(String(c.g||'').split('+').map(x=>x.trim()).some(x=>BEE_TOXIC.includes(x))||BEE_ID.includes(c.id));
 /* สารต้องห้ามในไทย (วัตถุอันตรายชนิดที่ 4): พาราควอต คลอร์ไพริฟอส(-เมทิล) 2563 · ไดโคฟอล 8 ก.ค. 2568 · กลุ่มที่ห้ามก่อนหน้า */
 const BANNED_TH=[['paraquat','พาราควอต'],['chlorpyrifos','คลอร์ไพริฟอส'],['dicofol','ไดโคฟอล'],['methamidophos','เมทามิโดฟอส'],['monocrotophos','โมโนโครโตฟอส'],['endosulfan','เอนโดซัลแฟน'],['dicrotophos','ไดโครโตฟอส'],['EPN','อีพีเอ็น'],['methyl parathion','เมทิลพาราไธออน'],['DDT','ดีดีที'],['lindane','ลินเดน'],['captafol','แคปตาฟอล']];
@@ -2202,6 +2350,10 @@ const bannedIn=t=>{t=String(t||'');return BANNED_TH.find(([en,th])=>t.includes(t
 const splitG=g=>String(g||'').split('+').map(s=>s.trim()).filter(Boolean);
 const sameGroup=(a,b)=>splitG(a).some(x=>splitG(b).includes(x));
 function gLabel(cat,g){const sys=CATS[cat]?.sys;return g?(sys?sys+' '+g:g):''}
+/* เรียงเลขกลุ่ม: 0,1,1A,1B,2…16.1,16.2…  แล้ว M, P, U, UN*, BM, NC */
+function gKey(g){const t=splitG(g)[0]||'';let m;if((m=t.match(/^(\d+)(?:\.(\d+))?([A-Z]*)$/)))return [0,+m[1],+(m[2]||0),m[3]||''];if((m=t.match(/^M(\d+)$/)))return [1,+m[1],0,''];if((m=t.match(/^P(\d+)$/)))return [2,+m[1],0,''];if((m=t.match(/^U(\d+)$/)))return [3,+m[1],0,''];if(/^UN/.test(t))return [4,0,0,t];if((m=t.match(/^BM(\d+)$/)))return [5,+m[1],0,''];return [6,0,0,t]}
+const gCmp=(a,b)=>{const x=gKey(a),y=gKey(b);for(let i=0;i<4;i++){if(x[i]<y[i])return -1;if(x[i]>y[i])return 1}return 0};
+const byGroup=L=>L.slice().sort((a,b)=>['ins','fun','her'].includes(a.cat)&&a.cat===b.cat?gCmp(a.g,b.g):0);
 function gName(cat,g){return splitG(g).map(x=>GROUPS[cat]?.[x]||'').filter(Boolean).join(' + ')}
 
 const T=(n,cat,m,s,w,sol,note='')=>({n,cat,m,s,w,sol,note});
@@ -2383,7 +2535,7 @@ const CROPS={
   nutri:[N(['early','vegg'],'บำรุงต้น: ปุ๋ยสูตรเสมอ อะมิโน สาหร่าย',['f212121','amino','seaweed']),N(['flower','fruit'],'ช่วงดอก-ผล: แคลเซียม-โบรอน และโพแทสเซียม',['cab','f05234','f13046'])]}
 };
 /* ตัวอย่างชื่อการค้า (ใช้ช่วยค้นหา — ตรวจสารสำคัญบนฉลากทุกครั้ง) */
-const TN={thiam:'Actara แอคทารา',imida:'Confidor คอนฟิดอร์ Provado',acet:'Mospilan มอสพิแลน',dino:'Starkle สตาร์เกิล',cloth:'Dantotsu ดันท๊อทสุ',sulfox:'Closer Transform โคลสเซอร์',flupy:'Sivanto ซีวานโต',
+const TN={flumiox:'Sumisoya ซูมิโซย่า',thiam:'Actara แอคทารา',imida:'Confidor คอนฟิดอร์ Provado',acet:'Mospilan มอสพิแลน',dino:'Starkle สตาร์เกิล',cloth:'Dantotsu ดันท๊อทสุ',sulfox:'Closer Transform โคลสเซอร์',flupy:'Sivanto ซีวานโต',
  spineto:'Exalt Radiant เอ็กซอลท์ เรดิแอนท์',spinosad:'Success ซัคเซส',abam:'Vertimec เวอร์ติเมค',emam:'Proclaim โปรเคลม',pyripx:'Admiral แอดมิรัล',pymet:'Chess เชส',flonic:'Teppeki เทปเปกิ',
  hexy:'Nissorun นิสโซรัน',etox:'Baroque บาโรค',propar:'Omite โอไมท์',chlorfen:'Pirate ไพเรท',cartap:'Padan ปาดาน',lufen:'Match แมทช์',noval:'Rimon ไรมอน',flufen:'Cascade คาสเคด',bupro:'Applaud แอปพลอด',
  methoxy:'Runner รันเนอร์',pyrida:'Sanmite ซันไมท์',fenpyr:'Ortus ออร์ตัส',indox:'Ammate แอมเมท',spiromes:'Oberon โอเบอรอน',spirotet:'Movento มูเวนโต',spirodic:'Envidor เอนวิดอร์',
@@ -2404,6 +2556,7 @@ const TG_EXTRA={fenobuc:['เพลี้ยกระโดดสีน้ำต
  delta:['หนอน','แมลงปากดูด'],bifen:['ไร','เพลี้ย','หนอน'],cyper:['หนอน','แมลงปากดูด'],methomyl:['หนอน','เพลี้ย'],profeno:['หนอน','เพลี้ย'],spinosad:['หนอน','เพลี้ยไฟ'],noval:['หนอน'],flufen:['หนอน','ไร'],
  pyrida:['ไร','เพลี้ยไฟ'],cloth:['เพลี้ยอ่อน','เพลี้ยไฟ','เพลี้ยกระโดด'],flupy:['เพลี้ยอ่อน','แมลงหวี่ขาว'],broflan:['หนอน','เพลี้ยไฟ'],mefeno:['ไฟทอปธอรา','ราน้ำค้าง'],boscal:['ราแป้ง','ราสีเทา','ใบจุด'],
  fluop:['ราแป้ง','ราสีเทา','ใบจุด'],trifl:['ราแป้ง','ใบจุด','แอนแทรคโนส'],chloro:['ใบจุด','แอนแทรคโนส','ราน้ำค้าง'],fluopi:['ไฟทอปธอรา','ราน้ำค้าง']};
+Object.assign(TG_EXTRA,{flupyrm:['เพลี้ยกระโดด'],flumiox:['ใบกว้าง','หญ้า (ก่อนงอก)','ผักโขม','หญ้าตีนกา'],carfen:['ใบกว้าง','กก'],saflufen:['ใบกว้าง'],oxadiarg:['หญ้าข้าวนก','กก','ใบกว้าง (ก่อนงอก)'],fomesaf:['ใบกว้างในถั่ว'],bentaz:['กก','กกขนาก','ใบกว้างในนาข้าว'],bromox:['ใบกว้างในข้าวโพด','ใบกว้างในอ้อย'],diflufen:['ใบกว้าง (ก่อนงอก)'],norflur:['หญ้าและใบกว้าง (ก่อนงอก)'],asulam:['หญ้าใบแคบในอ้อย','เฟิร์น'],dfzopyr:['ใบกว้าง'],chlorprop:['หญ้า (ก่อนงอก)'],carbetam:['หญ้า (ก่อนงอก)'],dnoc:['ใบกว้าง'],tetflup:['หญ้าข้าวนก','หญ้าดอกขาว'],indazif:['หญ้าและใบกว้าง (ก่อนงอก)'],isoxab:['ใบกว้าง (ก่อนงอก)'],cinmeth:['หญ้าข้าวนก','หญ้าใบแคบ (ก่อนงอก)'],endoth:['วัชพืชน้ำ'],aclonif:['ใบกว้าง','หญ้า (ก่อนงอก)'],cyclopy:['ใบกว้างในนาข้าว','กก'],amitrol:['วัชพืชยืนต้น'],msma:['หญ้า','กก'],pelarg:['วัชพืชทุกชนิด (ส่วนเหนือดิน)'],anilof:['หญ้าข้าวนก','กก'],thioben:['หญ้าข้าวนก'],acetoch:['หญ้า (ก่อนงอก)'],pyroxas:['หญ้า','ใบกว้าง (ก่อนงอก)'],imazapic:['แห้วหมู','หญ้าในอ้อย'],imazeth:['ใบกว้างในถั่ว','หญ้า'],imazapyr:['หญ้าคา','วัชพืชทุกชนิด'],ethoxys:['กก','ใบกว้างในนาข้าว'],triflur:['หญ้า (ก่อนงอก)'],dicamba:['ใบกว้าง'],quinclo:['หญ้าข้าวนก','ใบกว้างในนาข้าว'],mcpa:['ใบกว้าง','กก'],piclor:['ไม้พุ่ม','ใบกว้าง'],simaz:['ใบกว้าง','หญ้า (ก่อนงอก)'],bromac:['วัชพืชทุกชนิด'],metamif:['หญ้าข้าวนก','หญ้าดอกขาว'],clethod:['หญ้าใบแคบ'],fluazif:['หญ้าใบแคบ'],haloxy:['หญ้าใบแคบ'],tembot:['หญ้าและใบกว้างในข้าวโพด'],isoxaf:['หญ้า','ใบกว้าง (ก่อนงอก)'],benzobi:['ใบกว้างในนาข้าว','กก'],nicot:['เพลี้ยอ่อน'],methopr:['ลูกน้ำยุง'],fenoxyc:['เพลี้ยหอย','เพลี้ยแป้ง'],mebr:['แมลงในโรงเก็บ'],chlpic:['ไส้เดือนฝอย','แมลงในดิน'],sulfluo:['แมลงในโรงเก็บ','ปลวก'],boric:['มด','แมลงสาบ','ปลวก'],dazomet:['ไส้เดือนฝอย','โรคในดิน'],afidop:['เพลี้ยอ่อน','แมลงหวี่ขาว','เพลี้ยไก่แจ้'],bsphae:['ลูกน้ำยุง'],fenbut:['ไรแดง'],tetradi:['ไรแดง'],hydram:['มด','แมลงสาบ'],acequin:['ไรแดง'],fluacry:['ไรแดง'],roten:['หนอน','เพลี้ย','ด้วง'],metaflu:['หนอนกระทู้','หนอนใยผัก'],alphos:['แมลงในโรงเก็บ'],pyflub:['ไรแดง'],hxtx:['หนอน','เพลี้ย'],acynon:['ไรแดง'],flometo:['เพลี้ยไฟ','แมลงหวี่ขาว'],ledpron:['ด้วงมันฝรั่ง'],dimpro:['เพลี้ยอ่อน','แมลงหวี่ขาว'],oxazos:['เพลี้ยกระโดด','หนอนกอข้าว','หนอนห่อใบข้าว'],burkh:['แมลงหลายชนิด'],neemoil:['เพลี้ยอ่อน','แมลงหวี่ขาว','ไร'],acephat:['เพลี้ยไฟ','เพลี้ยอ่อน','หนอน'],pyridal:['หนอนผีเสื้อ','เพลี้ยไฟ'],benzpyr:['เพลี้ยกระโดด'],fluxame:['หนอน','เพลี้ยไฟ'],isocyc:['หนอน','เพลี้ยไฟ','ไร'],spirox:['ราแป้ง','ซิกาโตกากล้วย'],bupiri:['ราแป้ง'],cyprod:['ราสีเทา','ใบจุด'],pyrimet:['ราสีเทา','ผลเน่า'],diethof:['ราสีเทา'],metylte:['ใบจุด','ราสนิม'],fludiox:['ราสีเทา','ผลเน่า','โรคจากเมล็ด'],quinoxy:['ราแป้ง'],tolclof:['ไรซอคโทเนีย','โรคในดิน'],carprop:['โรคไหม้ข้าว'],fenoxan:['โรคไหม้ข้าว'],tolproc:['โรคไหม้ข้าว'],fenhex:['ราสีเทา'],pyribut:['โรคไหม้ข้าว'],polyox:['ราแป้ง','ใบจุด','กาบใบแห้ง'],zoxam:['ราน้ำค้าง','ไฟทอปธอรา'],ethabox:['ราน้ำค้าง','ไฟทอปธอรา'],blasti:['โรคไหม้ข้าว'],fluazin:['ราน้ำค้าง','ไฟทอปธอรา','ราสีเทา','โรครากปม'],fentin:['ใบไหม้มันฝรั่ง'],hymex:['โรคเน่าคอดิน','รากเน่า'],teclof:['ขอบใบแห้งข้าว'],triazox:['โรคจากเมล็ด'],flusulf:['โรครากปมผักกาด'],diclomez:['กาบใบแห้งข้าว'],silthio:['โรคโคนเน่าข้าวสาลี'],diflumet:['ราแป้ง','ราสนิม'],oxytet:['โรคจากแบคทีเรีย','ใบไหม้','แคงเกอร์'],ametoc:['ราน้ำค้าง','ไฟทอปธอรา'],phenam:['โรคจากฟิวซาเรียม'],natamy:['ผลเน่าหลังเก็บเกี่ยว'],metraf:['ราแป้ง'],asfbio:['ราแป้ง'],ipfluf:['สแคบ','ราสีเทา','ใบจุด'],quinofu:['โรคไหม้ข้าว'],pyridac:['ราแป้ง','ใบจุด'],tavabor:['ผลเน่าหลังเก็บเกี่ยว'],dichlof:['ราสีเทา','ใบจุด'],iminoct:['ใบจุด','แอนแทรคโนส','ราสีเทา'],anilaz:['ใบจุด'],dithian:['ใบจุด','แอนแทรคโนส','สแคบ'],chinome:['ราแป้ง','ไรแดง'],fluoroi:['ใบจุด'],methasu:['โรคต้นกล้าข้าว'],acibenz:['โรคจากแบคทีเรีย','ป้องกันโรค'],proben:['โรคไหม้ข้าว','ขอบใบแห้ง'],isotian:['โรคไหม้ข้าว'],lamin:['ป้องกันโรค'],reyno:['ราแป้ง','ราสีเทา'],bmyco:['ป้องกันโรค'],dichlob:['โรคไหม้ข้าว'],flg22:['ป้องกันโรค'],ascr18:['ป้องกันโรค'],cyflufe:['ราแป้ง'],dodine:['สแคบ','ใบจุด'],flutian:['ราแป้ง'],ferimz:['โรคไหม้ข้าว','เมล็ดด่าง'],tebuflo:['โรคไหม้ข้าว'],picarb:['ไฟทอปธอรา','พิเทียม','ราน้ำค้าง'],cartapf:['โรคไหม้ข้าว'],teatree:['ราแป้ง','ราสีเทา'],cinnam:['ราแป้ง','ราสีเทา'],khco3:['ราแป้ง']});
 const TG={};
 Object.values(CROPS).forEach(cr=>cr.threats.forEach(t=>t.sol.forEach(id=>{(TG[id]=TG[id]||new Set()).add(t.n.replace(/\s*\(.*?\)\s*/g,'').trim())})));
 Object.entries(TG_EXTRA).forEach(([id,a])=>a.forEach(x=>(TG[id]=TG[id]||new Set()).add(x)));
@@ -2738,12 +2891,17 @@ const jobFields=j=>[custById(j.customerId)?.name,plotById(j.plotId)?.name,plotBy
 
 let CBS=null;
 const CBP={}; // ผู้ให้รายการแนะนำของแต่ละช่อง
-function cbOpen(inp){const prov=CBP[inp.dataset.cb];if(!prov)return;const items=(prov.items(inp,inp.value)||[]).slice(0,prov.max||40);
+let CBQ={}; // คำที่พิมพ์ค้างไว้ของแต่ละช่อง — ปิดรายการโดยยังไม่เลือก แล้วกลับมาแตะช่องเดิม คำเดิมยังอยู่
+const cbKey=i=>i.dataset.cb+':'+(i.dataset.cbi||'');
+function cbOpen(inp){const prov=CBP[inp.dataset.cb];if(!prov)return;if(CBS&&CBS.inp!==inp)cbClose(false);const items=(prov.items(inp,inp.value)||[]).slice(0,prov.max||40);
  const list=inp.parentElement.querySelector('.cb-list');if(!list)return;if(!items.length&&!String(inp.value||'').trim()){list.classList.add('hidden');if(CBS&&CBS.inp===inp)CBS=null;return}
  const auto=!prov.noAuto; // noAuto: ไม่เลือกรายการแรกให้เอง กด Enter/เสร็จ = ใช้ตามที่พิมพ์
  list.innerHTML=items.length?items.map((it,k)=>`<div class="cb-item ${auto&&k===0?'on':''}" data-k="${k}">${it.html}</div>`).join(''):`<div class="cb-empty">ไม่พบ “${esc(inp.value)}” ลองพิมพ์คำอื่นหรือสะกดใหม่</div>`;
- list.classList.remove('hidden');CBS={inp,items,idx:auto?0:-1,list}}
-function cbClose(picked){if(!CBS)return;const s=CBS;CBS=null;s.list.classList.add('hidden');if(!picked){const p=CBP[s.inp.dataset.cb];if(p&&p.reset)p.reset(s.inp)}}
+ list.classList.remove('hidden','cb-kbd');CBS={inp,items,idx:auto?0:-1,list}}
+function cbClose(picked){if(!CBS)return;const s=CBS,key=cbKey(s.inp);CBS=null;s.list.classList.add('hidden');s.list.classList.remove('cb-kbd');
+ if(s.inp.dataset.ph!=null){s.inp.placeholder=s.inp.dataset.ph;delete s.inp.dataset.ph}
+ if(picked){delete CBQ[key];return}
+ const q=String(s.inp.value||'').trim(),p=CBP[s.inp.dataset.cb];if(p&&p.reset)p.reset(s.inp);if(q&&q!==String(s.inp.value||'').trim())CBQ[key]=q}
 function cbPick(k){const s=CBS;if(!s)return;const it=s.items[k];cbClose(true);if(it)CBP[s.inp.dataset.cb].pick(s.inp,it)}
 function cbMove(d){if(!CBS||!CBS.items.length)return;const n=CBS.items.length;CBS.idx=CBS.idx<0?(d>0?0:n-1):(CBS.idx+d+n)%n;$$('.cb-item',CBS.list).forEach((el,k)=>el.classList.toggle('on',k===CBS.idx));const on=$('.cb-item.on',CBS.list);if(on)on.scrollIntoView({block:'nearest'})}
 const cbHTML=(key,val,ph,extra='')=>`<div class="cb"><input class="cb-in" data-cb="${key}" ${extra} value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false"><div class="cb-list hidden"></div></div>`;
@@ -2995,7 +3153,7 @@ async function askAI(){
 /* ---------- คลังสาร ---------- */
 function viewLibrary(){
  const cat=UI.libCat,q=UI.libQ.trim();
- const list=q?fzRank(CHEM,q,chemFields,120):CHEM.filter(c=>c.cat===cat);
+ const list=q?fzRank(CHEM,q,chemFields,120):byGroup(CHEM.filter(c=>c.cat===cat));
  const pestHit=q?fzRank(ALL_PESTS.map(p=>p.replace(/\s*\(.*?\)\s*/g,'')),q,p=>[p],1)[0]:null;
  const prods=S.products.filter(p=>!q||fz(q,[p.name,CHEMMAP[p.activeId]?.th||p.active,p.note])>0);
  const useCol=c=>['ins','fun','her'].includes(c.cat)?(TG[c.id]||[]).map(t=>`<span class="tg">${hl(t,q)}</span>`).join(' ')||'<span class="muted">—</span>':esc(c.note||gName(c.cat,c.g)||c.g);
@@ -3490,7 +3648,7 @@ function vpFix(){
  window.addEventListener('scroll',()=>{if(isShell()&&!isField(document.activeElement)&&(window.scrollY||window.scrollX))window.scrollTo(0,0)},{passive:true});
 })();
 function openModal(html,narrow){const m=$('#modal');if(m.classList.contains('hidden'))UI.mY=scY();m.innerHTML=`<div class="sheet ${narrow?'narrow':''}">${html}</div>`;m.classList.remove('hidden');m.scrollTop=0;document.body.style.overflow='hidden';document.documentElement.classList.add('m-open')}
-function closeModal(){const m=$('#modal');if(CBS&&m.contains(CBS.inp))CBS=null;const ae=document.activeElement;if(ae&&m.contains(ae)&&ae.blur)ae.blur();m.classList.add('hidden');m.innerHTML='';document.body.style.overflow='';document.documentElement.classList.remove('m-open');F=null;if(UI.mY!=null){const y=UI.mY;UI.mY=null;if(Math.abs(scY()-y)>1)scTo(0,y)}vpFix()}
+function closeModal(){const m=$('#modal');if(CBS&&m.contains(CBS.inp))CBS=null;CBQ={};const ae=document.activeElement;if(ae&&m.contains(ae)&&ae.blur)ae.blur();m.classList.add('hidden');m.innerHTML='';document.body.style.overflow='';document.documentElement.classList.remove('m-open');F=null;if(UI.mY!=null){const y=UI.mY;UI.mY=null;if(Math.abs(scY()-y)>1)scTo(0,y)}vpFix()}
 function confirmBox(text,okText='ยืนยัน',danger=true){return new Promise(res=>{const prevF=F;openModal(`<div class="sh-h"><b>ยืนยัน</b></div><div class="sh-b"><div>${text}</div></div><div class="sh-f"><button class="btn" id="cf-no">ยกเลิก</button><button class="btn ${danger?'danger':'primary'}" id="cf-ok">${okText}</button></div>`,true);
  $('#cf-no').onclick=()=>{closeModal();res(false)};$('#cf-ok').onclick=()=>{closeModal();res(true)}})}
 function textDialog(title,text){openModal(`<div class="sh-h"><b>${esc(title)}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b"><div class="small muted">คัดลอกข้อความด้านล่างไปใช้งาน</div><textarea id="td-text" style="min-height:260px">${esc(text)}</textarea></div><div class="sh-f"><button class="btn primary" data-act="copyTd">คัดลอก</button></div>`)}
@@ -3535,10 +3693,10 @@ CBP.pest={items:(inp,q)=>{const used=[...new Set(S.jobs.flatMap(j=>j.pests||[]))
   const all=[...new Set([...own,...used,...ALL_PESTS])].filter(x=>!F.pests.includes(x));const r=fzRank(all,q,p=>[p],20).map(p=>({p,html:`🐛 ${hl(p,q)}`}));
   if(q.trim()&&!all.some(p=>nrm(p)===nrm(q)))r.push({p:q.trim(),html:`<b>+ เพิ่ม “${esc(q.trim())}”</b>`});return r},
  pick:(inp,it)=>{if(!F.pests.includes(it.p))F.pests.push(it.p);inp.value='';$('#jf-pests').innerHTML=pestChips()}};
-CBP.active={items:(inp,q)=>{const i=+inp.dataset.cbi,l=F.chems[i];if(!l)return[];
+CBP.active={max:250,pickOnly:true,items:(inp,q)=>{const i=+inp.dataset.cbi,l=F.chems[i];if(!l)return[];
   const mine=S.products.map(p=>({kind:'p',p,cat:p.cat,fields:[p.name,CHEMMAP[p.activeId]?.th||p.active,p.note,gLabel(p.cat,p.g)]}));
   const all=[...mine,...CHEM.map(c=>({kind:'c',c,cat:c.cat,fields:chemFields(c)}))];
-  let r;if(!q.trim())r=all.filter(x=>x.cat===l.cat);else r=all.map(x=>[x,fz(q,x.fields)+(x.cat===l.cat?.04:0)]).filter(x=>x[1]>.04).sort((a,b)=>b[1]-a[1]).slice(0,25).map(x=>x[0]);
+  let r;if(!q.trim())r=[...mine.filter(x=>x.cat===l.cat),...byGroup(CHEM.filter(c=>c.cat===l.cat)).map(c=>({kind:'c',c,cat:c.cat}))];else r=all.map(x=>[x,fz(q,x.fields)+(x.cat===l.cat?.04:0)]).filter(x=>x[1]>.04).sort((a,b)=>b[1]-a[1]).slice(0,25).map(x=>x[0]);
   const out=r.map(x=>x.kind==='p'?{x,html:`⭐ <b>${hl(x.p.name,q)}</b> <span class="badge b-${x.p.cat}">${esc(gLabel(x.p.cat,x.p.g)||CATS[x.p.cat].s)}</span> <span class="tiny muted">${esc(CHEMMAP[x.p.activeId]?.th||x.p.active||'')} · ชื่อการค้าของฉัน</span>`}
    :{x,html:`<b>${hl(x.c.th,q)}</b> <span class="badge b-${x.c.cat}">${esc(gLabel(x.c.cat,x.c.g)||CATS[x.c.cat].s)}</span><div class="tiny muted">${['ins','fun','her'].includes(x.c.cat)?'ใช้กับ: '+hl((TG[x.c.id]||[]).slice(0,5).join(', '),q):esc(x.c.note||gName(x.c.cat,x.c.g)||'')}${TN[x.c.id]?' · เช่น '+hl(TN[x.c.id],q):''}</div>`});
   if(q.trim())out.push({custom:q.trim(),html:`<b>ใช้ชื่อที่พิมพ์ “${esc(q.trim())}”</b> <span class="tiny muted">(สารอื่นที่ไม่มีในรายการ)</span>`});return out},
@@ -4443,8 +4601,8 @@ function openProd(p,opt){
  F._body=body;F._live=()=>{const c=$('#pf-calc');if(c)c.innerHTML=pfCalcHTML()};
 }
 const pfActLabel=()=>{if(!F)return '';if(F.activeId==='__custom')return 'อื่นๆ (ไม่มีในรายการ)';const c=CHEMMAP[F.activeId];return c?`${c.th} (${c.g})`:''};
-CBP.pfact={max:120,items:(inp,q)=>{if(!F)return[];const K=PK[F.kind];if(!K||!K.pest)return[];q=String(q||'').trim();if(q===pfActLabel())q='';
-  const list=CHEM.filter(c=>c.cat===K.cat),r=q?fzRank(list,q,chemFields,60):list;
+CBP.pfact={max:250,pickOnly:true,items:(inp,q)=>{if(!F)return[];const K=PK[F.kind];if(!K||!K.pest)return[];q=String(q||'').trim();if(q===pfActLabel())q='';
+  const list=byGroup(CHEM.filter(c=>c.cat===K.cat)),r=q?fzRank(list,q,chemFields,60):list;
   const out=r.map(c=>({c,html:`<b>${hl(c.th,q)}</b> <span class="badge b-${c.cat}">${esc(gLabel(c.cat,c.g)||c.g)}</span><div class="tiny muted">${hl(c.en,q)}${(TG[c.id]||[]).length?' · ใช้กับ: '+hl((TG[c.id]||[]).slice(0,5).join(', '),q):''}${TN[c.id]?' · เช่น '+hl(TN[c.id],q):''}</div>`}));
   out.push(q?{custom:q,html:`<b>อื่นๆ ใช้ชื่อที่พิมพ์ “${esc(q)}”</b> <span class="tiny muted">(สารที่ไม่มีในรายการ ใส่กลุ่มเองได้)</span>`}:{custom:'',html:'<b>อื่นๆ</b> <span class="tiny muted">(สารที่ไม่มีในรายการ)</span>'});return out},
  pick:(inp,it)=>{if(!F)return;if(it.c){F.activeId=it.c.id;F.active=it.c.th;F.g=it.c.g}else{F.activeId='__custom';F.active=it.custom||'';F.g=''}pfRe();if(F._live)F._live()},
@@ -4975,7 +5133,41 @@ const GINFO={
   '31':{tg:'หนอนชนิดที่ตรงกับไวรัส (หนอนกระทู้หอม หนอนเจาะสมอฝ้าย)',no:'แมลงชนิดอื่นทั้งหมด',how:'หนอนกินไวรัสแล้วป่วยตายใน 3–7 วัน',care:'แดดทำลาย พ่นเย็น · ปลอดภัยสูง'},
   'UN':{tg:'ไล่และยับยั้งการกินของหนอนและเพลี้ย (สะเดา อะซาดิแรคติน)',no:'การระบาดรุนแรง',how:'ไล่ ยับยั้งการกินและการลอกคราบ · ฤทธิ์อ่อน',care:'ใช้ป้องกันก่อนระบาด'},
   'UNF':{tg:'บิวเวอเรีย: เพลี้ยกระโดด เพลี้ยอ่อน แมลงหวี่ขาว เพลี้ยไฟ · เมตาไรเซียม: ด้วงแรด ปลวก หนอนในดิน',no:'',how:'สปอร์งอกเจาะผนังลำตัวแมลง ตายใน 5–10 วัน',care:'ต้องการความชื้นสูง พ่นเย็น · ห้ามผสมยาเชื้อรา'},
-  'NC':{tg:'เพลี้ยแป้ง เพลี้ยหอย ไรแดง แมลงหวี่ขาว ไข่แมลง',no:'หนอนโต',how:'น้ำมันเคลือบปิดรูหายใจ (กายภาพ) แมลงไม่ดื้อ',care:'ใบไหม้เมื่อร้อนเกิน 32°C · ห้ามใช้ใกล้กันกับกำมะถัน'}},
+  'NC':{tg:'เพลี้ยแป้ง เพลี้ยหอย ไรแดง แมลงหวี่ขาว ไข่แมลง',no:'หนอนโต',how:'น้ำมันเคลือบปิดรูหายใจ (กายภาพ) แมลงไม่ดื้อ',care:'ใบไหม้เมื่อร้อนเกิน 32°C · ห้ามใช้ใกล้กันกับกำมะถัน'},
+  '2A':{tg:'แมลงทั่วไป (สารรุ่นเก่า)',no:'',how:'ปิดช่องคลอไรด์ (GABA) ประสาทถูกกระตุ้นเกิน',care:'🚫 เอนโดซัลแฟนห้ามใช้ในไทย'},
+  '3B':{tg:'—',no:'',how:'ช่องโซเดียมในประสาทเปิดค้าง (กลไกเดียวกับ 3A)',care:'🚫 ดีดีทีห้ามใช้ในไทย · ดื้อข้ามกับไพรีทรอยด์'},
+  '4B':{tg:'เพลี้ยอ่อน แมลงปากดูด',no:'ไร หนอนโต',how:'จับตัวรับนิโคตินิก · สัมผัส',care:'พิษสูงต่อคน · ยังนับเป็นกลุ่ม 4'},
+  '7A':{tg:'ลูกน้ำยุง แมลงวัน แมลงในโรงเก็บ (ระยะตัวอ่อน)',no:'ตัวเต็มวัย',how:'เลียนแบบฮอร์โมนวัยอ่อน ตัวอ่อนโตเป็นตัวเต็มวัยไม่ได้',care:'ใช้งานสาธารณสุข/โรงเก็บเป็นหลัก'},
+  '7B':{tg:'เพลี้ยหอย เพลี้ยแป้ง หนอนบางชนิด (ระยะไข่/ตัวอ่อน)',no:'ตัวเต็มวัย',how:'เลียนแบบฮอร์โมนวัยอ่อน',care:'ออกฤทธิ์ช้า · ยังนับเป็นกลุ่ม 7'},
+  '8A':{tg:'แมลงในโรงเก็บ ไส้เดือนฝอย (รมดิน)',no:'',how:'ทำลายหลายจุด (สารรม)',care:'ไม่ใช่สารพ่น ต้องผู้ชำนาญการรม · เมทิลโบรไมด์ทำลายโอโซน จำกัดการใช้'},
+  '8B':{tg:'ไส้เดือนฝอย แมลงและเชื้อโรคในดิน',no:'',how:'ทำลายหลายจุด (สารรมดิน)',care:'ไม่ใช่สารพ่น พิษสูง'},
+  '8C':{tg:'แมลงในโรงเก็บ ปลวก (รมอาคาร)',no:'',how:'ทำลายหลายจุด (สารรม)',care:'ไม่ใช่สารพ่น'},
+  '8D':{tg:'มด แมลงสาบ ปลวก',no:'',how:'ทำลายหลายจุด · กินตาย (ใช้เป็นเหยื่อ)',care:'ไม่ใช่สารพ่นพืช'},
+  '8E':{tg:'เพลี้ยไฟ (เหยื่อ ต่างประเทศ)',no:'',how:'ทำลายหลายจุด',care:'แทบไม่มีใช้แล้ว'},
+  '8F':{tg:'ไส้เดือนฝอย แมลงในดิน เชื้อโรคในดิน เมล็ดวัชพืช',no:'',how:'ปล่อยแก๊ส MITC ในดิน (รมดินก่อนปลูก)',care:'ไม่ใช่สารพ่น · ต้องเว้นระยะก่อนปลูกตามฉลาก'},
+  '9D':{tg:'เพลี้ยอ่อน แมลงหวี่ขาว เพลี้ยไก่แจ้ เพลี้ยจักจั่น',no:'หนอน ไร',how:'แมลงหยุดดูดกินเร็ว (อวัยวะรับรู้การทรงตัว) · ดูดซึม',care:'ยังนับเป็นกลุ่ม 9 เดียวกับไพมีโทรซีน — รอบถัดไปสลับไปกลุ่มอื่น'},
+  '11B':{tg:'ลูกน้ำยุง',no:'แมลงศัตรูพืช',how:'ผนังลำไส้ถูกทำลายเมื่อกิน',care:'ใช้ในแหล่งน้ำ งานสาธารณสุข'},
+  '12B':{tg:'ไรแดง ไรแมงมุม',no:'แมลง',how:'ยับยั้งการสร้างพลังงาน (ATP)',care:'พิษสูงต่อปลา'},
+  '12D':{tg:'ไรแดง (ไข่และตัวอ่อน)',no:'ไรตัวเต็มวัย',how:'ยับยั้งการสร้างพลังงาน (ATP)',care:'สารรุ่นเก่า ใช้น้อย'},
+  '20A':{tg:'มด แมลงสาบ (เหยื่อ)',no:'',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ III)',care:'ใช้เป็นเหยื่อ ไม่ใช่สารพ่นพืช'},
+  '20B':{tg:'ไรแดง ไรแมงมุม ทุกระยะ',no:'แมลง',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ III จุด Qo) · สัมผัส',care:'กลุ่ม 20 เดียวกับไบฟีนาเซต — ห้ามใช้สลับกันเอง'},
+  '20C':{tg:'ไรแดง',no:'แมลง',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ III)',care:'ยังนับเป็นกลุ่ม 20'},
+  '21B':{tg:'หนอน เพลี้ย ด้วง (สารจากรากหางไหล/โล่ติ๊น)',no:'',how:'ยับยั้งการหายใจระดับเซลล์ (คอมเพล็กซ์ I) · สัมผัส/กินตาย',care:'พิษสูงมากต่อปลา ห้ามพ่นใกล้บ่อปลา · ยังนับเป็นกลุ่ม 21'},
+  '22B':{tg:'หนอนผีเสื้อ (หนอนกระทู้ หนอนใยผัก) ด้วง',no:'เพลี้ย ไร',how:'ปิดช่องโซเดียม หนอนเป็นอัมพาต · กินตาย',care:'กลุ่ม 22 เดียวกับอินดอกซาคาร์บ'},
+  '24A':{tg:'แมลงในโรงเก็บ',no:'',how:'ปล่อยแก๊สฟอสฟีน ยับยั้งการหายใจ (คอมเพล็กซ์ IV)',care:'พิษร้ายแรงถึงตาย ผู้ชำนาญการรมเท่านั้น · ไม่ใช่สารพ่น'},
+  '24B':{tg:'—',no:'',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ IV)',care:'พิษร้ายแรง ไม่มีจดทะเบียนใช้ในการเกษตรไทย'},
+  '25B':{tg:'ไรแดง ไรแมงมุม',no:'แมลง',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ II)',care:'ยังนับเป็นกลุ่ม 25 เดียวกับไซฟลูเมโทเฟน'},
+  '32':{tg:'หนอน เพลี้ย',no:'',how:'จับตัวรับนิโคตินิกคนละจุดกับกลุ่ม 4 และ 5',care:'ชีวภัณฑ์รุ่นใหม่ ตรวจการขึ้นทะเบียนในไทย'},
+  '33':{tg:'ไรแดง ไรแมงมุม',no:'แมลง',how:'ปรับช่องโพแทสเซียมในประสาทไร',care:'กลไกใหม่ ใช้สลับแก้ไรดื้อยา'},
+  '34':{tg:'เพลี้ยไฟ แมลงหวี่ขาว',no:'',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ III จุด Qi) คนละจุดกับกลุ่ม 20',care:'กลไกใหม่'},
+  '35':{tg:'ด้วงมันฝรั่งโคโลราโด (เฉพาะชนิด)',no:'แมลงชนิดอื่น',how:'อาร์เอ็นเอสั่งปิดยีนสำคัญของแมลงเป้าหมาย',care:'ไม่มีจำหน่ายในไทย'},
+  '36':{tg:'เพลี้ยอ่อน แมลงหวี่ขาว',no:'หนอน ไร',how:'รบกวนอวัยวะรับรู้การทรงตัว แมลงหยุดดูดกิน (คนละจุดกับกลุ่ม 9 และ 29)',care:'กลไกใหม่'},
+  '37':{tg:'เพลี้ยกระโดด หนอนกอ หนอนห่อใบ (นาข้าว)',no:'',how:'ยับยั้งการขนส่งอะเซทิลโคลีนในประสาท',care:'กลไกใหม่ ใช้ในนาข้าว (ญี่ปุ่น)'},
+  'UNB':{tg:'แมลงหลายชนิด',no:'',how:'แบคทีเรียที่ไม่ใช่บีที กลไกยังไม่ชัด',care:'ชีวภัณฑ์ · กลุ่ม UN ใช้สลับกันเองได้'},
+  'UNE':{tg:'เพลี้ยอ่อน แมลงหวี่ขาว ไร',no:'การระบาดรุนแรง',how:'ไล่ เคลือบ ยับยั้งการกิน (กลไกไม่ชัด)',care:'ฤทธิ์อ่อน ใช้ป้องกันก่อนระบาด'},
+  'UNM':{tg:'เพลี้ยแป้ง เพลี้ยหอย ไรแดง แมลงหวี่ขาว ไข่แมลง',no:'หนอนโต',how:'น้ำมันเคลือบปิดรูหายใจ (กายภาพ) แมลงไม่ดื้อ',care:'ใบไหม้เมื่อร้อนเกิน 32°C · ห้ามใช้ใกล้กันกับกำมะถัน'},
+  'UNP':{tg:'ยังไม่มีสารขึ้นทะเบียน (IRAC ยังไม่ระบุสารในกลุ่มนี้)',no:'',how:'เปปไทด์ กลไกยังไม่ทราบ',care:''},
+  'UNV':{tg:'ยังไม่มีสารขึ้นทะเบียน (IRAC ยังไม่ระบุสารในกลุ่มนี้)',no:'',how:'ไวรัสที่ไม่ใช่แบคิวโลไวรัส',care:''}},
  fun:{
   '1':{tg:'แอนแทรคโนส ราแป้ง ใบจุด ผลเน่า ราสีเทา โรคเมล็ดด่าง',no:'ไฟทอปธอรา พิเทียม ราน้ำค้าง โรคจากแบคทีเรีย',how:'ยับยั้งการแบ่งเซลล์ของเชื้อรา · ดูดซึม ป้องกันและรักษา',care:'เชื้อดื้อง่ายมาก — ผสมหรือสลับกับกลุ่ม M'},
   '2':{tg:'ราสีเทา ใบจุดอัลเทอร์นาเรีย ราเม็ดผักกาด (สเคลอโรทิเนีย)',no:'ไฟทอปธอรา ราน้ำค้าง',how:'รบกวนการส่งสัญญาณภายในเซลล์เชื้อ · สัมผัส ซึมได้บางส่วน',care:''},
@@ -5002,7 +5194,67 @@ const GINFO={
   'M03':{tg:'ราน้ำค้าง แอนแทรคโนส ใบจุด ใบไหม้ ราสนิม',no:'ราแป้ง (ฤทธิ์ต่ำ) · แบคทีเรีย',how:'ทำลายเชื้อหลายจุด · สัมผัส ป้องกัน',care:'เชื้อไม่ดื้อ ใช้ผสมกับยาดูดซึมเพื่อกันดื้อ'},
   'M04':{tg:'ใบจุด ผลเน่า แอนแทรคโนส',no:'',how:'ทำลายเชื้อหลายจุด · สัมผัส ป้องกัน',care:''},
   'M05':{tg:'ใบจุด แอนแทรคโนส ราน้ำค้าง ใบไหม้',no:'',how:'ทำลายเชื้อหลายจุด · สัมผัส ป้องกัน ติดใบดี',care:''},
-  'BM02':{tg:'ป้องกันโรคใบและราก (บาซิลลัส · ไตรโคเดอร์มา: รากเน่าโคนเน่า)',no:'การระบาดรุนแรง',how:'จุลินทรีย์แย่งพื้นที่และสร้างสารยับยั้งเชื้อ',care:'ใช้ก่อนเกิดโรค ห้ามผสมยาเชื้อรา/ทองแดง'}},
+  'BM02':{tg:'ป้องกันโรคใบและราก (บาซิลลัส · ไตรโคเดอร์มา: รากเน่าโคนเน่า)',no:'การระบาดรุนแรง',how:'จุลินทรีย์แย่งพื้นที่และสร้างสารยับยั้งเชื้อ',care:'ใช้ก่อนเกิดโรค ห้ามผสมยาเชื้อรา/ทองแดง'},
+  '5':{tg:'ราแป้ง ราสนิม ซิกาโตกากล้วย',no:'ไฟทอปธอรา ราน้ำค้าง',how:'ยับยั้งการสร้างสเตอรอล (คนละจุดกับกลุ่ม 3) · ดูดซึม',care:''},
+  '8':{tg:'ราแป้ง',no:'เชื้ออื่น',how:'ยับยั้งการสร้างกรดนิวคลีอิกของเชื้อราแป้ง',care:'เชื้อดื้อได้ปานกลาง'},
+  '9':{tg:'ราสีเทา ใบจุด สแคบ',no:'ไฟทอปธอรา ราน้ำค้าง',how:'ยับยั้งการสร้างเมไทโอนีนของเชื้อ',care:'เชื้อดื้อได้ปานกลาง ต้องสลับกลุ่ม'},
+  '10':{tg:'ราสีเทา (เฉพาะเชื้อที่ดื้อกลุ่ม 1)',no:'เชื้อที่ไม่ดื้อกลุ่ม 1',how:'ยับยั้งการแบ่งเซลล์ (ดื้อสลับกับกลุ่ม 1)',care:'ใช้คู่คาร์เบนดาซิม'},
+  '11A':{tg:'ใบจุด ราสนิม',no:'',how:'ยับยั้งการหายใจจุด Qo แบบต่างจากกลุ่ม 11',care:'ยังได้ผลกับเชื้อที่ดื้อกลุ่ม 11 (G143A)'},
+  '12':{tg:'ราสีเทา ผลเน่า โรคจากเมล็ด (ฟิวซาเรียม ไรซอคโทเนีย)',no:'ไฟทอปธอรา',how:'รบกวนการส่งสัญญาณแรงดันออสโมติก',care:'มักใช้คลุกเมล็ด/หลังเก็บเกี่ยว'},
+  '13':{tg:'ราแป้ง (ป้องกัน)',no:'โรคอื่น',how:'รบกวนการส่งสัญญาณ (กลไกไม่ชัด)',care:'ป้องกันเท่านั้น'},
+  '14':{tg:'โรคจากเชื้อในดิน (ไรซอคโทเนีย สเคลอโรเทียม พิเทียม)',no:'',how:'ทำลายไขมันเยื่อหุ้มเซลล์ (lipid peroxidation)',care:'ราดดิน/คลุกเมล็ด'},
+  '16.2':{tg:'โรคไหม้ข้าว (ป้องกัน)',no:'โรคอื่น',how:'เชื้อสร้างเมลานินไม่ได้ (dehydratase)',care:'เชื้อไหม้ดื้อกลุ่มนี้ได้ — สลับกลุ่ม'},
+  '16.3':{tg:'โรคไหม้ข้าว',no:'โรคอื่น',how:'ยับยั้งการสร้างเมลานิน (polyketide synthase) และกระตุ้นภูมิพืช',care:''},
+  '17':{tg:'ราสีเทา (บอทไรทิส) ผลเน่า',no:'ราน้ำค้าง ไฟทอปธอรา',how:'ยับยั้งการสร้างสเตอรอล (C4-demethylation)',care:''},
+  '18':{tg:'โรคไหม้ข้าว กาบใบแห้ง',no:'',how:'ยับยั้งเอนไซม์ squalene epoxidase',care:'สารอื่นในกลุ่มเป็นยารักษาเชื้อราในคน'},
+  '19':{tg:'ราแป้ง ใบจุด กาบใบแห้ง',no:'',how:'ยับยั้งการสร้างไคตินผนังเซลล์',care:'ยาปฏิชีวนะจากจุลินทรีย์'},
+  '22':{tg:'ราน้ำค้าง ไฟทอปธอรา',no:'เชื้อราแท้',how:'ยับยั้งการแบ่งเซลล์ของเชื้อโอโอไมซีท',care:'ใช้ผสม/สลับกลุ่มอื่น'},
+  '23':{tg:'โรคไหม้ข้าว',no:'',how:'ยาปฏิชีวนะ ยับยั้งการสร้างโปรตีน',care:'ระคายเคืองตา/ผิว'},
+  '29':{tg:'ราน้ำค้าง ไฟทอปธอรา ราสีเทา โรครากปม',no:'',how:'ตัดการสร้างพลังงานหลายจุด (uncoupler) · สัมผัส',care:'ความเสี่ยงดื้อต่ำ'},
+  '30':{tg:'ใบไหม้มันฝรั่ง ใบจุด',no:'',how:'ยับยั้ง ATP synthase',care:'ดีบุกอินทรีย์ พิษสูง ไม่มีจดทะเบียนในไทย'},
+  '32':{tg:'โรคเน่าคอดิน รากเน่า (พิเทียม ฟิวซาเรียม)',no:'',how:'ยับยั้งการสร้าง DNA/RNA',care:'ราดดิน/คลุกเมล็ด'},
+  '34':{tg:'ขอบใบแห้งข้าว (แบคทีเรีย)',no:'',how:'กลไกยังไม่ทราบ',care:'ใช้ในญี่ปุ่น'},
+  '35':{tg:'โรคจากเมล็ด',no:'',how:'กลไกยังไม่ทราบ',care:'คลุกเมล็ด'},
+  '36':{tg:'โรครากปมผักตระกูลกะหล่ำ',no:'',how:'กลไกยังไม่ทราบ',care:'คลุกดินก่อนปลูก'},
+  '37':{tg:'กาบใบแห้งข้าว',no:'',how:'กลไกยังไม่ทราบ',care:''},
+  '38':{tg:'โรคโคนเน่าข้าวสาลี',no:'',how:'ยับยั้งการขนส่ง ATP',care:'คลุกเมล็ด ไม่ใช้ในไทย'},
+  '39':{tg:'ราแป้ง ราสนิม',no:'',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ I)',care:'ทอลเฟนไพแรดและฟีนาซาควินอยู่ในกลุ่มนี้ด้วย (เป็นยาแมลง/ไร)'},
+  '41':{tg:'โรคจากแบคทีเรีย (ใบไหม้ แคงเกอร์)',no:'เชื้อรา',how:'ยาปฏิชีวนะ ยับยั้งการสร้างโปรตีน',care:'แบคทีเรียดื้อได้ ใช้เมื่อจำเป็น'},
+  '45':{tg:'ราน้ำค้าง ไฟทอปธอรา',no:'เชื้อราแท้',how:'ยับยั้งการหายใจ (คอมเพล็กซ์ III จุด QoSI)',care:'มักผสมกลุ่มอื่น'},
+  '47':{tg:'โรคจากฟิวซาเรียม',no:'เชื้ออื่น',how:'ยับยั้งไมโอซินของเชื้อ',care:''},
+  '48':{tg:'ผลเน่าหลังเก็บเกี่ยว',no:'',how:'จับสเตอรอลในเยื่อหุ้มเซลล์',care:'ใช้หลังเก็บเกี่ยว'},
+  '50':{tg:'ราแป้ง',no:'เชื้ออื่น',how:'รบกวนโครงสร้างเซลล์ (แอคติน)',care:''},
+  '51':{tg:'ราแป้ง โรคใบ',no:'',how:'เปปไทด์ทำลายเยื่อหุ้มเซลล์เชื้อ',care:'สารใหม่'},
+  '52':{tg:'สแคบ ราสีเทา ใบจุด โรคไหม้ข้าว',no:'',how:'ยับยั้งการสร้างไพริมิดีน (DHODH)',care:'กลไกใหม่'},
+  '53':{tg:'ราแป้ง ใบจุด',no:'',how:'รบกวนทูบูลิน (คนละจุดกับกลุ่ม 1)',care:'สารใหม่'},
+  '54':{tg:'ผลเน่าหลังเก็บเกี่ยว',no:'',how:'ยับยั้งเอนไซม์สร้างโปรตีน (leucyl-tRNA synthetase)',care:'ใช้หลังเก็บเกี่ยวเท่านั้น'},
+  'M06':{tg:'ราสีเทา ใบจุด',no:'',how:'ทำลายเชื้อหลายจุด · สัมผัส ป้องกัน',care:'เชื้อไม่ดื้อ'},
+  'M07':{tg:'ใบจุด แอนแทรคโนส ราสีเทา',no:'',how:'ทำลายเชื้อหลายจุด · สัมผัส ป้องกัน',care:'เชื้อไม่ดื้อ'},
+  'M08':{tg:'ใบจุด',no:'',how:'ทำลายเชื้อหลายจุด',care:'สารเก่า แทบไม่มีใช้'},
+  'M09':{tg:'ใบจุด แอนแทรคโนส สแคบ ราน้ำค้าง',no:'',how:'ทำลายเชื้อหลายจุด · สัมผัส ป้องกัน',care:'ห้ามผสมน้ำมัน'},
+  'M10':{tg:'ราแป้ง ไรแดง',no:'',how:'ทำลายเชื้อหลายจุด',care:''},
+  'M11':{tg:'ใบจุด ราสีเทา',no:'',how:'ทำลายเชื้อหลายจุด',care:''},
+  'M12':{tg:'โรคต้นกล้าข้าว',no:'',how:'ทำลายเชื้อหลายจุด',care:'ใช้ในญี่ปุ่น'},
+  'P01':{tg:'ป้องกันโรคจากแบคทีเรียและเชื้อรา',no:'รักษาโรคที่เป็นแล้ว',how:'กระตุ้นภูมิคุ้มกันพืช (SAR) ไม่ฆ่าเชื้อโดยตรง',care:'ใช้ก่อนเกิดโรค · เกินอัตราพืชชะงักโต'},
+  'P02':{tg:'โรคไหม้ข้าว ขอบใบแห้ง (ป้องกัน)',no:'รักษาโรคที่เป็นแล้ว',how:'กระตุ้นภูมิคุ้มกันพืช',care:'ใช้ก่อนเกิดโรค'},
+  'P03':{tg:'โรคไหม้ข้าว (ป้องกัน)',no:'รักษาโรคที่เป็นแล้ว',how:'กระตุ้นภูมิคุ้มกันพืช',care:'ใช้ก่อนเกิดโรค'},
+  'P04':{tg:'ป้องกันโรคใบ',no:'รักษาโรคที่เป็นแล้ว',how:'สารจากสาหร่ายกระตุ้นภูมิพืช',care:'ใช้ก่อนเกิดโรค'},
+  'P05':{tg:'ราแป้ง ราสีเทา (ป้องกัน)',no:'รักษาโรคที่เป็นแล้ว',how:'สารสกัดพืชกระตุ้นภูมิพืช',care:'ใช้ก่อนเกิดโรค'},
+  'P06':{tg:'ป้องกันโรค',no:'รักษาโรคที่เป็นแล้ว',how:'จุลินทรีย์กระตุ้นภูมิพืช',care:'ใช้ก่อนเกิดโรค'},
+  'P08':{tg:'โรคไหม้ข้าว (ป้องกัน)',no:'รักษาโรคที่เป็นแล้ว',how:'กระตุ้นภูมิคุ้มกันพืช',care:'ใช้ก่อนเกิดโรค'},
+  'P09':{tg:'ป้องกันโรค',no:'รักษาโรคที่เป็นแล้ว',how:'เปปไทด์กระตุ้นภูมิพืช',care:'สารใหม่'},
+  'P10':{tg:'ป้องกันโรค',no:'รักษาโรคที่เป็นแล้ว',how:'กระตุ้นภูมิพืชล่วงหน้า (priming)',care:'สารใหม่'},
+  'U06':{tg:'ราแป้ง',no:'เชื้ออื่น',how:'กลไกยังไม่ทราบ',care:'เชื้อดื้อได้ สลับกลุ่ม'},
+  'U12':{tg:'สแคบ ใบจุด',no:'',how:'ทำลายเยื่อหุ้มเซลล์ (คาดว่า)',care:''},
+  'U13':{tg:'ราแป้ง',no:'เชื้ออื่น',how:'กลไกยังไม่ทราบ',care:''},
+  'U14':{tg:'โรคไหม้ข้าว เมล็ดด่าง',no:'',how:'กลไกยังไม่ทราบ',care:''},
+  'U16':{tg:'โรคไหม้ข้าว',no:'',how:'คาดว่ายับยั้งการหายใจ (คอมเพล็กซ์ III)',care:''},
+  'U17':{tg:'ไฟทอปธอรา พิเทียม ราน้ำค้าง',no:'เชื้อราแท้',how:'กลไกยังไม่ทราบ',care:''},
+  'U18':{tg:'โรคกาบใบแห้งข้าว (ไรซอคโทเนีย)',no:'',how:'ยับยั้งเอนไซม์ย่อยน้ำตาล (trehalase) ของเชื้อ',care:'FRAC 2025 ย้ายจากรหัส 26 เดิม'},
+  'U19':{tg:'โรคไหม้ข้าว',no:'',how:'กลไกยังไม่ทราบ',care:'สารเดียวกับยาแมลงกลุ่ม IRAC 14'},
+  'BM01':{tg:'ราแป้ง ราสีเทา ใบจุด',no:'การระบาดรุนแรง',how:'สารสกัดพืช/น้ำมันพืช หลายกลไก',care:'ฤทธิ์อ่อน ใช้ป้องกัน'},
+  'BM03':{tg:'ราแป้ง ราสีเทา',no:'การระบาดรุนแรง',how:'สารบริสุทธิ์จากธรรมชาติ หลายกลไก',care:''},
+  'NC':{tg:'ราแป้ง',no:'',how:'เกลือหรือน้ำมัน ไม่จัดกลุ่มกลไก',care:'ความเสี่ยงดื้อต่ำ'}},
  her:{
   '1':{use:'ฆ่า (หลังงอก) ดูดซึมทางใบ',tg:'หญ้าใบแคบ (หญ้าข้าวนก หญ้าดอกขาว หญ้าตีนกา หญ้าปากควาย)',no:'ใบกว้าง กก',sel:'นาข้าวใช้ได้เฉพาะไซฮาโลฟอปและฟีโนซาพรอพสูตรมีสารป้องกัน · พืชใบกว้าง (ถั่ว มันสำปะหลัง ผัก) ใช้ได้',sym:'ยอดหญ้าเหลือง โคนเน่า ดึงหลุดง่ายใน 7–14 วัน',care:'หญ้าดื้อเร็ว ต้องสลับกลุ่ม'},
   '2':{use:'ฆ่า (หลังงอก) บางตัวคุมด้วย ดูดซึมทั้งใบและราก',tg:'บิสไพริแบก เพนอกซ์ซูแลม: หญ้าข้าวนก กก ใบกว้าง · ไพราโซซัลฟูรอน เบนซัลฟูรอน: กก ใบกว้าง · ฮาโลซัลฟูรอน: แห้วหมู',no:'หญ้าดอกขาว (คุมได้ไม่ดี ใช้กลุ่ม 1 ไซฮาโลฟอป)',sel:'เลือกทำลาย ส่วนใหญ่ใช้ในนาข้าว',sym:'ช้า ยอดเหลือง ชะงักใน 7–21 วัน',care:'กกขนากและผักปอดนาดื้อง่ายมาก'},
@@ -5012,10 +5264,24 @@ const GINFO={
   '9':{use:'ฆ่า (หลังงอก) ดูดซึมลงรากและเหง้า',tg:'วัชพืชทุกชนิด ไม่เลือกทำลาย (หญ้า ใบกว้าง กก รวมหญ้าคา แห้วหมู — ตายถึงเหง้า)',no:'วัชพืชที่ยังไม่งอก (ไม่มีฤทธิ์คุม)',sel:'ไม่เลือกทำลาย ห้ามโดนพืชปลูก',sym:'ช้า เหลืองทั้งต้นใน 7–14 วัน',care:'ต้องไม่มีฝน 4–6 ชม. · น้ำกระด้าง/ขุ่นหรือใบมีฝุ่นลดฤทธิ์'},
   '10':{use:'ฆ่า (หลังงอก) สัมผัส ดูดซึมได้จำกัด',tg:'หญ้าและใบกว้างทั่วไป (ไม่เลือกทำลาย)',no:'เหง้าและหัวใต้ดิน (หญ้าคา แห้วหมูงอกใหม่)',sel:'ไม่เลือกทำลาย',sym:'ไหม้แห้งใน 3–7 วัน',care:'ต้องพ่นให้ทั่ว ใช้แทนพาราควอตได้'},
   '13':{use:'คุม (ก่อนงอก) และหลังงอกระยะแรก',tg:'หญ้าใบแคบ (หญ้าข้าวนก หญ้าดอกขาว)',no:'กก ใบกว้างบางชนิด',sel:'ข้าว (ตามระยะบนฉลาก)',sym:'ใบขาว (ฟอกขาว)',care:'ไอระเหยและละอองทำให้พืชข้างเคียงใบขาว'},
-  '14':{use:'คุม (เป็นฟิล์มบนผิวดิน/น้ำ) และฆ่าระยะแรก สัมผัส',tg:'ใบกว้าง กก หญ้าบางชนิด',no:'วัชพืชที่โตแล้ว',sel:'ออกซาไดอาร์จิล ออกซาไดอะซอน: นาข้าว · ออกซีฟลูออร์เฟน: พืชไร่ ไม้ผล',sym:'ไหม้เป็นจุดหรือแผ่นใน 1–3 วันเมื่อโดนแดด',care:'ห้ามรบกวนผิวดินหลังพ่น'},
+  '14':{use:'คุม (เป็นฟิล์มบนผิวดิน/น้ำ) และฆ่าระยะแรก สัมผัส',tg:'ใบกว้าง กก หญ้าบางชนิด',no:'วัชพืชที่โตแล้ว',sel:'ออกซาไดอาร์จิล ออกซาไดอะซอน: นาข้าว · ออกซีฟลูออร์เฟน: พืชไร่ ไม้ผล · ฟลูมิออกซาซิน คาร์เฟนทราโซน ซาฟลูเฟนาซิล โฟมีซาเฟน: ใช้กับพืชตามที่ฉลากระบุเท่านั้น',sym:'ไหม้เป็นจุดหรือแผ่นใน 1–3 วันเมื่อโดนแดด',care:'ห้ามรบกวนผิวดินหลังพ่น'},
   '15':{use:'คุม (ก่อนงอก) และหลังงอกระยะแรกมาก (หญ้า 1–2 ใบ)',tg:'หญ้าใบแคบ (หญ้าข้าวนก หญ้าดอกขาว) กก และใบกว้างเมล็ดเล็ก',no:'วัชพืชที่โตแล้ว',sel:'ข้าว: บิวทาคลอร์ เพรทิลาคลอร์ อะนิโลฟอส · ข้าวโพด อ้อย: เอส-เมโทลาคลอร์',sym:'หญ้างอกแล้วยอดม้วนไม่คลี่ แคระแกร็น',care:'นาต้องมีน้ำหรือดินเปียกและขังน้ำหลังพ่น · เพรทิลาคลอร์สูตรมีสารป้องกันใช้กับนาหว่านน้ำตม'},
   '22':{use:'ฆ่า (หลังงอก) สัมผัส ไหม้เร็ว',tg:'ส่วนเหนือดินของวัชพืชทุกชนิด (ไม่เลือกทำลาย)',no:'รากและเหง้า (งอกใหม่)',sel:'ไม่เลือกทำลาย',sym:'ไหม้ภายใน 1 วัน',care:'พาราควอตห้ามใช้ในไทยตั้งแต่ปี 2563 · ไดควอตยังใช้ได้'},
-  '27':{use:'คุมและฆ่า ดูดซึม',tg:'ใบกว้าง และหญ้าบางชนิดในไร่ข้าวโพด',no:'',sel:'ข้าวโพด',sym:'ใบขาว (ฟอกขาว)',care:''}}};
+  '27':{use:'คุมและฆ่า ดูดซึม',tg:'ใบกว้าง และหญ้าบางชนิดในไร่ข้าวโพด',no:'',sel:'ข้าวโพด',sym:'ใบขาว (ฟอกขาว)',care:''},
+  '0':{use:'แล้วแต่สาร (กลไกยังไม่ชัด)',tg:'เอ็มเอสเอ็มเอ: หญ้าและกกนอกนา · กรดเพลาร์โกนิก: เผาไหม้ใบทุกชนิด',no:'ราก/เหง้าใต้ดิน (กรดเพลาร์โกนิกไม่ดูดซึม)',sel:'ส่วนใหญ่ไม่เลือกทำลาย',sym:'ไหม้เร็ว (กรดเพลาร์โกนิก 1–2 ชม.)',care:'เอ็มเอสเอ็มเอมีสารหนู ห้ามใช้ใกล้แหล่งน้ำ'},
+  '6':{use:'ฆ่า (หลังงอก) สัมผัส',tg:'กก (กกขนาก กกทราย) และใบกว้าง · เบนทาซอนในนาข้าว โบรม็อกซินิลในข้าวโพด อ้อย',no:'หญ้าใบแคบ (หญ้าข้าวนก)',sel:'ข้าว ข้าวโพด อ้อย ถั่ว ทนได้ตามอัตรา',sym:'ใบเหลืองแล้วไหม้ใน 3–7 วัน',care:'ต้องโดนใบทั่ว พ่นตอนวัชพืชเล็ก · ไม่มีฤทธิ์คุม'},
+  '12':{use:'คุม (ก่อนงอก) และฆ่าระยะแรก',tg:'ใบกว้างและหญ้าบางชนิด',no:'วัชพืชโต หญ้ายืนต้น',sel:'ธัญพืช (มักเป็นสูตรผสม)',sym:'ใบอ่อนขาวซีด (ฟอกขาว) แล้วตาย',care:'ค้างในดินนาน'},
+  '18':{use:'ฆ่า (หลังงอก) ดูดซึม',tg:'หญ้าใบแคบในอ้อย เฟิร์น',no:'กก ใบกว้างบางชนิด',sel:'อ้อย',sym:'ช้า ยอดเหลืองหยุดโตใน 1–3 สัปดาห์',care:'ออกฤทธิ์ช้า อย่ารีบพ่นซ้ำ'},
+  '19':{use:'ใช้ผสมกับกลุ่ม 4 (ไดแคมบา) เพิ่มฤทธิ์',tg:'ใบกว้าง',no:'หญ้าใบแคบ',sel:'ข้าวโพด (ต่างประเทศ)',sym:'ต้นบิดงอแบบกลุ่ม 4',care:'ไม่มีจดทะเบียนในไทย'},
+  '23':{use:'คุม (ก่อนงอก)',tg:'หญ้าใบแคบและใบกว้างบางชนิด',no:'วัชพืชโต',sel:'พืชผัก ถั่ว (ต่างประเทศ)',sym:'ยอดหยุดโต รากบวม',care:'ในไทยใช้น้อย'},
+  '24':{use:'สัมผัส เผาไหม้',tg:'ใบกว้าง',no:'',sel:'ไม่เลือกทำลาย',sym:'ใบไหม้เร็ว',care:'HRAC 2026 ถอดออกจากบัญชีแล้ว · พิษสูง ไม่มีจดทะเบียนในไทย'},
+  '28':{use:'คุม (ก่อนงอก) และหลังงอกระยะแรก',tg:'หญ้าข้าวนก หญ้าดอกขาว ในนาข้าว',no:'วัชพืชโต',sel:'ข้าว',sym:'วัชพืชหยุดโตแล้วแห้งตาย',care:'กลไกใหม่ (DHODH) ใช้สลับแก้หญ้าดื้อกลุ่ม 1 และ 2 · ตรวจการขึ้นทะเบียนในไทย'},
+  '29':{use:'คุม (ก่อนงอก) ค้างนาน',tg:'หญ้าและใบกว้างเมล็ดเล็ก',no:'วัชพืชที่งอกแล้ว หญ้ายืนต้นจากเหง้า',sel:'สวนปาล์ม ยางพารา ไม้ผลที่โตแล้ว อ้อย',sym:'ต้นอ่อนงอกไม่ขึ้น รากสั้น',care:'ค้างในดินหลายเดือน ห้ามใช้ในแปลงที่จะปลูกพืชเล็ก'},
+  '30':{use:'คุม (ก่อนงอก)',tg:'หญ้าใบแคบ (หญ้าข้าวนก)',no:'ใบกว้างส่วนใหญ่',sel:'ข้าว ธัญพืช',sym:'งอกแล้วตายก่อนโผล่',care:'สารใหม่ ตรวจการขึ้นทะเบียน'},
+  '31':{use:'สัมผัส',tg:'วัชพืชน้ำ',no:'',sel:'—',sym:'',care:'HRAC 2026 ถอดออกจากบัญชี · ไม่มีจดทะเบียนในไทย'},
+  '32':{use:'คุม (ก่อนงอก)',tg:'ใบกว้างและหญ้าบางชนิด',no:'วัชพืชโต',sel:'ทานตะวัน ข้าวโพด ถั่ว (ต่างประเทศ)',sym:'ใบอ่อนขาวซีด',care:'ไม่มีจดทะเบียนในไทย'},
+  '33':{use:'คุมและฆ่า ในนาข้าว',tg:'ใบกว้างและกกในนาข้าว',no:'',sel:'ข้าว',sym:'ใบอ่อนขาวซีด (ฟอกขาว)',care:'ใช้ในญี่ปุ่นเป็นหลัก'},
+  '34':{use:'ฆ่า (หลังงอก) ดูดซึม',tg:'วัชพืชยืนต้น',no:'',sel:'ไม่เลือกทำลาย',sym:'ใบอ่อนขาวซีด',care:'ไม่มีจดทะเบียนในไทย'}}};
 /* กลุ่มของสินค้าหรือสาร: เลือกสารจากรายการ → ใช้กลุ่มของสาร · กรอกเอง → ใช้เลขที่กรอก */
 function gOfP(p){if(!p)return '';const c=p.activeId&&p.activeId!=='__custom'&&typeof CHEMMAP!=='undefined'?CHEMMAP[p.activeId]:null;return (c&&c.g)||p.g||''}
 /* ข้อมูลกลุ่ม · สูตรผสม (เช่น 11+3) รวมข้อมูลของทุกกลุ่ม */
@@ -5142,10 +5408,21 @@ document.addEventListener('click',e=>{
 });
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!F)closeModal()});
 // ช่องค้นหาแบบแนะนำรายการ
-document.addEventListener('focusin',e=>{if(e.target.classList&&e.target.classList.contains('cb-in')){e.target.select&&e.target.select();cbOpen(e.target)}});
+document.addEventListener('focusin',e=>{const t=e.target;if(!(t.classList&&t.classList.contains('cb-in')))return;
+ if(CBS&&CBS.inp===t){CBS.list.classList.remove('cb-kbd');return} // แตะช่องเดิมอีกครั้ง: พิมพ์ต่อจากคำเดิม
+ const k=cbKey(t),q=CBQ[k],pv=CBP[t.dataset.cb];
+ if(q){t.value=q;delete CBQ[k];try{t.setSelectionRange(q.length,q.length)}catch(_){}}
+ else if(pv&&pv.pickOnly&&pv.reset){const f={dataset:t.dataset,value:''};pv.reset(f); // ช่องเลือกจากรายการ: แตะแล้วว่างให้พิมพ์ใหม่ทันที (ค่าเดิมโชว์ในช่องจาง ๆ ไม่แตะเลือกอะไร = คงค่าเดิม)
+  if(f.value&&t.value===f.value){if(t.dataset.ph==null)t.dataset.ph=t.placeholder;t.placeholder='ตอนนี้: '+f.value+' · พิมพ์เพื่อเปลี่ยน';t.value=''}}
+ else if(t.select)t.select();cbOpen(t)});
 document.addEventListener('input',e=>{if(e.target.classList&&e.target.classList.contains('cb-in'))cbOpen(e.target)},true);
 document.addEventListener('mousedown',e=>{const it=e.target.closest('.cb-item');if(it&&CBS){e.preventDefault()}});
-document.addEventListener('focusout',e=>{if(CBS&&e.target===CBS.inp)setTimeout(()=>{if(CBS&&document.activeElement!==CBS.inp)cbClose(false)},180)});
+/* ออกจากช่อง: ย้ายไปช่องพิมพ์อื่น = ปิดรายการ · กดเก็บคีย์บอร์ด (✓/เสร็จ) = รายการยังเปิด เลื่อนดูและแตะเลือกได้ คำที่พิมพ์ไม่หาย */
+document.addEventListener('focusout',e=>{if(CBS&&e.target===CBS.inp)setTimeout(()=>{if(!CBS||document.activeElement===CBS.inp)return;if(!document.contains(CBS.inp)){CBS=null;return}
+ const a=document.activeElement;if(a&&a!==document.body&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){cbClose(false);return}
+ CBS.list.classList.add('cb-kbd')},180)});
+/* แตะนอกช่องและรายการ (แตะจริง ไม่ใช่เลื่อนจอ) = ปิดรายการ */
+document.addEventListener('click',e=>{if(!CBS)return;if(!document.contains(CBS.inp)){CBS=null;return}const box=CBS.inp.parentElement;if(box&&box.contains(e.target))return;cbClose(false)},true);
 document.addEventListener('keydown',e=>{
  if(CBS&&e.target===CBS.inp){if(e.key==='ArrowDown'){e.preventDefault();cbMove(1);return}if(e.key==='ArrowUp'){e.preventDefault();cbMove(-1);return}if(e.key==='Enter'){e.preventDefault();if(CBS.idx<0){const t=CBS.inp;cbClose(false);t.blur();return}cbPick(CBS.idx);return}if(e.key==='Escape'){e.stopPropagation();cbClose(false);return}}
  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('kc')){ACT.kpi(e.target);return}
