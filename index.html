@@ -77,6 +77,11 @@ textarea{min-height:70px;resize:vertical}
 .note.bad{background:var(--red-l);color:#8c2a20;border:1px solid #f0c9c4}
 .note.ok{background:var(--ok-l);color:#1d5a37;border:1px solid #c5e3cf}
 .note.info{background:#eef3f8;color:#334a63;border:1px solid #d6e2ee}
+.note.drift{margin:0 0 10px;line-height:1.55}.drift .dr-h{font-weight:700;font-size:14.5px;margin-bottom:4px}.drift .dr-i{margin:5px 0}
+.dr-tag{display:inline-block;border:1px solid currentColor;border-radius:6px;padding:0 5px;font-size:11.5px;font-weight:600;line-height:1.5}
+.dr-do{margin:6px 0 2px;padding-left:20px}.dr-do li{margin:3px 0}.dr-p{margin-top:5px;font-weight:600}
+.dr-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.dr-chip{white-space:nowrap}.dr-chip{font-size:11.5px;border-radius:6px;padding:1px 6px;line-height:1.5}
+.dr-chip.l3{background:var(--red-l);color:#8c2a20}.dr-chip.l2{background:var(--amber-l);color:#7a4f0e}.dr-chip.l1{background:#eef3f8;color:#334a63}
 .list{display:flex;flex-direction:column}
 .li{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .li:last-child{border-bottom:0}
@@ -1998,7 +2003,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v98';
+const APP_VER='v99';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3162,7 +3167,7 @@ function viewLibrary(){
  <div class="row" style="margin-bottom:10px"><input id="lib-q" class="search" placeholder="🔍 เช่น เพลี้ยไฟ, แอคทารา, 4A, ไหม้, หนอนใยผัก" value="${esc(UI.libQ)}" data-in="libQ" style="max-width:320px">${Object.entries(CATS).map(([k,v])=>`<span class="chip ${cat===k&&!q?'on':''}" data-act="libCat" data-c="${k}">${v.ic} ${v.s}</span>`).join('')}</div>
  ${q?`<div class="small muted" style="margin-bottom:8px">พบ ${list.length} รายการที่ใกล้เคียงกับ “${esc(q)}”${pestHit&&fz(q,[pestHit])>=.85?` — แสดงสารที่ใช้กับ <b>${esc(pestHit)}</b> ด้านบนสุด`:''}</div>`:''}
  ${prods.length?(()=>{const X=tmCtx();return `<div class="card" style="margin-bottom:12px"><div class="pane-h"><h2>ยาและปุ๋ยของฉัน</h2><button class="btn sm" data-act="goMix">🧪 ผสมถัง</button></div><div class="tiny muted" style="margin:-6px 0 8px">แนะนำต่อไร่ คิดจากค่าบินตอนนี้: ${esc(X.cropN)} น้ำ ${fmt(X.w,1)} ล./ไร่</div><table class="tm-lib"><tr><th>ชื่อ</th><th>ประเภท</th><th>ข้างกล่อง</th><th class="n">แนะนำ/ไร่</th></tr>${prods.map(p=>{const o=tmCalc(p,X),K=PK[pkOf(p)];return `<tr data-act="editProd" data-id="${p.id}" style="cursor:pointer"><td class="b">${hl(p.name,q)}<div class="tiny muted">${esc([CHEMMAP[p.activeId]?.th||p.active,pSub(p)].filter(Boolean).join(' · '))}</div></td><td><span class="badge b-${p.cat}">${K.ic} ${esc(K.n)}</span>${p.g&&K.pest?`<div class="tiny muted">${esc(gLabel(p.cat,p.g)||p.g)}</div>`:''}</td><td class="small">${esc(pLabel(p))||'<span class="muted">ยังไม่ใส่อัตรา</span>'}</td><td class="n small">${o.ok?(K.adj?qf(o.tRec,o.u)+'/ถัง':qf(o.rec,o.u)):'—'}${o.short?'<div class="tiny" style="color:var(--amber)">น้ำไม่พอ</div>':''}</td></tr>`}).join('')}</table></div>`})():''}
- <div class="card"><table class="libt"><tr><th>สารสำคัญ</th><th>กลุ่ม</th><th>ใช้กำจัด / ใช้กับ</th><th>หมายเหตุ</th></tr>${list.map(c=>`<tr><td><b>${hl(c.th,q)}</b><div class="tiny muted">${esc(c.en)}${TN[c.id]?' · เช่น '+hl(TN[c.id],q):''}</div></td><td><span class="badge b-${c.cat}">${esc(gLabel(c.cat,c.g)||c.g)}</span><div class="tiny muted">${esc(gName(c.cat,c.g))}</div></td><td class="small">${useCol(c)}</td><td class="small muted">${esc(c.note||'')}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">ไม่พบ “${esc(q)}” ลองพิมพ์คำอื่น</td></tr>`}</table>
+ <div class="card"><table class="libt"><tr><th>สารสำคัญ</th><th>กลุ่ม</th><th>ใช้กำจัด / ใช้กับ</th><th>หมายเหตุ</th></tr>${list.map(c=>`<tr><td><b>${hl(c.th,q)}</b><div class="tiny muted">${esc(c.en)}${TN[c.id]?' · เช่น '+hl(TN[c.id],q):''}</div>${driftChip(c)}</td><td><span class="badge b-${c.cat}">${esc(gLabel(c.cat,c.g)||c.g)}</span><div class="tiny muted">${esc(gName(c.cat,c.g))}</div></td><td class="small">${useCol(c)}</td><td class="small muted">${esc(c.note||'')}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">ไม่พบ “${esc(q)}” ลองพิมพ์คำอื่น</td></tr>`}</table>
  <div class="tiny muted" style="margin-top:8px">ชื่อการค้าเป็นตัวอย่างเพื่อช่วยค้นหาเท่านั้น ตรวจสารสำคัญ อัตรา และพืชที่ขึ้นทะเบียนบนฉลากทุกครั้ง</div></div>
  <div class="note bad small" style="margin-top:12px">🚫 สารที่ห้ามใช้ในประเทศไทยแล้ว เช่น <b>พาราควอต</b> <b>คลอร์ไพริฟอส</b> และ <b>ไดโคฟอล</b> (ห้ามตั้งแต่ 8 ก.ค. 2568) — ไม่ควรรับพ่นแม้ลูกค้าเตรียมมาเอง</div>`;
 }
@@ -3832,10 +3837,10 @@ const JF_K={flyH:'h',swath:'sw',speed:'v',waterRate:'w',drop:'d'};
 function jfLock(k,val){let L=(UI.jfLk||[]).filter(x=>x!==k);if(String(val).trim()!==''){L.push(k);if(L.length>2)L.shift()}UI.jfLk=L}
 function jfFix(){const o={};(UI.jfLk||[]).forEach(k=>{if(num(F[k]))o[JF_K[k]]=num(F[k])});return o}
 function jfFlyLive(){const el=$('#jf-fly');if(!el||!F)return;const cr=FLY[F.crop]?F.crop:'other';const stg=stageGroup(cr,F.stage);const wx=F.wx||{};
- const jcan=jobCan(F),jw=jobWx(F),a=flyAdj(cr,F.service||'spray',jcan,stg,jw,tgtFromChems(F),jfFix(),mobFromChems(F),{also:flyAlsoJob(F,tgtFromChems(F)),uvS:uvSensJob(F)});
+ const jcan=jobCan(F),jw=jobWx(F),jD=driftJob(F),a=flyAdj(cr,F.service||'spray',jcan,stg,jw,tgtFromChems(F),jfFix(),mobFromChems(F),{also:flyAlsoJob(F,tgtFromChems(F)),uvS:uvSensJob(F),drift:jD});
  if(a.S.spread){el.innerHTML=spJobHTML(F);budMount('job');return}budMount('job',true);
  const hv=num(F.flyH),sv=num(F.swath),vv=num(F.speed),wv=num(F.waterRate);const c=hv&&sv&&vv&&wv?flyCalc(hv,sv,vv,wv,cr,stg):null;const mj=hv&&wv?flyModel({crop:cr,stg,can:jcan,tgt:a.tgt,mob:a.mob,h:hv,sw:sv,w:wv,d:num(F.drop)||a.d,wind:a.wind,dt:a.dt,v:vv||a.v,env:envOf(jw)}):null;
- el.innerHTML=spTxt(`<div class="jfly"><div class="frec2-h"><b>${a.stop?'⛔ ไม่ควรบินพ่นตอนนี้ · ':(a.gate&&a.gate.lv==='warn')||a.stopW?'⚠️ ':''}✈️ ${(UI.jfLk||[]).length?'ค่าที่ดีที่สุดเมื่อล็อกค่าที่กรอก':'ค่าแนะนำ'}: ${esc(a.P.n)}${F.stage?' · '+esc(stageName(cr,F.stage)):''} · ${esc(FLY_SVC[F.service]?.n||'')}</b><button class="btn sm primary" data-act="jfFly">ใช้ค่านี้</button></div>
+ el.innerHTML=spTxt(`${driftCardHTML(jD,{compact:true})}<div class="jfly"><div class="frec2-h"><b>${a.stop?'⛔ ไม่ควรบินพ่นตอนนี้ · ':(a.gate&&a.gate.lv==='warn')||a.stopW?'⚠️ ':''}✈️ ${(UI.jfLk||[]).length?'ค่าที่ดีที่สุดเมื่อล็อกค่าที่กรอก':'ค่าแนะนำ'}: ${esc(a.P.n)}${F.stage?' · '+esc(stageName(cr,F.stage)):''} · ${esc(FLY_SVC[F.service]?.n||'')}</b><button class="btn sm primary" data-act="jfFly">ใช้ค่านี้</button></div>
  <div class="frec2-v"><span>สูง <b>${fmt(a.h,1)}</b> ม.</span><span>ร่อง <b>${fmt(a.sw,1)}</b> ม.</span><span>เร็ว <b>${spdN(a.v)}</b> ${SU_LAB()}</span><span>น้ำ <b>${fmt(a.w,1)}</b> ล./ไร่</span><span>ละออง <b>${a.drop}</b> µm</span></div>
  ${isH(a.tgt)?'':`<div class="jcan">${segCtl('ทรงพุ่ม',Object.entries(CAN_SHORT),jcan,'jfCan','k',!F.can&&UI.fly&&UI.fly.crop===cr?'ตามแท็บตั้งค่าบิน':'')}</div>`}
  ${(()=>{const d=djiScene(cr,stg);return `<div class="fadj info">📱 โหมดในแอป DJI: <b>${d[0]}</b> — ${esc(d[1])}</div>`})()}
@@ -4529,7 +4534,8 @@ function tmLoads(X){if(!(X.area>0)||!(X.w>0))return null;const tot=Math.round(X.
   const L=[{k:'full',v:cap,n:nF,rai:cap/X.w,fl:fl(cap)}];if(rem)L.push({k:'last',v:rem,n:1,rai:rem/X.w,fl:fl(rem)});return {tot,mix:true,cap:X.mixV,fl:fl(tot),L}}
  const cap=X.tank,nF=Math.floor(tot/cap+1e-9);let rem=Math.round((tot-nF*cap)*10)/10;if(rem<0.5)rem=0;
  const L=[];if(nF)L.push({k:'full',v:cap,n:nF,rai:cap/X.w});if(rem)L.push({k:'last',v:rem,n:1,rai:rem/X.w});return {tot,L}}
-function tmBodyHTML(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S.products.length?`<div class="card tm-ana-ph"><h2><span class="stp">3</span>ถังนี้ทำอะไร</h2><div class="small muted">ยังไม่มีอะไรในถัง — เลือกยา/ปุ๋ยด้านบน แล้วแอปจะสรุปว่าถังนี้บำรุงอะไร กำจัดแมลงและโรคอะไร พร้อมอัตรา ค่าเกลือ ความเข้ากันได้ และลำดับเทลงถัง</div></div>`:'';
+function tmBodyHTML(X){const D=driftTank(),h=tmBodyHTML0(X);return (D?`<div class="drift-wrap">${driftCardHTML(D)}</div>`:'')+h}
+function tmBodyHTML0(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S.products.length?`<div class="card tm-ana-ph"><h2><span class="stp">3</span>ถังนี้ทำอะไร</h2><div class="small muted">ยังไม่มีอะไรในถัง — เลือกยา/ปุ๋ยด้านบน แล้วแอปจะสรุปว่าถังนี้บำรุงอะไร กำจัดแมลงและโรคอะไร พร้อมอัตรา ค่าเกลือ ความเข้ากันได้ และลำดับเทลงถัง</div></div>`:'';
  const O=tmOrder(M,X),LD=tmLoads(X),selK=LD&&LD.L.some(x=>x.k===UI.tmLoad)?UI.tmLoad:(LD?LD.L[0].k:'full'),LV=LD?LD.L.find(x=>x.k===selK):null,Vt=LV?LV.v:(X.mixV>0?X.mixV:X.tank),mixT=X.mixV>0;
  const OL=Vt!==X.tank||mixT?tmOrder(tmMix({...X,tank:Vt,mixT}),{...X,tank:Vt,mixT}):O;
  const RK=O.rank||{};
@@ -4554,7 +4560,8 @@ function tmBodyHTML(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S.
  ${area?`<div class="card"><h2>ทั้งแปลง ${fmt(X.area,1)} ไร่</h2><div class="tiny muted" style="margin:-4px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ล.</td><td class="n">${LD.mix?`ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง`:LD.L.reduce((a,x)=>a+x.n,0)+' ถัง'}</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?(LD.mix?`ถังผสม ${fmt(LD.cap,0)} ล.: ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง · เติมโดรน ${LD.fl} เที่ยว`:LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + '))+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div></div>`:''}
  <div class="tiny muted" style="margin:0 2px 12px">ตัวเลขคิดจากฉลากแบบเครื่องพ่นสะพาย แปลงเป็นโดรน ถ้าฉลากมีอัตราโดรนหรือต่อไร่ ให้เลือก “ต่อไร่” ในหน้าแก้สินค้า · ใช้ครั้งแรกลองแปลงเล็กก่อน</div>`}
 /* ข้อความในการ์ดตั้งค่าบิน */
-function tmFlyNote(){try{const st=tmState();if(!st.items.length)return '';const X=tmCtx();const M=tmMix(X);if(!M.ok.length)return '';const wSet=Math.ceil(M.needW*2)/2;
+function tmFlyNote(){let f=null;try{f=flyState()}catch(e){}const D=f&&(f.svc==='fert'||f.svc==='seed')?null:driftTank();return driftCardHTML(D,{compact:true})+tmFlyNote0()}
+function tmFlyNote0(){try{const st=tmState();if(!st.items.length)return '';const X=tmCtx();const M=tmMix(X);if(!M.ok.length)return '';const wSet=Math.ceil(M.needW*2)/2;
  if(M.needW>X.w*1.001&&wSet>wDrone(X.crop).max)return `<div class="note small tm-fn">🧪 ถังผสม ${M.ok.length} ตัว: ใส่ปุ๋ยครบฉลากต้องใช้น้ำ ${fmt(wSet,0)} ล./ไร่ ซึ่งเกินที่โดรนพ่นได้ — แอปลดอัตราปุ๋ยให้พอดีน้ำ ${fmt(X.w,1)} ล./ไร่แล้ว ไม่ต้องเพิ่มน้ำ <button class="lnk" data-act="advTab" data-t="mix">ดูถัง</button></div>`;
  if(M.needW>X.w*1.001)return `<div class="note warn small tm-fn">🧪 ถังผสม ${M.ok.length} ตัว ใส่ครบฉลากต้องใช้น้ำ ≥ <b>${fmt(wSet,1)} ล./ไร่</b>${X.wf<0.999?` (อากาศ ×${fmt(X.wf,2)})`:''} <button class="btn sm" data-act="tmUseW" data-w="${wSet}">ใช้ค่านี้</button> <button class="lnk" data-act="advTab" data-t="mix">ดูถัง</button></div>`;
  return `<div class="tiny muted tm-fn">🧪 ถังผสม ${M.ok.length} ตัว ความเข้มผ่านที่ ${fmt(X.w,1)} ล./ไร่ <button class="lnk" data-act="advTab" data-t="mix">ดูปริมาณต่อถัง</button></div>`}catch(e){return ''}}
@@ -4701,7 +4708,8 @@ function pfHist(){const lib=new Set(S.products.map(p=>pfKey(p.name))),seen=new S
   if(!nm||lib.has(k)||seen.has(k)||String(l.activeId||'').startsWith('p:'))return;seen.add(k);const c=CHEMMAP[l.activeId]||null;
   out.push({t:'hist',name:nm,c,l,date:j.date,f:[nm,c?c.th:l.active,c?c.en:'']})}));return out}
 const histKind=it=>it.c?kindFromChem(it.c):[CAT_KIND[it.l.cat]||'flake',{}];
-function pfDupHTML(){if(!F)return '';const bn=bannedIn((F.name||'')+' '+(F.active||''));if(bn)return `<span class="neg"><b>🚫 ${esc(bn[1])} (${esc(bn[0])}) เป็นสารต้องห้ามในไทย (วัตถุอันตรายชนิดที่ 4) — ห้ามผลิต นำเข้า มีไว้ครอบครอง และไม่ควรรับพ่น</b></span>`;if(!F.name)return '';const k=pfKey(F.name);const d=S.products.find(p=>p.id!==F.id&&pfKey(p.name)===k);return d?`มีชื่อนี้ในคลังแล้ว <button type="button" class="lnk" data-act="pfOpen" data-id="${d.id}">เปิดของเดิม</button>`:''}
+function pfDupHTML(){const h=pfDupHTML0();if(!F)return h;const c=F.activeId&&F.activeId!=='__custom'?CHEMMAP[F.activeId]:(F.cat?{cat:F.cat,g:F.g,th:F.active,id:''}:null);const D=c?driftOf([{c,txt:(F.name||'')+' '+(F.active||'')}]):null;return h+(D?`<div style="margin-top:8px">${driftCardHTML(D)}</div>`:'')}
+function pfDupHTML0(){if(!F)return '';const bn=bannedIn((F.name||'')+' '+(F.active||''));if(bn)return `<span class="neg"><b>🚫 ${esc(bn[1])} (${esc(bn[0])}) เป็นสารต้องห้ามในไทย (วัตถุอันตรายชนิดที่ 4) — ห้ามผลิต นำเข้า มีไว้ครอบครอง และไม่ควรรับพ่น</b></span>`;if(!F.name)return '';const k=pfKey(F.name);const d=S.products.find(p=>p.id!==F.id&&pfKey(p.name)===k);return d?`มีชื่อนี้ในคลังแล้ว <button type="button" class="lnk" data-act="pfOpen" data-id="${d.id}">เปิดของเดิม</button>`:''}
 CBP.pfname={noAuto:true,items:(inp,q)=>{if(F){F.name=inp.value;const d=$('#pf-dup');if(d)d.innerHTML=pfDupHTML()}q=String(q||'').trim();
   const mineAll=S.products.filter(p=>!F||p.id!==F.id),hist=pfHist(),src=pfSrc();
   const mineF=p=>[p.name,CHEMMAP[p.activeId]?.th||p.active,p.npk,pSub(p)];
@@ -6107,6 +6115,13 @@ function sprayGate(env,o={}){const R=[];let lv='ok';const add=(l,t,k)=>{R.push([
   if(env.gustH!=null&&!(w>L.stop)){if(env.gustH>6)add('bad',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} เกินที่ T55 ทนได้ (6 ม./วิ. ตามสเปก DJI) — เครื่องเสียการทรงตัว ละอองช่วงกระโชกปลิวออกนอกแปลง`,'กระโชกเกินเครื่อง');
    else if(env.gustH>L.stop)add('warn',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} — ช่วงกระโชกละอองปลิวไกล เว้นขอบแปลงด้านใต้ลม แอปเพิ่มขนาดละอองให้แล้ว`,'ลมกระโชกแรง')}
   if(!env.invRisk&&env.wind!=null&&env.wind<0.5&&!env.inv&&env.sun<0.3)add('warn',`ลมนิ่งช่วงแดดอ่อน ${windTxt(env.wind)} — อาจเกิดอากาศผกผัน ละอองเล็กลอยค้างแล้วไปไกล แอปใช้ละออง ≥200 µm ให้แล้ว`,'ลมนิ่ง')}
+ if(o.drift&&driftPlant(o.drift)){const D=o.drift,nv=D.L.filter(x=>x.vol>=1).map(x=>x.nm).join(', '),nl=D.L.filter(x=>x.lv>=2).map(x=>x.nm).join(', ');
+  if(D.vol>=1&&w!=null&&w<1.3&&!env.inv)add(D.vol>=2?'bad':'warn',`🌫️ ลมนิ่ง ${windTxt(w)} — ${nv} ระเหยเป็นไอ ลมนิ่งไอยาลอยค้างแล้วไหลไปตามที่ต่ำ โดนพืชข้างเคียง · รอลม 1.3–3 ม./วิ. ที่พัดออกจากพืชอ่อนไหว`,'ลมนิ่ง+สารระเหย');
+  else if(D.lv>=3&&w!=null&&w<0.8&&!env.inv)add('warn',`🍃 ลมนิ่ง ${windTxt(w)} — ${nl} ละอองเล็กลอยค้างแล้วไปไกล ควรรอลม 1–3 ม./วิ. ที่พัดออกจากพืชอ่อนไหว`,'ลมนิ่ง');
+  if(!o.herb&&D.lv>=2&&w!=null&&w>L.warn&&!(w>L.stop))add('bad',`🌿 ${windTxt(w)} — ${nl} เป็นพิษต่อพืชข้างเคียง ควรพ่นตอนลมต่ำกว่า ${wLim(L.warn)}`,'ลมแรง+สารเสี่ยง');
+  if(!o.herb&&D.lv>=2&&env.invRisk)add('bad',`🌙 ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน เสี่ยงอากาศผกผัน — ${nl} ลอยไปโดนพืชข้างเคียงได้ไกล`,'อากาศผกผัน+สารเสี่ยง');
+  if(D.vol>=2&&env.T!=null&&env.T>=30)add(env.T>=35?'bad':'warn',`🌡️ ${fmt(env.T,1)}°C — ${nv} ระเหยเพิ่มขึ้นเมื่อร้อน และระเหยต่อได้อีกหลายชั่วโมงหลังพ่น · ควรพ่นช่วงเช้าที่แดดออก ลมเริ่มพัด แต่ยังไม่เกิน 30°C`,'ร้อน+สารระเหย');
+  else if(D.vol>=1&&env.T!=null&&env.T>=33)add('warn',`🌡️ ${fmt(env.T,1)}°C — ${nv} ระเหยมากขึ้นเมื่อร้อน`,'ร้อน+สารระเหย')}
  if(env.dt!=null){if(env.dt>10)add('bad',`Delta T ${fmt(env.dt,1)} ร้อนแห้งเกิน — ละอองระเหยหมดก่อนถึงใบ ควรเลื่อนไปช่วงเช้า/เย็น`,'ร้อนแห้งเกิน');
   else if(env.dt>8)add('warn',`Delta T ${fmt(env.dt,1)} เริ่มร้อนแห้ง — ละอองระเหยเร็ว แอปเพิ่มขนาดละออง/น้ำให้แล้ว`,'เริ่มร้อนแห้ง');
   else if(env.dt<2)add('low',`Delta T ${fmt(env.dt,1)} ชื้นจัด — พ่นได้ แต่ระวังใบมีน้ำค้าง/อากาศผกผัน`,'ชื้นจัด')}
@@ -6119,19 +6134,95 @@ function sprayGate(env,o={}){const R=[];let lv='ok';const add=(l,t,k)=>{R.push([
  if(env.DA>=800&&env.T!=null)add('info',`🪶 อากาศเบา ${fmt(env.rho,3)} กก./ลบ.ม. (${env.T>=30?'อากาศร้อน':'พื้นที่สูง'}) เท่ากับบินที่สูง ~${fmt(Math.round(env.DA/50)*50,0)} ม. — แรงยกลด ~${fmt((1-env.rho/1.225)*100,0)}% DJI ให้ลดน้ำหนักบรรทุก ~10 กก. ต่อ 1,000 ม. (แอป DJI คำนวณน้ำหนักแนะนำให้)`,'อากาศเบา');
  R.sort((a,b)=>GRANK[b[0]]-GRANK[a[0]]);return {lv,R,stop:lv==='bad'}}
 /* บริบทที่ใช้ตัดสิน = พืช ระยะ ชนิดงาน เป้าหมาย ค่าที่ล็อก (ชุดเดียวกับแท็บตั้งค่าบิน / กล่องค่าบินในฟอร์มงาน) */
+
+/* ===== พืช/สัตว์ข้างเคียง: ละอองปลิว + ไอระเหย =====
+   lv ความรุนแรงต่อพืชข้างเคียง 3 สูงมาก · 2 สูง · 1 ปานกลาง   vol ระเหยเป็นไอ 0 ไม่ · 1 ได้ · 2 มาก */
+const DRIFT_G={
+ '4':{lv:3,vol:1,why:'กลุ่มฮอร์โมน ละอองนิดเดียวทำพืชใบกว้างบิดเบี้ยว',sens:'พืชใบกว้างเกือบทุกชนิด — ถั่ว แตง มะเขือเทศ พริก ยาสูบ ฝ้าย มันสำปะหลัง ทุเรียน ลำไย มะม่วง องุ่น ไม้ดอก',sym:'ใบบิดม้วน ยอดงอ ใบเรียวผิดรูป ก้านและลำต้นบิด'},
+ '2':{lv:3,vol:0,why:'ออกฤทธิ์ที่อัตราไม่กี่กรัมต่อไร่ ละอองเพียงเล็กน้อยก็ทำพืชอ่อนไหวหยุดโต',sens:'ผัก ถั่ว ทานตะวัน มันสำปะหลัง ข้าวโพดพันธุ์ที่ไม่ทนยา และพืชที่จะปลูกตาม',sym:'ยอดเหลืองหรือม่วง หยุดโต รากสั้น ตายช้าใน 1–3 สัปดาห์'},
+ '9':{lv:3,vol:0,why:'ไม่เลือกทำลาย ดูดซึมไปทั้งต้น',sens:'พืชทุกชนิด รวมข้าว อ้อย ข้าวโพด และใบอ่อนไม้ผล',sym:'ยอดและใบอ่อนเหลือง ใบแคบย่น ใน 1–2 สัปดาห์ ตายได้'},
+ '22':{lv:2,vol:0,why:'ไม่เลือกทำลาย ไหม้ทันทีตรงที่ละอองโดน',sens:'พืชทุกชนิด',sym:'จุดไหม้สีน้ำตาลกระจายตามแนวลมใน 1–2 วัน'},
+ '10':{lv:2,vol:0,why:'ไม่เลือกทำลาย ไหม้ตรงที่ละอองโดน',sens:'พืชทุกชนิด',sym:'ใบไหม้เป็นจุดหรือเป็นแถบ'},
+ '1':{lv:2,vol:0,why:'ฆ่าพืชตระกูลหญ้า',sens:'ข้าวโพด อ้อย หญ้าเลี้ยงสัตว์ และข้าว (ถ้าไม่ใช่ตัวที่ขึ้นทะเบียนใช้ในนา)',sym:'ยอดเหลืองแล้วเน่า ดึงยอดหลุดง่าย'},
+ '13':{lv:2,vol:2,why:'ระเหยเป็นไอได้ ลอยไปไกลกว่าละออง',sens:'ไม้ผล ไม้ประดับ ผัก และพืชรอบแปลงเกือบทุกชนิด',sym:'ใบขาวซีดหรือเหลืองขาว (มักฟื้นได้ แต่เห็นชัด เป็นเรื่องกับเพื่อนบ้าน)'},
+ '14':{lv:2,vol:0,why:'สัมผัส ไหม้เร็ว',sens:'ผัก ถั่ว และใบอ่อนไม้ผล',sym:'จุดไหม้ ใบย่น ขอบใบไหม้'},
+ '27':{lv:2,vol:0,why:'ฟอกขาว ออกฤทธิ์แรงที่อัตราต่ำ',sens:'ผัก ถั่ว และพืชใบกว้าง',sym:'ใบขาวซีด'},
+ '5':{lv:2,vol:0,why:'ค้างในดินและไหลไปกับน้ำผิวดิน',sens:'ผัก ถั่ว ไม้ผลต้นเล็ก และแปลงที่อยู่ต่ำกว่า',sym:'ขอบใบเหลืองแล้วไหม้ เหลืองระหว่างเส้นใบ'},
+ '29':{lv:2,vol:0,why:'ยาคุมแรง ค้างในดินหลายเดือน',sens:'ต้นกล้า และพืชที่จะปลูกในแปลงข้างเคียง',sym:'ต้นกล้างอกไม่ขึ้น รากสั้น'},
+ '19':{lv:2,vol:1,why:'ใช้คู่กับไดแคมบา',sens:'พืชใบกว้าง',sym:'ใบบิดแบบกลุ่ม 4'},
+ '34':{lv:2,vol:0,why:'ไม่เลือกทำลาย ฟอกขาว',sens:'พืชทุกชนิด',sym:'ใบขาวซีด'},
+ '24':{lv:2,vol:0,why:'สัมผัส ไหม้เร็ว',sens:'พืชทุกชนิด',sym:'ใบไหม้'},
+ '3':{lv:1,vol:1,why:'ระเหยได้ถ้าไม่คลุกดินหรือไม่มีน้ำ/ฝนพาลงดิน',sens:'ต้นกล้าผัก ไม้ผลต้นเล็ก',sym:'รากกุด ต้นกล้าแคระ'},
+ '12':{lv:1,vol:0,why:'ฟอกขาว',sens:'ผัก พืชใบกว้าง',sym:'ใบขาวซีด'},
+ '32':{lv:1,vol:0,why:'ฟอกขาว',sens:'ผัก พืชใบกว้าง',sym:'ใบขาวซีด'},
+ '33':{lv:1,vol:0,why:'ฟอกขาว',sens:'ผัก พืชใบกว้าง',sym:'ใบขาวซีด'},
+ '15':{lv:1,vol:0,why:'ยาคุม ละอองปลิวโดนต้นกล้าข้างเคียง',sens:'ต้นกล้าผักและพืชที่เพิ่งงอก',sym:'ต้นกล้าแคระ ใบย่น'},
+ '6':{lv:1,vol:0,why:'สัมผัส',sens:'ผัก ถั่ว',sym:'ใบเหลืองแล้วไหม้เป็นจุด'},
+ '0':{lv:1,vol:0,why:'แล้วแต่สาร',sens:'พืชข้างแปลงฝั่งใต้ลม',sym:'ใบไหม้'},
+ '18':{lv:1,vol:0,why:'ดูดซึม',sens:'พืชข้างแปลงฝั่งใต้ลม',sym:'ยอดเหลือง หยุดโต'},
+ '23':{lv:1,vol:1,why:'ระเหยได้',sens:'ต้นกล้าผัก',sym:'ยอดหยุดโต'},
+ '28':{lv:1,vol:0,why:'ยาคุม',sens:'ต้นกล้า',sym:'หยุดโต'},'30':{lv:1,vol:0,why:'ยาคุม',sens:'ต้นกล้า',sym:'งอกไม่ขึ้น'},'31':{lv:1,vol:0,why:'สัมผัส',sens:'พืชน้ำ',sym:'ไหม้'}};
+const DRIFT_ID={
+ d24:{vol:2},dicamba:{vol:2,note:'ระเหยได้ทุกสูตร ยิ่งร้อนยิ่งระเหย และระเหยต่อได้อีกหลายชั่วโมงหลังพ่น'},triclo:{vol:2},mcpa:{vol:1},fluroxy:{vol:1},
+ piclor:{vol:1,note:'ค้างในดินนาน ฟางหรือปุ๋ยคอกจากแปลงที่พ่นยังทำพืชอื่นเสียหายได้'},quinclo:{vol:0,note:'มะเขือเทศ มะเขือ พริก ยาสูบ อ่อนไหวมาก'},florpyr:{vol:0},
+ clomaz:{vol:2},triflur:{vol:2,note:'ต้องคลุกดินทันทีหลังพ่น'},pendi:{vol:1},thioben:{vol:1},oxyfl:{vol:1},
+ hexazin:{lv:3,note:'ไม่เลือกทำลาย ค้างในดินและไหลตามน้ำ ทำต้นไม้ใหญ่ข้างแปลงตายได้'},bromac:{lv:3,note:'ไม่เลือกทำลาย ค้างในดินนาน'},
+ imazapyr:{lv:3,note:'ไม่เลือกทำลาย ค้างในดินนาน ไหลตามน้ำ ทำต้นไม้ข้างแปลงตายได้'},imazapic:{note:'ค้างในดินนาน ระวังพืชที่จะปลูกตาม'},metsulf:{note:'ออกฤทธิ์ที่ไม่กี่กรัมต่อไร่'},
+ ethe:{lv:2,vol:0,g:'',why:'ฮอร์โมนเร่งสุกและเร่งร่วง',sens:'ไม้ผลที่ติดดอกติดผล ผัก ไม้ดอก',sym:'ดอก ผลอ่อน และใบร่วง'},
+ paclo:{lv:2,vol:0,g:'',why:'สารชะลอการเจริญเติบโต ค้างในดินนาน',sens:'พืชข้างเคียงและต้นกล้า',sym:'ต้นแคระ ข้อสั้น ใบหนาเขียวเข้ม'},
+ naa:{lv:1,vol:0,g:'',why:'ฮอร์โมนกลุ่มออกซิน',sens:'พืชใบกว้าง ไม้ผลระยะติดดอก',sym:'ใบบิด ดอกหรือผลร่วงถ้าเข้มข้น'},
+ ga3:{lv:1,vol:0,g:'',why:'ฮอร์โมนยืดตัว',sens:'ไม้ผลระยะออกดอก',sym:'ยอดยืด ดอกลด'}};
+const FISH_G=['2A','2B','3A','3B','12B','21A','21B'],FISH_ID=['fentin','endosul'];
+const ESTER_RE=/เอสเตอร์|ester|บิวทิล|butyl|อีทิลเฮกซิล|ethylhexyl|บิวโทซี|butoxy|ไอโซบิวทิล|isobutyl|ไอโซออกทิล|isooctyl/i,SALT_RE=/แอมโมเนียม|ammonium|อามีน|amine|เกลือ|salt|โซเดียม|sodium|โคลีน|choline|ไดเมทิลแอมีน|dma/i;
+function driftItem(c,txt){if(!c)return null;const id=c.id||'',gs=String(c.g||'').split('+').map(x=>x.trim()).filter(Boolean);let b=null;
+ if(c.cat==='her'){for(const g of gs){const d=DRIFT_G[g];if(d&&(!b||d.lv>b.lv||(d.lv===b.lv&&d.vol>b.vol)))b={...d,g}}
+  if(!b)b={lv:1,vol:0,g:gs[0]||'',why:'ยากำจัดวัชพืช ละอองปลิวทำพืชข้างเคียงเสียหายได้',sens:'พืชข้างแปลงฝั่งใต้ลม',sym:'ใบไหม้ เหลือง หรือผิดรูป'}}
+ const o=DRIFT_ID[id];if(o)b={...(b||{lv:1,vol:0,g:gs[0]||'',why:'',sens:'',sym:''}),...o};if(!b)return null;
+ if(['d24','triclo','mcpa'].includes(id)){const t=String(txt||'');
+  if(ESTER_RE.test(t))b={...b,vol:2,form:'สูตรเอสเตอร์ ระเหยเป็นไอมาก'};
+  else if(SALT_RE.test(t))b={...b,vol:Math.min(b.vol,1),form:'สูตรเกลือ ระเหยน้อยกว่าเอสเตอร์ แต่ละอองปลิวยังทำลายได้'};
+  else b={...b,vol:2,form:'ไม่รู้ว่าเป็นสูตรเอสเตอร์หรือเกลือ แอปคิดแบบเอสเตอร์ (ระเหยมาก) ไว้ก่อน — ดูชื่อสารบนฉลาก'}}
+ return {...b,id,cat:c.cat,nm:c.th||String(txt||'').trim()||id}}
+function driftOf(list){const L=[],bee=[],fish=[];
+ for(const x of list||[]){const c=x&&x.c;if(!c)continue;const it=driftItem(c,x.txt);if(it&&!L.some(y=>y.id===it.id&&y.nm===it.nm))L.push(it);
+  const gs=String(c.g||'').split('+').map(y=>y.trim()),nm=c.th||String(x.txt||'').trim();
+  if(c.cat==='ins'&&beeTox(c))bee.push(nm);if((c.cat==='ins'&&gs.some(g=>FISH_G.includes(g)))||FISH_ID.includes(c.id))fish.push(nm)}
+ if(!L.length&&!bee.length&&!fish.length)return null;
+ const lv=L.length?Math.max(...L.map(y=>y.lv)):0,vol=L.length?Math.max(...L.map(y=>y.vol)):0;
+ const P=lv>=3||vol>=2?{dMin:vol>=2?450:400,lim:0.03,vMax:5,hAdd:0,buf:vol>=2?50:30}:lv>=2?{dMin:350,lim:0.04,vMax:6,hAdd:0.5,buf:20}:lv>=1?{dMin:300,lim:0.05,vMax:null,hAdd:null,buf:10}:null;
+ return {lv,vol,L,bee:[...new Set(bee)],fish:[...new Set(fish)],P}}
+const driftPlant=D=>!!(D&&D.L&&D.L.length&&D.P);
+function driftTank(){try{const st=tmState();return driftOf((st.items||[]).map(it=>S.products.find(x=>x.id===it.id)).filter(Boolean).map(p=>({c:CHEMMAP[p.activeId]||(p.cat?{cat:p.cat,g:p.g,th:p.active||p.name,id:''}:null),txt:(p.name||'')+' '+(p.active||'')})))}catch(e){return null}}
+function driftJob(j){try{return driftOf(((j&&j.chems)||[]).filter(l=>l.active||l.product).map(l=>{const c=lineChem(l);return {c:c?{...c,id:c.id||''}:null,txt:(l.product||'')+' '+(l.active||'')}}))}catch(e){return null}}
+function driftCardHTML(D,o={}){if(!D)return '';const out=[];
+ if(driftPlant(D)){const P=D.P,top=D.L.slice().sort((a,b)=>b.lv-a.lv||b.vol-a.vol),hi=D.lv>=3||D.vol>=2,cls=hi?'bad':D.lv>=2?'warn':'info';
+  const head=hi?'⛔ เสี่ยงสูงมาก: ยานี้ทำพืชข้างเคียงเสียหายได้':D.lv>=2?'⚠️ เสี่ยงสูง: ระวังพืชข้างเคียง':'⚠️ ระวังละอองปลิวไปโดนพืชข้างเคียง';
+  const items=top.map(x=>`<div class="dr-i"><b>${esc(x.nm)}</b>${x.cat==='her'&&x.g?` <span class="tiny">HRAC ${esc(x.g)}</span>`:''}${x.vol>=2?' <span class="dr-tag">ระเหยเป็นไอมาก</span>':x.vol>=1?' <span class="dr-tag">ระเหยได้</span>':''}${x.why?' — '+esc(x.why):''}${x.form?' · '+esc(x.form):''}${x.note?' · '+esc(x.note):''}${x.sens?`<div class="tiny">พืชที่เสียหาย: ${esc(x.sens)}${x.sym?' · อาการ: '+esc(x.sym):''}</div>`:''}</div>`).join('');
+  const dos=['ดูพืชรอบแปลงก่อนบิน โดยเฉพาะฝั่งใต้ลม (ทิศที่ลมพัดไป)',`พ่นเมื่อลมที่ระดับโดรน 1–3 ม./วิ. และพัดออกจากพืชอ่อนไหว — ลมนิ่งก็อันตราย${D.vol?' ไอยาลอยค้าง':' ละอองลอยค้าง'}`,'ไม่พ่นช่วงเช้ามืด หัวค่ำ หรือตอนมีหมอก/ควันลอยเป็นชั้น (อากาศผกผัน ละอองและไอไปได้ไกลหลายร้อยเมตร)'];
+  if(D.vol>=1)dos.push(`อุณหภูมิไม่เกิน ${D.vol>=2?30:33}°C — ยิ่งร้อนยิ่งระเหย และระเหยต่อได้หลังพ่น${D.vol>=2?' เลี่ยงวันที่บ่ายร้อนจัด':''}`);
+  dos.push(`เว้นแนวกันชนติดพืชอ่อนไหวฝั่งใต้ลม ≥${P.buf} ม. (ไม่พ่นแถบนั้น หรือพ่นตอนลมเปลี่ยนทิศ)`,`ละอองใหญ่ ≥${P.dMin} µm บินต่ำ${P.vMax?` ช้าไม่เกิน ${spd(P.vMax)}`:''} — ค่าบินในแอปปรับให้แล้ว อย่าเปลี่ยนเป็นละอองเล็ก`);
+  if(top.some(x=>x.cat==='her'&&(x.g==='4'||x.g==='2')))dos.push('ล้างถัง สาย และหัวพ่นหลังใช้ 3 รอบด้วยน้ำยาล้างถัง ก่อนไปพ่นงานอื่น — ยาค้างในถังทำพืชลูกค้ารายถัดไปเสียหาย');
+  dos.push('จดทิศลม ความเร็วลม อุณหภูมิ และเวลาพ่นไว้ในงาน เป็นหลักฐานถ้ามีปัญหากับแปลงข้างเคียง');
+  out.push(`<div class="note ${cls} drift"><div class="dr-h">${head}</div>${items}${o.compact?`<div class="tiny dr-p">แอปปรับค่าบินให้แล้ว: ละออง ≥${P.dMin} µm${P.vMax?` · เร็วไม่เกิน ${spd(P.vMax)}`:''}${P.hAdd!=null?' · บินต่ำ':''} · เว้นแนวกันชนฝั่งใต้ลม ≥${P.buf} ม.</div>`:`<ol class="dr-do">${dos.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}</div>`)}
+ if(D.bee.length)out.push(`<div class="note warn drift">🐝 <b>${esc(D.bee.join(', '))}</b> พิษสูงต่อผึ้ง — ห้ามพ่นตอนพืชหรือวัชพืชในแปลง/ข้างแปลงออกดอก และช่วงผึ้งออกหากิน (ราว 8–16 น.) · แจ้งคนเลี้ยงผึ้งใกล้เคียงก่อนพ่น</div>`);
+ if(D.fish.length)out.push(`<div class="note warn drift">🐟 <b>${esc(D.fish.join(', '))}</b> พิษสูงต่อปลาและสัตว์น้ำ — เว้นห่างบ่อปลา คลอง และนาที่เลี้ยงปลา ไม่พ่นตอนลมพัดเข้าแหล่งน้ำ ห้ามล้างถังลงแหล่งน้ำ</div>`);
+ return out.join('')}
+function driftChip(c){const it=driftItem(c,'');let h='';if(it){const hi=it.lv>=3||it.vol>=2;h+=`<span class="dr-chip l${hi?3:it.lv}">🌿 พืชข้างเคียง: ${hi?'เสี่ยงสูงมาก':it.lv>=2?'เสี่ยงสูง':'ระวัง'}</span>`+(it.vol?`<span class="dr-chip l${it.vol>=2?3:2}">🌫️ ${it.form?'สูตรเอสเตอร์ระเหยมาก':it.vol>=2?'ระเหยเป็นไอมาก':'ระเหยได้'}</span>`:'')}
+ if(c&&c.cat==='ins'){if(beeTox(c))h+='<span class="dr-chip l2">🐝 ผึ้ง</span>';if(String(c.g||'').split('+').some(g=>FISH_G.includes(g.trim()))||FISH_ID.includes(c.id))h+='<span class="dr-chip l2">🐟 ปลา</span>'}
+ return h?`<div class="dr-chips">${h}</div>`:''}
 /* สารที่สลายเร็วในแสง UV: เชื้อจุลินทรีย์ (สปอร์/ไวรัสตายจาก UV-B) และสารที่แตกตัวด้วยแสง — ควรพ่นตอน UV ต่ำ */
 const UV_SENS={bt:'เชื้อบีที',beauv:'เชื้อราบิวเวอเรีย',metarh:'เชื้อราเมตาไรเซียม',npv:'ไวรัส NPV',tricho:'เชื้อไตรโคเดอร์มา',bacsub:'เชื้อบาซิลลัส',azadi:'สารสะเดา',abam:'อะบาเมกติน',emam:'อีมาเมกติน'};
 function uvSensOf(ids){return [...new Set(ids.filter(id=>UV_SENS[id]).map(id=>UV_SENS[id]))].join(' · ')}
 function uvSensTank(){try{return uvSensOf(tmState().items.map(it=>{const p=S.products.find(x=>x.id===it.id);return p&&p.activeId}).filter(Boolean))}catch(e){return ''}}
 function uvSensJob(j){return uvSensOf(((j&&j.chems)||[]).map(l=>{const c=lineChem(l);return c&&c.id}).filter(Boolean))}
-function advCtx(){const f=flyState();return {crop:f.crop,svc:f.svc,can:f.can,stg:f.stg,tgt:f.tgt,mob:f.mob,fix:flyFix(f),also:flyAlsoTank(f),uvS:uvSensTank()}}
+function advCtx(){const f=flyState();return {crop:f.crop,svc:f.svc,can:f.can,stg:f.stg,tgt:f.tgt,mob:f.mob,fix:flyFix(f),also:flyAlsoTank(f),uvS:uvSensTank(),drift:f.svc==='fert'||f.svc==='seed'?null:driftTank()}}
 /* ทรงพุ่มของงาน: เลือกในฟอร์มงาน → ใช้ค่านั้น · ไม่ได้เลือก → ตามแท็บตั้งค่าบินถ้าเป็นพืชเดียวกัน (ค่าแนะนำสองที่จึงตรงกัน) · อื่นๆ ปานกลาง */
 function jobCan(j){if(j&&CAN_SHORT[j.can])return j.can;const cr=j&&FLY[j.crop]?j.crop:'other',f=UI.fly;return f&&f.crop===cr&&CAN_SHORT[f.can]?f.can:'m'}
 /* อากาศของงาน = ทุกตัวแปรที่บันทึก + พืช/ระยะ (แปลงลมตามความสูงพืช) + เวลาเริ่มงานและพิกัด (แดด/ตะวันขึ้น-ตก) */
 function jobWx(j){const w=(j&&j.wx)||{},has=x=>x!==''&&x!=null&&!isNaN(parseFloat(x)),m=/^(\d{1,2}):(\d{2})/.exec((j&&j.startTime)||''),cr=j&&FLY[j.crop]?j.crop:'other',pl=j&&j.plotId?plotById(j.plotId):null,ll=hasLL(j)?[+j.lat,+j.lng]:hasLL(pl)?[+pl.lat,+pl.lng]:null;
  const o={temp:w.temp,rh:w.rh,wind:w.wind,gust:has(w.wind)&&has(w.gust)?w.gust:'',cond:w.cond||[],wdir:wdirOf(w.wdir),wdirSrc:w.wdirSrc||'',cloud:w.cloud??'',auto:w.auto?1:0,rad:w.rad??'',p:w.p??'',uv:w.uv??'',vis:w.vis??'',cape:w.cape??'',t80:w.t80??'',pop:w.pop??'',wetHist:w.wetHist?1:'',elev:w.elev??'',windH:w.windH==='fly'?'fly':'10',wxSrc:w.wxSrc||null,crop:cr,stg:stageGroup(cr,j&&j.stage)};
  if(m)o.hr=+m[1]+(+m[2])/60;if(j&&j.date)o.day=j.date;if(ll){o.lat=ll[0];o.lng=ll[1]}return o}
-function jobCtx(j){if(!j)return null;const cr=FLY[j.crop]?j.crop:'other',tg=tgtFromChems(j);return {crop:cr,svc:j.service||'spray',can:jobCan(j),stg:stageGroup(cr,j.stage),tgt:tg,mob:mobFromChems(j),fix:typeof jfFix==='function'?jfFix():{},also:flyAlsoJob(j,tg),uvS:uvSensJob(j)}}
+function jobCtx(j){if(!j)return null;const cr=FLY[j.crop]?j.crop:'other',tg=tgtFromChems(j);return {crop:cr,svc:j.service||'spray',can:jobCan(j),stg:stageGroup(cr,j.stage),tgt:tg,mob:mobFromChems(j),fix:typeof jfFix==='function'?jfFix():{},also:flyAlsoJob(j,tg),uvS:uvSensJob(j),drift:driftJob(j)}}
 /* คำตัดสิน = กติกาอากาศ + โมเดลการบินตัวเดียวกับ HUD (ถ้าน้ำที่ต้องใช้เกินที่ทำได้ ก็หยุดเหมือนกัน) */
 /* แคชสั้นๆ: คีย์รวมทุกอย่างที่มีผล (อากาศ บริบท หัวพ่น โหมดความทั่ว หน่วย นาทีปัจจุบันสำหรับแดดตามเวลา) — หลายจุดถามคำถามเดียวกันจึงคำนวณครั้งเดียว */
 const _VC=new Map();
@@ -6140,7 +6231,7 @@ function wxVerdict(wx,ctx){wx=wx||{};const key=JSON.stringify([wx,ctx||0,NZ().q,
  if(!ctx){r={...sprayGate(env,{}),env,mode:'spray',a:null}}
  else{const svc=ctx.svc||'spray',can=ctx.can||'m',p=flyPreset(ctx.crop,svc,can,ctx.stg);
   if(p.S.spread)r={...sprayGate(env,{spread:true}),env,mode:'spread',a:null};
-  else{const a=flyAdj(ctx.crop,svc,can,ctx.stg,wx,ctx.tgt,ctx.fix||{},ctx.mob,{also:ctx.also||[],uvS:ctx.uvS||''});r={lv:a.stop?'bad':a.stopW&&GRANK[a.gate.lv]<GRANK.warn?'warn':a.gate.lv,R:a.adj.filter(x=>x[2]==='wx'||x[2]==='stop'),stop:a.stop,env,mode:'spray',a}}}
+  else{const a=flyAdj(ctx.crop,svc,can,ctx.stg,wx,ctx.tgt,ctx.fix||{},ctx.mob,{also:ctx.also||[],uvS:ctx.uvS||'',drift:ctx.drift||null});r={lv:a.stop?'bad':a.stopW&&GRANK[a.gate.lv]<GRANK.warn?'warn':a.gate.lv,R:a.adj.filter(x=>x[2]==='wx'||x[2]==='stop'),stop:a.stop,env,mode:'spray',a}}}
  if(_VC.size>80)_VC.clear();_VC.set(key,r);return r}
 const VERD_TXT={spray:{ok:'✅ บินพ่นได้',low:'💧 พ่นได้ ระวังน้ำค้าง',warn:'⚠️ พ่นได้ ต้องปรับค่าบิน',bad:'⛔ ไม่ควรบินพ่นตอนนี้'},spread:{ok:'✅ หว่านได้',low:'✅ หว่านได้',warn:'⚠️ หว่านได้ ระวังลม',bad:'⛔ ไม่ควรหว่านตอนนี้'}};
 const VERD_SHORT={spray:{ok:'เหมาะพ่น',low:'พ่นได้ ชื้นจัด',warn:'ระวัง',bad:'ไม่ควรพ่น'},spread:{ok:'หว่านได้',low:'หว่านได้',warn:'ระวังลม',bad:'ไม่ควรหว่าน'}};
@@ -6469,8 +6560,11 @@ const dwVi=(V,vh)=>Math.sqrt((-V*V+Math.sqrt(V**4+4*vh**4))/2);
 const dwChiMax=(depth,can)=>50-30*Math.min(1,depth)+(can==='s'?4:can==='d'?-4:0);
 function dwAt(V,h,m,W,rho){const vh=dwVh(m,rho),vi=dwVi(Math.hypot(V,W||0),vh),z=h+0.3,wc=2*vi/(1+0.27*z);return {vh,vi,wc,chi:Math.atan2(Math.hypot(V,W||0),wc)*180/Math.PI}}
 function dwCap(h,depth,can,W,m,rho){const cm=dwChiMax(depth,can);let lo=0,hi=12;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(dwAt(mid,h,m,W,rho).chi<=cm)lo=mid;else hi=mid}return lo}
+const coarseT=(T,d)=>{const s=Math.min(1,Math.pow(250/Math.max(250,d),2));return s>=1?T:{...T,D:Math.max(Math.min(T.D,8),Math.round(T.D*s)),D0:T.D}};
 function flyModel(o){
- const P=flyRange(o.crop,o.stg);const T=tgtOf(o.crop,o.tgt,o.mob);const L0=FLY_LAI[o.crop]||FLY_LAI.other;
+ const P=flyRange(o.crop,o.stg);let T=tgtOf(o.crop,o.tgt,o.mob);
+ /* ละอองใหญ่เพื่อกันปลิว (ยาเสี่ยงต่อพืชข้างเคียง): เป้าจำนวนจุดคิดเป็นพื้นที่เปียกเท่ากับละออง 250 µm — 1 จุดใหญ่เปียกกว้างกว่า */
+ if(o.co)T=coarseT(T,num(o.d)||150);const L0=FLY_LAI[o.crop]||FLY_LAI.other;
  let lai=(o.stg&&L0[o.stg]!=null?L0[o.stg]:L0._)*(o.can==='s'?0.6:o.can==='d'?1.4:1);
  /* ยาคุม (ก่อนงอก): วัชพืชยังไม่ขึ้น สิ่งที่บังดินคือพืชปลูกเท่านั้น — ระยะแรกพ่นช่วง 0–10 วันหลังปลูก ต้นยังเล็ก (LAI ≤0.3) · ยาหญ้าหลังงอก: ทรงพุ่มวัชพืช ~1.2 */
  if(o.tgt==='herbP'){const st0=Object.keys(L0)[0];if(!o.stg||o.stg===st0)lai=Math.min(lai,0.3)}else if(isH(o.tgt))lai=1.2;
@@ -6498,9 +6592,11 @@ function flyModel(o){
 const FIX_N={h:'ความสูง',sw:'ร่อง',v:'ความเร็ว',w:'น้ำต่อไร่',d:'ละออง'};
 function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  fix=fix||{};const hAuto=!!(_o&&_o.hAuto);const p=flyPreset(crop,svc,can,stg);const P=p.P;const adj=[];
+ const DR=_o&&driftPlant(_o.drift)?_o.drift:null;/* ยาที่เสี่ยงต่อพืชข้างเคียง → ละอองใหญ่ขึ้น ปลิวได้น้อยลง บินต่ำ/ช้าลง */
+ const vB=DR&&!p.S.spread?flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,{...(_o||{}),drift:null}).v:null;/* ความเร็วเมื่อไม่มียาเสี่ยง — ยาเสี่ยงต้องไม่บินเร็วกว่านี้ */
  if(p.S.spread)return {...p,adj,dt:null,d:null,fix};
- tgt=svc==='herb'?(isH(tgt)?tgt:'herb'):svc==='foliar'?'fol':(tgt&&!isH(tgt)&&tgt!=='fol'&&FLY_TGT[tgt]?tgt:'fun');const T=tgtOf(crop,tgt,mob);
- const also=((_o&&_o.also)||[]).filter(a=>a&&FLY_TGT[a.tgt]&&a.tgt!==tgt).map(a=>({...a,T:tgtOf(crop,a.tgt,a.mob||null)}));
+ tgt=svc==='herb'?(isH(tgt)?tgt:'herb'):svc==='foliar'?'fol':(tgt&&!isH(tgt)&&tgt!=='fol'&&FLY_TGT[tgt]?tgt:'fun');const T=DR?coarseT(tgtOf(crop,tgt,mob),DR.P.dMin):tgtOf(crop,tgt,mob);
+ const also=((_o&&_o.also)||[]).filter(a=>a&&FLY_TGT[a.tgt]&&a.tgt!==tgt).map(a=>({...a,T:DR?coarseT(tgtOf(crop,a.tgt,a.mob||null),DR.P.dMin):tgtOf(crop,a.tgt,a.mob||null)}));
  const has=x=>x!==''&&x!=null&&!isNaN(parseFloat(x));const F_=k=>has(fix[k])?num(fix[k]):null;
  const env=envOf(wx),dt0=env.dt,dt=env.dtE,wind=env.windE;
  const fm=FLOWMAX(),hRef=P.orchard?3:2.5,deepT=(T.depth!=null?T.depth:(P.orchard?0.75:0.5))>=0.75;
@@ -6510,10 +6606,11 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  const vPen=(deepT?0.5:0)+(can==='d'?0.5:0)+(wind!=null?Math.min(1.5,0.4*Math.max(0,wind-1.5)):0)+(dt!=null?Math.min(0.75,0.15*Math.max(0,dt-6)):0);
  /* ความเร็วสูงสุด = จากแรงลมใบพัด T55 จริง (น้ำหนักเฉลี่ยครึ่งถัง) ไม่เกินเพดานใช้งานของพืช · ร้อนแห้งลดเล็กน้อยลดเวลาลอยของละออง */
  const depthT=T.depth!=null?T.depth:(P.orchard?0.75:0.5),mAvg=T55M()+T55D.pay/2,dEff=Math.max(depthT,...also.map(a=>a.T.depth!=null?a.T.depth:(P.orchard?0.75:0.5)));
- const vCap=h=>Math.min(P.v[1]+0.5,dwCap(h,dEff,can,wind??0,mAvg,env.rho))-(dt!=null?Math.min(0.5,0.1*Math.max(0,dt-6)):0);
+ const vCap0=h=>Math.min(P.v[1]+0.5,dwCap(h,dEff,can,wind??0,mAvg,env.rho))-(dt!=null?Math.min(0.5,0.1*Math.max(0,dt-6)):0);
+ const vCap=h=>DR?Math.min(vCap0(h),DR.P.vMax||99,vB!=null?vB+0.01:99):vCap0(h);
  /* ขนาดละอองเล็กสุดที่ไม่ระเหย/ปลิว: ขึ้นกับอากาศ + ความสูง (ระยะตกยิ่งไกล ยิ่งปลิว) */
- const dBase=tgt==='herbP'?300:svc==='herb'?250:svc==='foliar'?140:150;
- const dLim=isH(tgt)?0.06:0.12;/* ยอมให้ปลิวออกนอกแปลงไม่เกิน 12% (ยาหญ้า 6%) */
+ const dBase=Math.max(tgt==='herbP'?300:svc==='herb'?250:svc==='foliar'?140:150,DR?DR.P.dMin:0);
+ const dLim=Math.min(isH(tgt)?0.06:0.12,DR?DR.P.lim:1);/* ยอมให้ปลิวออกนอกแปลงไม่เกิน 12% (ยาหญ้า 6%) */
  const vRefA=(P.v[0]+P.v[1])/2;
  const dAuto=(h,vx)=>{const wv=Math.max(0.3,wind==null?1.5:wind);let dd=Math.max(dBase,150*Math.sqrt(0.12*(wv/3)*(h/3)*spdF(vx,vRefA)*env.dMul*(env.airF||1)/dLim));if(dt!=null&&dt>4)dd=Math.max(dd,150*Math.sqrt(0.02*(dt-4)*(h/3)/0.08));if(env.wind!=null&&env.wind<0.5&&env.sun<0.3)dd=Math.max(dd,200);if(dt0!=null&&dt0<2&&(env.wind==null||env.wind<1))dd=Math.max(dd,180);if(env.inv)dd=Math.max(dd,220);if(env.invRisk&&env.wind<2)dd=Math.max(dd,isH(tgt)?300:200);/* ปุ๋ยทางใบ/ยาดูดซึม: แดดจ้า/VPD สูง หยดแห้งเร็วจนซึมไม่ทัน → ใช้หยดใหญ่ขึ้นให้เปียกบนใบ ≥~18 วิ. */if((tgt==='fol'||tgt==='herbS')&&env.vpdL!=null&&!env.wetLeaf)dd=Math.max(dd,Math.min(dBase+80,150*Math.sqrt(0.6*env.vpdL/ventF(env,150))));return Math.min(450,Math.max(100,Math.ceil(dd/10)*10))};
  /* 1) ความสูง */
@@ -6525,7 +6622,8 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
   if(wf>0.05)hWhy=`ลม ${windTxt(wind)} → ลดความสูงลง ${fmt(h0-h,1)} ม. (ระยะปลิวแปรตามความสูง จึงใช้ละอองเล็กลงได้)${sens&&wf>=1?' · ระยะดอก/ใบอ่อน ไม่ลดต่ำกว่าช่วงปกติ กันลมใบพัดตีดอก/ใบช้ำ':''}`;
   const sw0=F_('sw');
   if(sw0!=null){const hs=P.orchard?Math.max(sw0/3.5,P.h[0]+(sw0-P.sw[0])/((P.sw[1]-P.sw[0])||1)*(P.h[1]-P.h[0])):sw0/2.4;if(!P.orchard||hs>h){h=hs;hWhy=`ร่อง ${fmt(sw0,1)} ม. ต้องบินสูงพอให้ละอองแผ่ถึงขอบร่อง`}}
-  h=Math.max(Math.min(hF,h0),Math.min(12,Math.round(h*2)/2))}
+  h=Math.max(Math.min(hF,h0),Math.min(12,Math.round(h*2)/2));
+  if(DR&&DR.P.hAdd!=null&&!P.orchard&&sw0==null){const hc=Math.max(hMin,P.h[0]+DR.P.hAdd);if(h>hc+0.01){h=hc;hWhy=(hWhy?hWhy+' · ':'')+`ยาเสี่ยงต่อพืชข้างเคียง → บินต่ำ ${fmt(hc,1)} ม. ละอองตกถึงเร็ว ปลิวน้อย`}}}
  /* 2) ละออง */
  let d=F_('d');let dBest=dAuto(h);if(d==null)d=dBest;
  /* 3) ร่อง: ละอองจากหัวเหวี่ยงแผ่กว้างตามความสูง */
@@ -6537,12 +6635,12 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  const wPick=m0=>{const t=m0.wNeed,c=m0.wFor(0.9);return {t,c,w:Math.max(P.w[0],Math.ceil((g==='eco'?t:g==='max'?Math.max(t,Math.min(c,wMax)):Math.max(t,Math.min(c,P.w[1])))*2)/2)}};
  /* ความเร็วที่ลองเป็นจำนวนเต็ม กม./ชม. (ตรงกับที่ตั้งในแอป DJI) จากเพดานลมใบพัดลงมา */const cands=[];if(F_('v')!=null)cands.push(F_('v'));else{const top=Math.max(vMin,vCap(h));for(let x=Math.floor(top*3.6+1e-6);x>=Math.ceil(vMin*3.6-1e-6);x--)cands.push(x/3.6);if(!cands.length)cands.push(vMin)}
  let v=null,w=F_('w'),pick=null;const C=[];
- for(const vc of cands){const dc=F_('d')!=null?F_('d'):dAuto(h,vc);const m0=flyModel({crop,stg,can,tgt,mob,h,sw,w:1,d:dc,wind,dt,v:vc,env});let pw=wPick(m0);
+ for(const vc of cands){const dc=F_('d')!=null?F_('d'):dAuto(h,vc);const m0=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w:1,d:dc,wind,dt,v:vc,env});let pw=wPick(m0);
   /* ถังผสม: น้ำที่ต้องใช้ = มากสุดของทุกเป้าในถัง ที่ความเร็วนี้ */
-  also.forEach(a=>{const q=wPick(flyModel({crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w:1,d:dc,wind,dt,v:vc,env}));pw={t:Math.max(pw.t,q.t),c:Math.max(pw.c,q.c),w:Math.max(pw.w,q.w)}});
+  also.forEach(a=>{const q=wPick(flyModel({co:DR?1:0,crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w:1,d:dc,wind,dt,v:vc,env}));pw={t:Math.max(pw.t,q.t),c:Math.max(pw.c,q.c),w:Math.max(pw.w,q.w)}});
   const ww=w!=null?w:pw.w;
-  const mm=flyModel({crop,stg,can,tgt,mob,h,sw,w:ww,d:dc,wind,dt,v:vc,env});const vP=fm*1600/(60*ww*sw);let cov=mm.cov,okX=true;
-  also.forEach(a=>{const q=flyModel({crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w:ww,d:dc,wind,dt,v:vc,env});cov=Math.min(cov,q.cov);if(q.target<a.T.D)okX=false});
+  const mm=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w:ww,d:dc,wind,dt,v:vc,env});const vP=fm*1600/(60*ww*sw);let cov=mm.cov,okX=true;
+  also.forEach(a=>{const q=flyModel({co:DR?1:0,crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w:ww,d:dc,wind,dt,v:vc,env});cov=Math.min(cov,q.cov);if(q.target<a.T.D)okX=false});
   C.push({v:vc,d:dc,t:pw.t,c:pw.c,w:ww,cov,tg:mm.target,okX,pump:vP>=vc-0.01})}
  /* ทำได้ = ถึงจำนวนจุดขั้นต่ำที่ชั้นเป้าหมาย (และปั๊มจ่ายทัน) · ดีที่สุด = เร็วสุดที่ทั่วต้นตามเป้าในช่วงน้ำที่กำหนด
     ถ้าไม่มีความเร็วไหนทั่วต้นตามเป้า → เลือกความเร็วที่ทั่วต้นมากสุด (ยอมเร็วขึ้นได้ถ้าทั่วต้นลดไม่เกิน 3%) */
@@ -6553,10 +6651,13 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
   const argmax=L=>L.reduce((a,x)=>sc(x)>sc(a)+1e-9?x:a,L[0]);
   if(w!=null){const feas=C.filter(x=>x.pump&&x.tg>=T.D&&x.okX!==false);pick=feas.length?{...(g==='eco'?feas[0]:argmax(feas)),ok:true}:{...C.reduce((a,x)=>x.tg>a.tg?x:a,C[0]),ok:false}}
   else{const feas=C.filter(x=>x.pump&&x.t<=wMax);
-   if(!feas.length)pick={...C.reduce((a,x)=>x.t<a.t?x:a,C[0]),ok:false};
+   /* ยาเสี่ยงต่อพืชข้างเคียง: ละอองใหญ่ทำให้จุดน้อยลง ถ้าไม่มีความเร็วไหนถึงเป้า ไม่คลานช้าสุด — เลือกความเร็วที่ได้จุดมากสุดเทียบกับความเร็ว ที่น้ำไม่เกินที่ทำได้ */
+   if(!feas.length&&DR){const wc=g==='max'?wMax:wCap,sc2=x=>Math.min(1,x.tg*Math.min(1,wc/x.w)/T.D)*Math.pow(x.v/vt,0.3),pk=C.reduce((a,x)=>sc2(x)>sc2(a)+1e-9?x:a,C[0]);pick={...pk,w:Math.min(pk.w,Math.floor(wc*2)/2),ok:false,coarse:true}}
+   else if(!feas.length)pick={...C.reduce((a,x)=>x.t<a.t?x:a,C[0]),ok:false};
    else pick={...(g==='eco'?feas[0]:argmax(feas)),ok:true}}}
  v=pick.v;wT=pick.t;wC=pick.c;if(w==null)w=pick.w;if(F_('d')==null)d=pick.d;dBest=dAuto(h,v);
  if(F_('v')==null){const top=Math.max(vMin,vCap(h));
+  if(DR&&DR.P.vMax&&vCap0(h)>DR.P.vMax+0.05&&v>=top-0.3)vWhy.push(`ยาเสี่ยงต่อพืชข้างเคียง จำกัดไม่เกิน ${spd(DR.P.vMax)}`);
   if(v<top-0.1)vWhy.push(`ลดจาก ${spd(top)} — ลมใบพัดกดละอองลงชั้นล่างได้ดีขึ้น${wind!=null&&wind>2?' และปลิวน้อยลง จึงใช้ละอองเล็กลงได้':''} จนถึงเป้า${g==='eco'?'':'ความทั่ว'}`);
   else{vWhy.push(`เร็วสุดที่ลมกดใต้ใบพัด T55 ยังเอียงไม่เกินที่ละอองลงถึง${depthLbl(depthT)}`);if(h>P.h[0])vWhy.push(`สูง ${fmt(h,1)} ม. ลมถึงยอดอ่อนลง`);if(can==='d')vWhy.push('ทรงพุ่มทึบ');if(wind!=null&&wind>1.5)vWhy.push('ลมธรรมชาติพัดเสริมให้ลมกดเอียง');if(dt!=null&&dt>8)vWhy.push('ร้อนแห้ง ลดเวลาลอยของละออง')}
   const vP=fm*1600/(60*w*sw);if(v>vP){v=vP;vWhy.push(`ปั๊ม ${fm} ล./นาที จ่ายได้แค่นี้ที่น้ำ ${fmt(w,1)} ล. ร่อง ${fmt(sw,1)} ม.`)}
@@ -6564,30 +6665,33 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
   v=Math.max(Math.min(vFloor,vP),Math.floor(v*3.6+1e-6)/3.6)}
  else if(F_('sw')==null){const swP=fm*1600/(60*w*v);if(sw>swP){sw=Math.max(4,Math.floor(swP*2)/2);swWhy=`ความเร็ว ${spd(v)} + น้ำ ${fmt(w,1)} ล. ปั๊มจ่ายไม่ทัน จึงแคบร่องลง`}}
  if(F_('w')==null){
-  if(wT>wMax){stopW=true;const wxC=(wind!=null&&wind>3)||(dt0!=null&&dt0>8)||(env.wind!=null&&env.wind<0.5&&env.sun<0.3);if(wxC&&tgt!=='herbP')stop=true;const fix_=[];if(wind!=null&&wind>3)fix_.push('รอลมเบาลง');if(dt0!=null&&dt0>8)fix_.push('รอ Delta T กลับมา 2–8 (เช้า/เย็น)');if(env.wind!=null&&env.wind<0.5&&env.sun<0.3)fix_.push('รอแดดออก/ลมเริ่มพัด 1–3 ม./วิ. (ลมนิ่งแดดอ่อนต้องใช้ละอองใหญ่กันลอยค้าง)');if(h>(P.orchard&&!(BURN_SENS[crop]||[]).includes(stg)?Math.max(3,P.h[0]-1):hMin)+0.25)fix_.push('ล็อกความสูงต่ำลง');if(g!=='eco')fix_.push('เลือกโหมด 💰 ประหยัด');
-   const m1=flyModel({crop,stg,can,tgt,mob,h,sw,w:1,d,wind,dt,v,env});
+  if(wT>wMax&&DR&&pick&&pick.coarse){const mC=flyModel({co:1,crop,stg,can,tgt,mob,h,sw,w,d,wind,dt,v,env});
+   adj.push(['warn',`🌿 ละอองใหญ่ ~${d} µm เพื่อกันปลิว: ที่น้ำ ${fmt(w,1)} ล./ไร่ คาดได้ ~${Math.round(mC.target)} จุด/ตร.ซม. (เป้า ${mC.T.D}) — ยาดูดซึม เช่น ไกลโฟเซต กลุ่มฮอร์โมน ยังได้ผล เพราะยาเข้าทางใบแล้วเคลื่อนไปทั้งต้น · ถ้าวัชพืชหนาหรือเป็นยาสัมผัส ให้เพิ่มน้ำต่อไร่หรือบินช้าลง อย่าลดขนาดละออง`])}
+  else if(wT>wMax){stopW=true;const wxC=(wind!=null&&wind>3)||(dt0!=null&&dt0>8)||(env.wind!=null&&env.wind<0.5&&env.sun<0.3);if(wxC&&tgt!=='herbP')stop=true;const fix_=[];if(wind!=null&&wind>3)fix_.push('รอลมเบาลง');if(dt0!=null&&dt0>8)fix_.push('รอ Delta T กลับมา 2–8 (เช้า/เย็น)');if(env.wind!=null&&env.wind<0.5&&env.sun<0.3)fix_.push('รอแดดออก/ลมเริ่มพัด 1–3 ม./วิ. (ลมนิ่งแดดอ่อนต้องใช้ละอองใหญ่กันลอยค้าง)');if(h>(P.orchard&&!(BURN_SENS[crop]||[]).includes(stg)?Math.max(3,P.h[0]-1):hMin)+0.25)fix_.push('ล็อกความสูงต่ำลง');if(g!=='eco')fix_.push('เลือกโหมด 💰 ประหยัด');
+   const m1=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w:1,d,wind,dt,v,env});
    adj.push([stop?'bad':'warn',`แม้บินช้าสุด ก็ต้องใช้น้ำ ~${fmt(wT,0)} ล./ไร่ ถึงจะได้ ${T.D} จุด/ตร.ซม. ที่${depthLbl(m1.depth)} — เกินที่ทำได้จริง (${fmt(wMax,0)} ล./ไร่)${fix_.length?' · ทางแก้: '+fix_.join(' / '):''}${stop?'':tgt==='herbP'?(m1.a<0.5?` — อากาศพ่นได้ แต่ทรงพุ่มพืชบังดิน ยาคุมถึงผิวดินเพียง ~${Math.round(m1.a*100)}% ที่เหลือค้างบนใบ: ยาคุมควรพ่นก่อนพืชคลุมแถว ระยะนี้ใช้ยาฆ่าหญ้าหลังงอกแทน`:' — อากาศพ่นได้ ไม่ต้องหยุด: ยาคุมแผ่ตัวในน้ำ/ความชื้นดินหลังพ่น จุดน้อยกว่าเป้ายังคุมได้ถ้าอัตราต่อไร่ครบและร่องทับซ้อนสม่ำเสมอ'):' — อากาศพ่นได้ ปัญหาอยู่ที่ทรงพุ่มทึบ/น้ำต่อไร่ ไม่ใช่สภาพอากาศ บินได้แต่ชั้นล่างจะได้ยาน้อยกว่าเป้า'}`,'stop','น้ำไม่พอให้ทั่ว']);w=Math.ceil(wMax*2)/2}
   else if(g!=='eco'&&wC>wCap&&w>=wCap)adj.push(['info',`ทั่วต้น 90% ต้องใช้น้ำ ~${fmt(wC,0)} ล./ไร่ — ${g==='max'?'เกินที่ทำได้':'เกินช่วงน้ำปกติ'} จึงใช้ ${fmt(w,1)} ล. (ทั่วต้นได้เท่าที่แสดงด้านล่าง)`]);if(w>wMax)w=Math.ceil(wMax*2)/2}
  if(F_('v')==null){const vF=Math.ceil(vMin*3.6-1e-6)/3.6,vP2=fm*1600/(60*w*sw);if(v<vF-1e-6&&vP2>=vF)v=vF}
- const m=flyModel({crop,stg,can,tgt,mob,h,sw,w,d,wind,dt,v,env});
- const mA=also.map(a=>({tgt:a.tgt,n:a.T.n,D:a.T.D,m:flyModel({crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w,d,wind,dt,v,env})}));
+ const m=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w,d,wind,dt,v,env});
+ const mA=also.map(a=>({tgt:a.tgt,n:a.T.n,D:a.T.D,m:flyModel({co:DR?1:0,crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w,d,wind,dt,v,env})}));
  const fk=Object.keys(fix).filter(k=>has(fix[k])&&!(hAuto&&k==='h'));
  if(fk.length)adj.push(['info',`🔒 ล็อก: ${fk.map(k=>FIX_N[k]+' '+(k==='v'?spd(num(fix[k])):fmt(num(fix[k]),1)+(k==='d'?' µm':k==='w'?' ล.':' ม.'))).join(' · ')} → ค่าอื่นคำนวณใหม่ให้ดีที่สุดตามนี้`]);
  /* กติกาอากาศชุดเดียวกับทุกหน้า (sprayGate): ลมใช้งาน ฝน อากาศผกผัน Delta T ร้อนจัด ใบเปียก */
- const G=sprayGate(env,{herb:isH(tgt),pre:tgt==='herbP',orchard:P.orchard&&h>=3,cropN:P.n,uvS:(_o&&_o.uvS)||''});if(G.stop)stop=true;
+ const G=sprayGate(env,{herb:isH(tgt),pre:tgt==='herbP',orchard:P.orchard&&h>=3,cropN:P.n,uvS:(_o&&_o.uvS)||'',drift:DR});if(G.stop)stop=true;
  adj.unshift(...G.R.map(x=>x[0]==='low'?['info',x[1],x[2],x[3]]:x));
+ if(DR){const nm=DR.L.slice().sort((a,b)=>b.lv-a.lv||b.vol-a.vol).map(x=>x.nm).join(', ');adj.push(['warn',`🌿 ${nm}: ${DR.lv>=3||DR.vol>=2?'เสี่ยงสูงมาก':'เสี่ยง'}ต่อพืชข้างเคียง — ปรับค่าบินให้แล้ว: ละออง ≥${DR.P.dMin} µm · ปลิวออกนอกแปลงไม่เกิน ${Math.round(DR.P.lim*100)}%${DR.P.vMax?` · เร็วไม่เกิน ${spd(DR.P.vMax)}`:''}${DR.P.hAdd!=null&&!P.orchard?' · บินต่ำ':''} · เว้นแนวกันชนฝั่งใต้ลม ≥${DR.P.buf} ม.${DR.vol>=1?' · สารระเหย: ห้ามพ่นตอนลมนิ่ง/ช่วงอากาศผกผัน':''}`])}
  if(env.thermal>1.05)adj.push(['warn',`☀️ แดดจ้า+ลมอ่อน — อากาศร้อนลอยตัวหอบละอองเล็กขึ้น (การปลิว ×${fmt(env.thermal,2)}) แอปเพิ่มขนาดละอองให้แล้ว`]);
  if(env.dust&&isH(tgt))adj.push(['warn','🟤 ใบมีฝุ่น — ไกลโฟเซต/พาราควอตจับกับฝุ่นเสื่อมฤทธิ์ ควรรอฝนล้างหรือเลือกยากลุ่มอื่น']);
  if(env.drought&&(tgt==='fol'||tgt==='herbS'))adj.push(['warn','🌵 พืชขาดน้ำ — ปากใบปิด ผิวใบหนา ดูดซึมยา/ปุ๋ยได้น้อยลง ~30% ควรพ่นหลังให้น้ำ/หลังฝน หรือเช้าตรู่']);
  if(env.cool&&(tgt==='herbS'||tgt==='fol'))adj.push(['info','🌬️ อากาศเย็น — พืชเจริญช้า ยาดูดซึม/ปุ๋ยเคลื่อนที่ช้า ผลจะช้ากว่าปกติ']);
- adj.push(['info',`🎯 เป้าหมาย ${T.n}: ≥${T.D} จุด/ตร.ซม. ที่${depthLbl(m.depth)}${mA.map(x=>` + ${x.n}: ≥${x.D} จุด/ตร.ซม. ที่${depthLbl(x.m.depth)}`).join('')} · โหมด ${CG_N[g][0]} (${CG_N[g][1]})`]);
+ adj.push(['info',`🎯 เป้าหมาย ${T.n}: ≥${m.T.D} จุด/ตร.ซม. ที่${depthLbl(m.depth)}${mA.map(x=>` + ${x.n}: ≥${x.m.T.D} จุด/ตร.ซม. ที่${depthLbl(x.m.depth)}`).join('')}${m.T.D0?` (ละอองใหญ่ ~${d} µm กันปลิว: 1 จุดเปียกกว้างกว่าละออง 250 µm จึงนับ ${m.T.D} จุดแทน ${m.T.D0} จุด ได้พื้นที่เปียกเท่ากัน)`:''} · โหมด ${CG_N[g][0]} (${CG_N[g][1]})`]);
  if(tgt==='herbP')adj.push(['info',crop==='rice'?'💧 ยาคุมในนา: ยาทำงานเป็นชั้นยาในน้ำ/ผิวเลน — พ่นตอนนาเป็นเลนหรือมีน้ำตื้น แล้วขังน้ำไว้ตามฉลาก (ส่วนใหญ่ 3–7 วัน ห้ามระบายออก) · ความสม่ำเสมอขึ้นกับอัตราต่อไร่และร่องทับซ้อนมากกว่าจำนวนจุด':'💧 ยาคุมลงดิน: พ่นบนดินชื้นก่อนวัชพืชงอก แล้วต้องมีฝนหรือให้น้ำตามฉลาก (ราว 10–20 มม. ภายใน 7–10 วัน) ยาจึงกระจายเป็นชั้นยา — ห้ามพรวนดินหลังพ่น']);
  if(F_('h')!=null&&!hAuto){if(h>P.h[1]+0.5)adj.push(['warn',`ล็อกความสูง ${fmt(h,1)} ม. สูงกว่าช่วงแนะนำ (${fmt(P.h[0],0)}–${fmt(P.h[1],0)} ม.) — ละอองลงถึงพืชเหลือ ~${Math.round(m.eff*100)}% จึงต้องใช้น้ำมากขึ้น บินช้าลง`]);else if(h<hMin-0.2)adj.push(['warn',`ล็อกความสูง ${fmt(h,1)} ม. ต่ำกว่าแนะนำ — ร่องแคบ เสี่ยงชนกิ่ง/ลายเป็นแถบ`])}
  else if(hWhy)adj.push(['ok',`ความสูง ${fmt(h,1)} ม. — ${hWhy}`]);
  {const dr=Math.round(m.drift*100),ev=Math.round(m.evap*100),lim=Math.round(dLim*100);
   if(F_('d')!=null&&d<dBest-10)adj.push([dr>lim*1.5?'bad':'warn',`ล็อกละออง ${d} µm — ได้จำนวนจุดบนพืชมากขึ้นจริง แต่ปลิวออกนอกแปลง ~${dr}% (แนะนำไม่เกิน ${lim}%) ยาไปตกแปลงข้างเคียง/บ้าน/แหล่งน้ำ${ev>5?` · ระเหย ~${ev}%`:''}`]);
   else if(F_('d')!=null&&d>dBest+60)adj.push(['info',`ล็อกละออง ${d} µm ใหญ่กว่าจำเป็น (อากาศนี้ใช้ ~${dBest} µm ได้) — จำนวนจุดต่อน้ำ 1 ลิตรน้อยลง ${fmt(Math.pow(d/dBest,3),1)} เท่า`]);
-  else adj.push([d>dBase?'warn':'ok',`ละออง ~${d} µm — ${d>dBase?`เล็กสุดที่ยังคุมการปลิวได้ ที่ลม ${wind!=null?windTxt(wind):'-'} · สูง ${fmt(h,1)} ม. · เร็ว ${spd(v)}${dt!=null&&dt<2&&(wind==null||wind<1)?' · ชื้นจัด+ลมนิ่ง เสี่ยงอากาศผกผัน ละอองเล็กลอยค้าง ไม่ใช้ต่ำกว่า 180 µm':dt!=null&&dt<4?' · ความชื้นสูง ไม่ต้องเผื่อการระเหย':''}`:'ใช้ละเอียดได้ ได้จำนวนจุดมากต่อน้ำ 1 ลิตร'} · ปลิวออกนอกแปลง ~${dr}%${ev>2?` · ระเหย ~${ev}%`:''}`])}
+  else adj.push([d>dBase?'warn':'ok',`ละออง ~${d} µm — ${d>dBase?`เล็กสุดที่ยังคุมการปลิวได้ ที่ลม ${wind!=null?windTxt(wind):'-'} · สูง ${fmt(h,1)} ม. · เร็ว ${spd(v)}${dt!=null&&dt<2&&(wind==null||wind<1)?' · ชื้นจัด+ลมนิ่ง เสี่ยงอากาศผกผัน ละอองเล็กลอยค้าง ไม่ใช้ต่ำกว่า 180 µm':dt!=null&&dt<4?' · ความชื้นสูง ไม่ต้องเผื่อการระเหย':''}`:DR&&d>=DR.P.dMin?`ละอองใหญ่ตามยาที่เสี่ยงต่อพืชข้างเคียง (≥${DR.P.dMin} µm) ตกถึงพื้นเร็ว ปลิวน้อย`:'ใช้ละเอียดได้ ได้จำนวนจุดมากต่อน้ำ 1 ลิตร'} · ปลิวออกนอกแปลง ~${dr}%${ev>2?` · ระเหย ~${ev}%`:''}`])}
  if(F_('sw')==null)adj.push(['ok',`ร่อง ${fmt(sw,1)} ม. — ${swWhy||(P.orchard?'ตามความสูงเหนือทรงพุ่ม':'≈2.4 เท่าของความสูง ละอองแผ่ทับซ้อนพอดี')}`]);
  else if(sw>3.5*h)adj.push(['warn',`ล็อกร่อง ${fmt(sw,1)} ม. กว้างเกินความสูง ${fmt(h,1)} ม. — ขอบร่องบาง เป็นแถบลาย`]);
  mA.forEach(x=>adj.push([x.m.target>=x.D?'ok':'warn',`🧪 ถังผสม — ${x.n}ในถังเดียวกัน: น้ำ ${fmt(w,1)} ล./ไร่ ที่ ${spd(v)} ได้ ~${Math.round(x.m.target)} จุด/ตร.ซม. ที่${depthLbl(x.m.depth)} (เป้า ≥${x.D}) · แอปคิดน้ำ/ความเร็วให้ทุกอย่างในถังได้ตามเป้าพร้อมกัน (ปุ๋ยใช้น้ำมากขึ้นได้ ปริมาณต่อไร่เท่าเดิม แค่เจือจางลง)`]));
@@ -6596,6 +6700,9 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  else if(v>vCap(h)+0.4)adj.push(['warn',`ล็อกความเร็ว ${spd(v)} เร็วเกินสำหรับความสูง ${fmt(h,1)} ม. (ไม่ควรเกิน ~${spd(Math.max(vMin,vCap(h)))}) — ลมใบพัดกดลงไม่ทัน ละอองค้างชั้นบน ชั้นล่างได้น้อยลง`]);else adj.push(['ok',`ล็อกความเร็ว ${spd(v)} — ยิ่งช้า ลมใบพัดยิ่งกดละอองลงชั้นล่างได้ดี (ความสูงคงตามที่เหมาะกับระยะพืช)`]);
  {const d=dwAt(v,h,mAvg,wind??0,env.rho),cm=dwChiMax(depthT,can),cf=dwCap(h,depthT,can,wind??0,T55M()+T55D.pay,env.rho),ce=dwCap(h,depthT,can,wind??0,T55M()+3,env.rho);
   adj.push([d.chi<=cm+1?'ok':'warn',`🌀 ลมใบพัด T55 (ใบพัด 62" 4 คู่ · ${NZ().n} · ครึ่งถัง ~${Math.round(mAvg)} กก.): ลอยนิ่งลมกดใต้เครื่อง ~${fmt(2*d.vh,1)} ม./วิ. → ที่สูง ${fmt(h,1)} ม. บิน ${spd(v)} ลมกดถึงยอดพืช ~${fmt(d.wc,1)} ม./วิ. เอียง ${Math.round(d.chi)}° (ต้อง ≤${Math.round(cm)}° ให้ถึง${depthLbl(depthT)}) · เพดานความเร็ว: ถังเต็ม ${spd(cf)} · ใกล้หมด ${spd(ce)} — ถังเบา ลมกดอ่อนลง`])}
+ if(DR){const q=DR.P;if(F_('d')!=null&&d<q.dMin)adj.push(['bad',`🌿 ล็อกละออง ${d} µm เล็กกว่า ${q.dMin} µm ที่ควรใช้กับยาที่เสี่ยงต่อพืชข้างเคียง — ละอองเล็กปลิวไปได้ไกล ปลดล็อกหรือเพิ่มขนาดละออง`]);
+  if(F_('v')!=null&&q.vMax&&v>q.vMax+0.05)adj.push(['warn',`🌿 ล็อกความเร็ว ${spd(v)} เร็วกว่า ${spd(q.vMax)} ที่ควรใช้กับยาที่เสี่ยงต่อพืชข้างเคียง — บินเร็ว ละอองถูกลากออกด้านหลังและด้านข้างมากขึ้น`]);
+  if(F_('h')!=null&&!hAuto&&q.hAdd!=null&&!P.orchard&&h>P.h[0]+q.hAdd+0.25)adj.push(['warn',`🌿 ล็อกความสูง ${fmt(h,1)} ม. สูงกว่า ${fmt(P.h[0]+q.hAdd,1)} ม. ที่ควรใช้กับยาที่เสี่ยงต่อพืชข้างเคียง — ยิ่งสูง ละอองยิ่งลอยนานและปลิวไกล`])}
  if(stopW&&!G.stop&&F_('h')==null&&F_('w')==null&&!hAuto){const hLo=P.orchard&&!(BURN_SENS[crop]||[]).includes(stg)?Math.max(3,P.h[0]-1):hMin;for(let hh=Math.ceil((h-0.5)*2-1e-6)/2;hh>=hLo-1e-6;hh-=0.5){const r=flyAdj(crop,svc,can,stg,wx,tgt,{...fix,h:hh},mob,{...(_o||{}),hAuto:true});
    if(!r.stopW){const k=r.adj.findIndex(x=>x[0]==='ok'||x[0]==='info');r.adj.splice(k<0?r.adj.length:k,0,['ok',`ความสูง ${fmt(hh,1)} ม. — ลดจาก ${fmt(h,1)} ม. ให้ละอองตกถึงทรงพุ่มเร็วขึ้น ระเหย/ปลิวน้อยลง จึงได้จุดถึงเป้าในน้ำที่ทำได้`]);r.fix=fix;return r}}}
  return {...p,h:r1(h),sw:r1(sw),v:Math.round(v*100)/100,w,d,drop:'~'+d,adj,dt,wind,tgt,mob,model:m,alsoM:mA,stop,stopW,fix,gate:G}}
@@ -6753,7 +6860,7 @@ document.addEventListener('change',e=>{const t=e.target,w=t&&t.closest&&t.closes
 function windPlan(o){const env=o.env||{},Ls=WLIM.spray,w=env.windE!=null?env.windE:null,h=num(o.h)||2.5,v=num(o.v)||3,herb=!!o.herb;
  const th=o.wdir==null?null:bNorm(o.wdir),has=th!=null,lim=o.spread?WLIM.spread.stop:herb?Ls.warn:Ls.stop;
  const mode=w==null?'none':w>lim?'stop':o.spread?'spread':(w>Ls.warn||(h>=6&&w>2))?'par':w<0.5?'calm':'cross';
- const off=w==null?0:Math.max(0.5,Math.min(8,Math.round(w*h*(0.3+0.08*v)*2)/2)),buf=w==null?0:Math.round((3+2*w+(h>5?3:0))*(herb?2:1));
+ const off=w==null?0:Math.max(0.5,Math.min(8,Math.round(w*h*(0.3+0.08*v)*2)/2)),buf=w==null?0:Math.max(Math.round((3+2*w+(h>5?3:0))*(herb?2:1)),o.drift&&driftPlant(o.drift)?o.drift.P.buf:0);
  const cx=has?bNorm(th+90)%180:null,la=!has?null:mode==='cross'?cx:th%180;
  return {mode,lv:{stop:'bad',par:'warn',calm:'low',cross:'ok',spread:'ok',none:'low'}[mode],th,has,w,lim,gust:!!env.gust,h,v,herb,orch:!!o.orchard,off,buf,
   fr:has?dir8(th):'',to:has?dir8(th+180):'',la,ln:la==null?'':`${dir8(la)} ↔ ${dir8(la+180)}`,lnD:la==null?'':`${Math.round(la)}° / ${Math.round(la+180)}°`,
@@ -6811,7 +6918,7 @@ function windPlanHTML(P,o={}){
  ${(()=>{const ln=P.mode==='cross'||P.mode==='par',ft=[src?src+' — ก่อนบินดูธง ควัน หรือยอดหญ้าที่แปลง ถ้าไม่ตรงให้เปลี่ยนทิศ':'',P.has&&ln?'เข็มทิศหันทิศเหนือขึ้นแบบแผนที่ในแอป DJI':'',P.mode==='spread'?'ร่องหว่านจริงตรวจด้วยถาดรองวางขวางแนวบิน':ln?'ระยะร่น/กันชนเป็นค่าประมาณ — ตรวจด้วยกระดาษไวน้ำวางขวางแนวบิน':''].filter(Boolean);return ft.length?`<div class="tiny muted">${ft.join(' · ')}</div>`:''})()}</div>`}
 /* แท็บตั้งค่าบิน: ใช้คำตัดสินชุดเดียวกับ HUD และค่าบินที่ตั้งอยู่จริง */
 function windDirHTML(f){const wx=flyWx(),V=wxVerdict(wx,advCtx()),env=V.env.windE!=null?V.env:{...V.env,windE:num(f.wind)};
- const P=windPlan({env,wdir:wx.wdir,h:f.h,v:f.v,herb:f.svc==='herb'||isH(f.tgt),orchard:(FLY[f.crop]||{}).orchard});
+ const P=windPlan({env,wdir:wx.wdir,h:f.h,v:f.v,herb:f.svc==='herb'||isH(f.tgt),orchard:(FLY[f.crop]||{}).orchard,drift:driftTank()});
  const bad=V.R.find(r=>r[0]==='bad');return windPlanHTML(P,{sel:true,stop:V.stop,why:bad&&bad[3],src:wx.wdirSrc})}
 /* บรรทัดสั้นใน HUD แท็บตั้งค่าบิน (แสดงเมื่อรู้ทิศลมและบินได้) */
 function windHudLine(V,f){const wx=flyWx(),env=V.env.windE!=null?V.env:{...V.env,windE:num(f.wind)*(V.env.kz||1)};
@@ -6820,7 +6927,7 @@ function windHudLine(V,f){const wx=flyWx(),env=V.env.windE!=null?V.env:{...V.env
  return `<div class="hud-f">🧭 ${P.mode==='cross'?`บินตัดลม แนว <b>${P.ln}</b> · เริ่มแถวแรกฝั่ง${P.to}`:`ลมแรง บินขนานลม แนว <b>${P.ln}</b> · ปลายฝั่ง${P.to}หยุดก่อนขอบ`}</div>`}
 /* การ์ดอากาศ/ฟอร์มงาน: ค่าบิน (สูง ความเร็ว) จากโมเดลตัวเดียวกับคำตัดสิน */
 function dtWindPlan(wx,V,opt){const c=opt.ctx||null,a=V.a;
- const P=windPlan({env:V.env,wdir:wdirOf(wx.wdir),h:a?a.h:null,v:a?a.v:null,herb:c?(c.svc==='herb'||isH(c.tgt)):false,orchard:c?(FLY[c.crop]||{}).orchard:false,spread:V.mode==='spread'});
+ const P=windPlan({env:V.env,wdir:wdirOf(wx.wdir),h:a?a.h:null,v:a?a.v:null,herb:c?(c.svc==='herb'||isH(c.tgt)):false,orchard:c?(FLY[c.crop]||{}).orchard:false,spread:V.mode==='spread',drift:c?c.drift:null});
  const bad=V.R.find(r=>r[0]==='bad');return windPlanHTML(P,{compact:opt.compact,stop:V.stop,why:bad&&bad[3],src:wx.wdirSrc,assumed:!!wx.windAssumed})}
 /* เลือกทิศลมจากช่องไหนก็ได้ (แท็บอากาศ/แท็บตั้งค่าบิน) → ค่าเดียว A.wdir แล้ววาดใหม่ทุกจุด */
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.wdir)return;const A=UI.adv||(UI.adv=defaultAdv());
@@ -6836,7 +6943,7 @@ function flyTabs(f){
  const cg=segCtl('ความทั่วที่ต้องการ',Object.entries(CG_SHORT),CG(),'flyCg','g');
  return `<div class="fctl">${svc}<div class="ctl2">${can}${noz}</div>${tg}${mob}${cg}${f.svc==='foliar'?folSrcHTML(f):''}</div>`}
 const flyFix=f=>{const o={};(f.lk||[]).forEach(k=>o[k]=f[k]);return o};
-function flyApply(keep){const f=UI.fly;if(!keep)f.lk=[];const V=wxVerdict(flyWx(),advCtx());const p=V.a||flyAdj(f.crop,f.svc,f.can,f.stg,flyWx(),f.tgt,flyFix(f),f.mob);f.manual=false;f.tgt=p.tgt||f.tgt;if(p.S.spread)return p;['h','sw','v','w','d'].forEach(k=>{if(!(f.lk||[]).includes(k)&&p[k]!=null)f[k]=p[k]});return p}
+function flyApply(keep){const f=UI.fly;if(!keep)f.lk=[];const V=wxVerdict(flyWx(),advCtx());const p=V.a||flyAdj(f.crop,f.svc,f.can,f.stg,flyWx(),f.tgt,flyFix(f),f.mob,{drift:driftTank()});f.manual=false;f.tgt=p.tgt||f.tgt;if(p.S.spread)return p;['h','sw','v','w','d'].forEach(k=>{if(!(f.lk||[]).includes(k)&&p[k]!=null)f[k]=p[k]});return p}
 Object.assign(ACT,{
  flyCrop:a=>{const A=UI.adv||(UI.adv=defaultAdv());if(A.plotId&&cropOf(plotById(A.plotId))!==a.dataset.c){toast('พืชกำหนดตามแปลงที่เลือก — ล้างช่องแปลงก่อนถ้าจะเปลี่ยนพืช');return}A.crop=a.dataset.c;A.stage='';A._stageTouched=false;A.aiText='';render()},
  flyTgt:a=>{const f=flyState();f.tgt=a.dataset.t;flyApply(true);render()},
@@ -6850,7 +6957,7 @@ Object.assign(ACT,{
  goFly:()=>{closeModal();UI.advTab='fly';go('advisor');setTimeout(()=>$('.atabs')?.scrollIntoView({behavior:'smooth',block:'start'}),120)},
  jfCan:a=>{F.can=a.dataset.k;updateJobComputed()},
  jfWindH:a=>{F.wx.windH=a.dataset.h==='fly'?'fly':'10';document.querySelectorAll('[data-act=jfWindH]').forEach(b=>b.classList.toggle('on',b.dataset.h===F.wx.windH));updateJobComputed()},
- jfFly:a=>{if(a&&a.dataset&&a.dataset.free)UI.jfLk=[];const cr=FLY[F.crop]?F.crop:'other';const p=flyAdj(cr,F.service||'spray',jobCan(F),stageGroup(cr,F.stage),jobWx(F),tgtFromChems(F),jfFix(),mobFromChems(F),{also:flyAlsoJob(F,tgtFromChems(F)),uvS:uvSensJob(F)});if(p.S.spread){F.flyH=3;F.swath=6;F.speed=6}else{F.flyH=p.h;F.swath=p.sw;F.speed=p.v;F.drop=p.d;F.waterRate=p.w}renderJobForm();toast('ใส่ค่าแนะนำสำหรับ'+p.P.n+'แล้ว — ปรับตามหน้างานได้','ok')}
+ jfFly:a=>{if(a&&a.dataset&&a.dataset.free)UI.jfLk=[];const cr=FLY[F.crop]?F.crop:'other';const p=flyAdj(cr,F.service||'spray',jobCan(F),stageGroup(cr,F.stage),jobWx(F),tgtFromChems(F),jfFix(),mobFromChems(F),{drift:driftJob(F),also:flyAlsoJob(F,tgtFromChems(F)),uvS:uvSensJob(F)});if(p.S.spread){F.flyH=3;F.swath=6;F.speed=6}else{F.flyH=p.h;F.swath=p.sw;F.speed=p.v;F.drop=p.d;F.waterRate=p.w}renderJobForm();toast('ใส่ค่าแนะนำสำหรับ'+p.P.n+'แล้ว — ปรับตามหน้างานได้','ok')}
 });
 const FLY_U={h:'ม.',sw:'ม.',v:'ม./วิ.',w:'ล.',d:'µm',wind:''};
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fly&&UI.fly){const f=UI.fly,k=t.dataset.fly;f[k]=k==='v'&&SU()==='kmh'?Math.round(+t.value/3.6*100)/100:+t.value;f.touched=true;
@@ -8462,7 +8569,7 @@ function benAdv(f,wx,o={}){const F2={...f,...(o.f||{})},W2={...wx,...(o.wx||{})}
  const bio=bioOf({crop:F2.crop,stg:F2.stg,env,d:F2.d,tgt,mob:F2.mob||(md.T&&md.T.mob),srcs:o.srcs||F2.fsrc,hasAdj:forms.includes('ADJ'),R:o.t0!=null?rhModel(envOf(wx)):null,t0:o.t0});
  return sprayBenefit(md,{mix,burn,water,bio})}
 function advTips(f,wx,b,bio,md){const tk=md.T.key||f.tgt||defTgt(f.svc),forms=f.forms||[],pf=Object.fromEntries(b.parts.map(p=>[p[2]||'',p[1]]));
- let alt=null;if((pf.dose??1)<0.9&&!(f.lk||[]).length){const cg=CG();try{localStorage.setItem('covGoal','max');const a=flyAdj(f.crop,f.svc,f.can,f.stg,wx,f.tgt,{},f.mob,{also:flyAlsoTank(f)});if(!a.S.spread&&(Math.abs(a.w-f.w)>0.4||Math.abs(a.v-f.v)>0.2))alt=a}catch(e){}finally{try{localStorage.setItem('covGoal',cg)}catch(e){}}}
+ let alt=null;if((pf.dose??1)<0.9&&!(f.lk||[]).length){const cg=CG();try{localStorage.setItem('covGoal','max');const a=flyAdj(f.crop,f.svc,f.can,f.stg,wx,f.tgt,{},f.mob,{also:flyAlsoTank(f),drift:driftTank()});if(!a.S.spread&&(Math.abs(a.w-f.w)>0.4||Math.abs(a.v-f.v)>0.2))alt=a}catch(e){}finally{try{localStorage.setItem('covGoal',cg)}catch(e){}}}
  return benefitTips(o=>benAdv(f,wx,o),b.tot,{tk,bio,hasAdj:forms.includes('ADJ'),d:f.d,env:envOf(wx),wx,alt,burnF:pf.burn??1,w:f.w,water:f.water||'tap'})}
 
 /* ========== ส่วนที่ 15 (v2): วัสดุที่มี ↔ พื้นที่ · เมล็ดแห้ง→เปียก · น้ำหนักต่อเที่ยว · บันทึกคุมคุณภาพ (QC) ระหว่างหว่าน ==========
