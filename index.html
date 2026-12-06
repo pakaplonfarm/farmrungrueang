@@ -2003,7 +2003,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v99';
+const APP_VER='v100';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -6109,9 +6109,10 @@ function sprayGate(env,o={}){const R=[];let lv='ok';const add=(l,t,k)=>{R.push([
    else add('warn',`${wt} — DJI แนะนำต่ำกว่า ${wLim(L.warn)} สำหรับยาที่ปลิวง่ายหรือเป็นพิษต่อพืชข้างเคียง (ลมสูงสุดที่บินพ่นได้ 6 ม./วิ.) แอปปรับค่าบินให้แล้ว`,'ลมค่อนข้างแรง')}
   else if(env.gust)add('warn',`💨 ${wt} — ละอองเล็กปลิวตามช่วงกระโชก แอปเพิ่มขนาดละอองให้แล้ว`,'ลมกระโชก');
   if(env.invRisk){const tt=x=>{const m=Math.round(x*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-   if(o.herb&&o.pre)add('warn',`🌙 ยาคุม: ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน (10 ม. ${windTxt(env.w10)}) เสี่ยงอากาศผกผัน — ยาคุมใช้ละอองใหญ่ ≥300 µm บินต่ำลงผิวดิน/น้ำจึงปลิวน้อย แต่ให้เว้นห่างพืชข้างเคียง หรือพ่นหลัง ${tt(env.sunT.rise+1)} น.`,'เสี่ยงอากาศผกผัน');
-   else if(o.herb)add('bad',`🌙 ยาหญ้า: ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน (10 ม. ${windTxt(env.w10)}) เสี่ยงอากาศผกผัน ละอองลอยไปไกลหลายร้อยเมตร โดนพืชข้างเคียงเสียหายถาวร — พ่นหลัง ${tt(env.sunT.rise+1)} ถึงก่อน ${tt(env.sunT.set-1)} น.`,'เสี่ยงอากาศผกผัน');
-   else add('warn',`🌙 ช่วงใกล้ค่ำ–เช้ามืด (ตะวันตก ~${tt(env.sunT.set)} ขึ้น ~${tt(env.sunT.rise)} น.) ลมอ่อน (10 ม. ${windTxt(env.w10)})${env.stab==='inv'||env.stab==='stable'?' อุณหภูมิ 80 ม. บอกว่าอากาศนิ่งเป็นชั้น':' ฟ้าโปร่ง'} — เสี่ยงอากาศผกผัน ละอองเล็กลอยค้างแล้วไหลไปไกล${env.wind<2?' แอปใช้ละออง ≥200 µm ให้แล้ว':' ใช้ละอองไม่เล็กกว่าที่แอปตั้ง'} · เว้นห่างบ้าน แหล่งน้ำ รังผึ้ง พืชอื่น หรือรอพ่นหลัง ${tt(env.sunT.rise+1)} น.`,'เสี่ยงอากาศผกผัน')}
+   if(o.herb&&o.pre)add('warn',`🌙 ยาคุม: ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน (10 ม. ${windTxt(env.w10)}) เสี่ยงอากาศผกผัน — ยาคุมใช้ละอองใหญ่ ≥300 µm บินต่ำลงผิวดิน/น้ำจึงปลิวน้อย แต่ให้เว้นห่างพืชข้างเคียง หรือพ่นหลัง ${tt(env.sunT.rise+1)} น. · ถ้าลมที่ 10 ม. แรงขึ้นถึง ~${windTxt(3)} อากาศจะถูกคลุกจนไม่เป็นชั้น พ่นได้`,'เสี่ยงอากาศผกผัน');
+   else if(o.herb)add('bad',`🌙 ยาหญ้า: ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน (10 ม. ${windTxt(env.w10)}) เสี่ยงอากาศผกผัน ละอองลอยไปไกลหลายร้อยเมตร โดนพืชข้างเคียงเสียหายถาวร — พ่นหลัง ${tt(env.sunT.rise+1)} ถึงก่อน ${tt(env.sunT.set-1)} น. · ถ้าลมที่ 10 ม. แรงขึ้นถึง ~${windTxt(3)} อากาศจะถูกคลุกจนไม่เป็นชั้น พ่นได้`,'เสี่ยงอากาศผกผัน');
+   else add('warn',`🌙 ช่วงใกล้ค่ำ–เช้ามืด (ตะวันตก ~${tt(env.sunT.set)} ขึ้น ~${tt(env.sunT.rise)} น.) ลมอ่อน (10 ม. ${windTxt(env.w10)})${env.stab==='inv'||env.stab==='stable'?' อุณหภูมิ 80 ม. บอกว่าอากาศนิ่งเป็นชั้น':' ฟ้าโปร่ง'} — เสี่ยงอากาศผกผัน ละอองเล็กลอยค้างแล้วไหลไปไกล${env.wind<2?' แอปใช้ละออง ≥200 µm ให้แล้ว':' ใช้ละอองไม่เล็กกว่าที่แอปตั้ง'} · เว้นห่างบ้าน แหล่งน้ำ รังผึ้ง พืชอื่น หรือรอพ่นหลัง ${tt(env.sunT.rise+1)} น. · ถ้าลมที่ 10 ม. แรงขึ้นถึง ~${windTxt(3)} อากาศจะถูกคลุกจนไม่เป็นชั้น พ่นได้`,'เสี่ยงอากาศผกผัน')}
+  else if(env.duskDawn&&!env.inv&&env.windSrc==='num'&&env.w10!=null&&env.w10>=3&&!(w>L.warn))add('info',`🌙 ช่วงค่ำ–เช้ามืด แต่ลมที่ 10 ม. ${windTxt(env.w10)} แรงพอคลุกอากาศ ไม่เกิดชั้นผกผัน จึงพ่นได้ — ลมกลางคืนมักอ่อนลงเรื่อยๆ ถ้าลดต่ำกว่า ~${windTxt(3)} ให้กดดึงอากาศใหม่ หรือหยุดพ่นแปลงที่ติดบ้าน แหล่งน้ำ พืชอื่น`,'กลางคืน ลมพอ');
   if(env.gustH!=null&&!(w>L.stop)){if(env.gustH>6)add('bad',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} เกินที่ T55 ทนได้ (6 ม./วิ. ตามสเปก DJI) — เครื่องเสียการทรงตัว ละอองช่วงกระโชกปลิวออกนอกแปลง`,'กระโชกเกินเครื่อง');
    else if(env.gustH>L.stop)add('warn',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} — ช่วงกระโชกละอองปลิวไกล เว้นขอบแปลงด้านใต้ลม แอปเพิ่มขนาดละอองให้แล้ว`,'ลมกระโชกแรง')}
   if(!env.invRisk&&env.wind!=null&&env.wind<0.5&&!env.inv&&env.sun<0.3)add('warn',`ลมนิ่งช่วงแดดอ่อน ${windTxt(env.wind)} — อาจเกิดอากาศผกผัน ละอองเล็กลอยค้างแล้วไปไกล แอปใช้ละออง ≥200 µm ให้แล้ว`,'ลมนิ่ง')}
@@ -6510,7 +6511,7 @@ function envOf(wx){wx=wx||{};const c=wx.cond||[];const has=x=>x!==''&&x!=null&&!
  if(T!=null){/* ผิวใบรับแดดร้อนกว่าอากาศ · ลมช่วยระบายร้อน · พืชขาดน้ำปิดปากใบ คายน้ำน้อย ร้อนขึ้นอีก · ใบเปียกเย็นลง */
   TL=T+rad*0.006/(1+0.35*(wind0??1.5))*(c.includes('dry')?1.4:1)-(wetLeaf?0.8:0);
   vpdL=Math.max(0.05,esat(TL)-esat(T)*(rh??65)/100);if(rh!=null)dt=deltaT(T,rh,Pk)}
- return {c,sun,sunSrc,rad,wind:wind0,windE,windSrc,gust,inv,invRisk,sunT:stt,thermal,dMul,T,rh,TL,vpdL,dt,dtE:dt==null?null:dt+1.5*sun,wetLeaf,
+ return {c,sun,sunSrc,rad,wind:wind0,windE,windSrc,gust,inv,invRisk,duskDawn,sunT:stt,thermal,dMul,T,rh,TL,vpdL,dt,dtE:dt==null?null:dt+1.5*sun,wetLeaf,
   rainNow:c.includes('rainNow'),rainSoon:c.includes('rainSoon'),drought:c.includes('dry'),cool:c.includes('cool')||(T!=null&&T<20),dust:c.includes('dust'),
   ret:(wetLeaf?0.85:1)*(c.includes('dust')?0.95:1),
   wRef,w10,kz,kz0,atFly,crop,Hc:cropHc(crop,wx.stg||''),gRef,gustH,sig,P:Pk,rho,mu,airF,Td,DA,dTz,stab,dew,leafCool,cl,vis,fog,uv,uvSrc:uvD!=null?'data':'est',cape,pop,wetHist:isWet(wx.wetHist)}}
