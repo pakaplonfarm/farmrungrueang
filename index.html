@@ -1925,6 +1925,10 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .mx-m small.w{color:#B45309;font-weight:600}
 .mx-a{font-family:var(--fd);font-size:19px;font-weight:700;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
 .mx-a i{font-style:normal;font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.mx-ab{background:none;border:0;padding:2px 0 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;-webkit-tap-highlight-color:transparent}.mx-ab small{font-family:inherit;font-size:11.5px;font-weight:600;color:var(--brand,#16a34a)}.mx-ab.fx small{color:#b7791f}.mx-ab:active{opacity:.6}
+.mx-hint{margin:2px 0 8px}.tm-fx{margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(229,166,46,.12);font-size:13px}
+.tma-c{display:flex;align-items:center;gap:8px}.tma-b{min-width:52px;min-height:48px;font-size:24px;justify-content:center}.tma-c input{flex:1;min-width:0;text-align:center;font-size:24px;font-weight:700;padding:8px}.tma-u{font-weight:600;color:var(--muted)}
+.tma-g{margin:6px 0 10px}.tma-g b.bad{color:#c0392b}.tma-l{display:flex;flex-direction:column;gap:6px}.tma-r{display:grid;grid-template-columns:1fr auto 16px;gap:8px;align-items:baseline;font-size:14px;padding:6px 8px;border-radius:8px;background:var(--bg2,#f4f6f8)}.tma-r.me{outline:2px solid rgba(229,166,46,.5)}.tma-r b{font-variant-numeric:tabular-nums;white-space:nowrap}.tma-r s{color:var(--muted);font-weight:500}.tma-r em{font-style:normal;font-size:11px}.tma-r em.up{color:#16a34a}.tma-r em.dn{color:#b7791f}
 .mx-r.water{background:#EEF6FC}.mx-r.water .mx-n{border-color:#BBDCF2;color:#0369A1}
 .mx-r.end{background:none;padding:8px 12px 2px}.mx-r.end .mx-n{border-style:dashed}
 .tm-no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--brand-l);color:var(--brand-d);font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px;font-variant-numeric:tabular-nums}
@@ -2009,7 +2013,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v103';
+const APP_VER='v105';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3840,7 +3844,7 @@ function updateLineInfo(i){
  const qtyEl=$(`[data-l="${i}"][data-k="qty"]`);if(qtyEl&&!l.qty&&rate&&num(F.area))qtyEl.placeholder=fmt(rate*num(F.area),1)+' '+l.unit;
 }
 const JF_K={flyH:'h',swath:'sw',speed:'v',waterRate:'w',drop:'d'};
-function jfLock(k,val){let L=(UI.jfLk||[]).filter(x=>x!==k);if(String(val).trim()!==''){L.push(k);if(L.length>2)L.shift()}UI.jfLk=L}
+function jfLock(k,val){let L=(UI.jfLk||[]).filter(x=>x!==k);if(String(val).trim()!==''){L.push(k);}UI.jfLk=L}
 function jfFix(){const o={};(UI.jfLk||[]).forEach(k=>{if(num(F[k]))o[JF_K[k]]=num(F[k])});return o}
 function jfFlyLive(){const el=$('#jf-fly');if(!el||!F)return;const cr=FLY[F.crop]?F.crop:'other';const stg=stageGroup(cr,F.stage);const wx=F.wx||{};
  const jcan=jobCan(F),jw=jobWx(F),jD=driftJob(F),a=flyAdj(cr,F.service||'spray',jcan,stg,jw,tgtFromChems(F),jfFix(),mobFromChems(F),{also:flyAlsoJob(F,tgtFromChems(F)),uvS:uvSensJob(F),drift:jD});
@@ -4231,6 +4235,40 @@ function tmCalc(p,X){
  const lab=`${qf(o.L1,u)}${o.L2>o.L1?'–'+qf(o.L2,u):''}/ไร่`;
  o.why=(per[2]?`ฉลากช่องโดรน ${pLabel(p)} × น้ำ ${fmt(X.w,1)} ล./ไร่ ÷ ${per[1]} = ${lab} (ไม่คูณตัวคูณ)`:per[1]?`ฉลาก ${pLabel(p)} × ${fmt(f,1)} = ${lab}`:`ฉลากบอกต่อไร่ ${lab}`)+(o.cap?` · น้ำ ${fmt(X.w,1)} ล./ไร่ เข้มได้ไม่เกิน ${capf(o.cap)}%${X.wf<0.999?` (${capf(o.cap/X.wf)}% × อากาศ ${fmt(X.wf,2)})`:''} = ${qf(o.capRai,u)}/ไร่`:'')+(K.pest?' · ยาไม่เช็ก % แต่ห้ามเกินฉลาก':'');
  return o}
+/* ---------- ปรับปริมาณปุ๋ยเอง (v105) ----------
+ ตั้งปริมาณต่อถังของปุ๋ยตัวหนึ่ง → เก็บเป็นความเข้มต่อลิตรน้ำผสม (it.c) → ตัวนี้ใช้ตามที่ตั้ง ปุ๋ยตัวอื่นแบ่งค่าเกลือที่เหลือด้วยกติกาเดิม
+ ดูผลสดก่อนกดใช้: ปริมาณใหม่ของทุกตัว และค่าเกลือรวมเทียบเพดาน */
+function tmAmtOpen(id,vol){const X0=tmCtx(),V=vol>0?vol:X0.tank,X={...X0,tank:V},M=tmMix(X),o=M.nut.find(x=>x.p.id===id);if(!o)return;
+ const big=o.tUse>=1000,f=big?1000:1,uL=o.u==='cc'?(big?'ล.':'ซีซี'):(big?'กก.':'ก.'),v0=o.tUse/f;
+ const s10=Math.pow(10,Math.floor(Math.log10(Math.max(v0,big?0.1:1)))),step=Math.max(big?0.01:1,s10/10);
+ const capT=o.capRai&&isFinite(o.capRai)?o.capRai*o.rpt/f:0,labT=(o.dose==='max'?o.L2:o.L1)*o.rpt/f;
+ const mx=Math.max(step*10,Math.ceil(Math.max(v0*2,labT*1.2,capT*1.2)/step)*step);
+ UI.tmA={id,vol:V,f,uL,step,mx,v:v0,before:M.nut.map(x=>({id:x.p.id,t:x.tUse,u:x.u})),hi0:M.hi};
+ const dg=step<0.1?2:step<1?1:0;
+ openModal(`<div class="sh-h"><b>ปรับปริมาณ ${esc(pNm(o.p))}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b">
+  <div class="tiny muted" style="margin-bottom:10px">ต่อถัง ${fmt(V,1)} ล. · ปุ๋ยตัวอื่นในถังจะปรับตามค่าเกลือที่เหลือให้เอง</div>
+  <div class="tma-c"><button class="btn tma-b" data-act="tmAmtStep" data-d="-1" aria-label="ลด">−</button><input id="tma-v" data-tma="v" inputmode="decimal" value="${fmt(v0,dg).replace(/,/g,'')}" aria-label="ปริมาณต่อถัง"><span class="tma-u">${uL}</span><button class="btn tma-b" data-act="tmAmtStep" data-d="1" aria-label="เพิ่ม">+</button></div>
+  <input type="range" id="tma-s" data-tma="s" min="0" max="${mx}" step="${step}" value="${v0}" aria-label="ปริมาณต่อถัง" style="width:100%;margin:10px 0 4px;accent-color:var(--brand,#16a34a)">
+  <div id="tma-pv">${tmAmtPv()}</div></div>
+  <div class="sh-f">${o.fixd?'<button class="btn" data-act="tmAmtReset">คืนค่าแนะนำ</button>':''}<button class="btn primary" data-act="tmAmtSave" style="flex:1;justify-content:center">ใช้ปริมาณนี้</button></div>`,true)}
+function tmAmtSet(v,from){const T=UI.tmA;if(!T)return;T.v=Math.max(0,v);const dg=T.step<0.1?2:T.step<1?1:0;
+ const i=$('#tma-v');if(i&&from!=='v')i.value=fmt(T.v,dg).replace(/,/g,'');const s=$('#tma-s');if(s&&from!=='s'){if(T.v>num(s.max))s.max=String(T.v);s.value=T.v}
+ const pv=$('#tma-pv');if(pv)pv.innerHTML=tmAmtPv()}
+function tmAmtPv(){const T=UI.tmA;if(!T)return '';const st=tmState(),it=st.items.find(x=>x.id===T.id);if(!it)return '';
+ const X={...tmCtx(),tank:T.vol},old=it.c;it.c=T.v*T.f/T.vol;let M;try{M=tmMix(X)}finally{if(old==null)delete it.c;else it.c=old}
+ const B=Object.fromEntries(T.before.map(b=>[b.id,b]));
+ const rows=M.nut.map(o=>{const b=B[o.p.id],t0=b?b.t:0,d=o.tUse-t0,me=o.p.id===T.id,ch=Math.abs(d)>Math.max(0.5,t0*0.005);
+  return `<div class="tma-r${me?' me':''}"><span>${me||o.fixd?'🔒 ':''}${esc(pNm(o.p))}</span><b>${ch?`<s>${qf(t0,o.u)}</s> → `:''}${qf(o.tUse,o.u)}</b>${ch?`<em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}</em>`:'<em></em>'}</div>`}).join('');
+ const me=M.nut.find(o=>o.p.id===T.id),hp=Math.round((M.hi||0)*100),lab=me?(me.dose==='max'?me.L2:me.L1):0,W=[];
+ if(M.hi>1.001)W.push(`ค่าเกลือรวมเกินเพดาน ${hp}% — เสี่ยงใบไหม้ ลดตัวนี้ลง หรือเพิ่มน้ำต่อไร่`);
+ if(me&&me.cap&&me.pct>me.cap*1.001)W.push(`${esc(pNm(me.p))} เข้ม ${pctf(me.pct)} เกินเพดานของตัวเอง ${capf(me.cap)}%`);
+ if(me&&lab>0&&me.use>(me.L2||lab)*1.001)W.push(`เกินอัตราสูงสุดบนฉลาก (${qf(me.L2||lab,me.u)}/ไร่)`);
+ const zero=M.nut.filter(o=>o.p.id!==T.id&&!o.fixd&&o.use<=1e-9).map(o=>pNm(o.p));
+ if(zero.length)W.push(`ไม่เหลือค่าเกลือให้ ${zero.map(esc).join(', ')} — ตัวนั้นจะไม่ได้ใส่`);
+ return `<div class="tma-g"><div class="row between"><span class="small">ค่าเกลือรวม</span><b class="${M.hi>1.001?'bad':''}">${hp}% ของเพดาน</b></div><div class="tm-bar"><i style="width:${Math.min(100,hp)}%" class="${M.hi>1.001?'bad':M.hi>0.85?'hi':''}"></i></div></div>
+  <div class="tma-l">${rows}</div>${me?`<div class="tiny muted" style="margin-top:6px">ตัวนี้: ${qf(me.use,me.u)}/ไร่ · ${lab>0?Math.round(me.use/lab*100)+'% ของฉลาก':''} · เข้ม ${pctf(me.pct)}</div>`:''}
+  ${W.map(t=>`<div class="note warn small" style="margin-top:8px">${t}</div>`).join('')}`}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tma||!UI.tmA)return;const v=num(t.value);if(t.dataset.tma==='v'&&String(t.value).trim()==='')return;tmAmtSet(v,t.dataset.tma)});
 /* ---------- สถานะถังผสม (เก็บในเครื่อง) ---------- */
 var TM=null;
 function tmState(){if(!TM){try{TM=JSON.parse(localStorage.getItem('tankMix')||'null')}catch(e){}if(!TM||!Array.isArray(TM.items))TM={items:[],mult:0,sens:null,area:'',water:'',mixV:0}}TM.items=TM.items.filter(it=>S.products.some(p=>p.id===it.id));return TM}
@@ -4361,16 +4399,24 @@ function wfill(v){const s=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]);let B=1,T=I
 function osmCapOf(L,sens,wf){const sl=L.filter(x=>x.salt);let c=(sens?1:2)*(wf>0?wf:1);if(sl.length===1&&sl[0].cap>c)c=sl[0].cap;return c}
 function elGroups(L){const m={};L.forEach(x=>{if(x.cap&&x.els.length)(m[x.els[0]]=m[x.els[0]]||[]).push(x)});return Object.values(m)}
 /* L: [{cap,salt,w,els,pct}] pct = ความเข้มตามฉลากที่น้ำตอนนี้ → เติม pctA (ใส่ได้จริง) และ why (own · el · osm) */
+/* x.fix = ผู้ใช้ตั้งปริมาณเอง (v105): ใช้ตามที่ตั้ง ไม่ลด แล้วกันงบเพดานธาตุ/ค่าเกลือส่วนนั้นไว้ก่อน ตัวที่เหลือแบ่งงบที่เหลือด้วยกติกาเดิม
+   ไม่มีตัวไหน fix = ผลเท่าเดิมทุกหลัก (งบที่เหลือ = 1) */
 function budAlloc(L,sens,wf){const oc=osmCapOf(L,sens,wf);
- L.forEach(x=>{x.pctA=x.cap?Math.min(x.pct,x.cap):x.pct;x.why=x.pctA<x.pct-1e-12?'own':''});
- const G=elGroups(L);G.forEach(g=>{if(g.length<2)return;const tu=g.map(x=>x.pctA/x.cap);if(tu.reduce((a,b)=>a+b,0)>1+1e-9){const t=wfill(tu);g.forEach((x,i)=>{const np=t[i]*x.cap;if(np<x.pctA-1e-12){x.pctA=np;x.why='el'}})}});
- const os=L.map(x=>x.w*x.pctA/oc);if(os.reduce((a,b)=>a+b,0)>1+1e-9){L.forEach(x=>{x.pEl=x.pctA});const pw=L.map(x=>x.wt!=null?x.wt:1),t=new Set(pw.map(priTier)).size>1?wfillT(os,pw):wfill(os);if(t!==os){L.fs=t.fs;const mt=Math.max(...pw.map(priTier));L.forEach((x,i)=>{x.tier=priTier(pw[i]);x.top=x.tier===mt})}L.forEach((x,i)=>{if(!x.w)return;const np=t[i]*oc/x.w;if(np<x.pctA-1e-12){x.pctA=np;x.why='osm'}})}
- return {oc,G}}
+ L.forEach(x=>{x.pctA=x.fix?x.pct:(x.cap?Math.min(x.pct,x.cap):x.pct);x.why=!x.fix&&x.pctA<x.pct-1e-12?'own':''});
+ const G=elGroups(L);G.forEach(g=>{if(g.length<2)return;const fr=g.filter(x=>!x.fix);if(!fr.length)return;const av=Math.max(0,1-g.filter(x=>x.fix).reduce((a,x)=>a+x.pctA/x.cap,0)),tu=fr.map(x=>x.pctA/x.cap);
+  if(tu.reduce((a,b)=>a+b,0)>av+1e-9){const t=av>1e-12?wfill(tu.map(v=>v/av)).map(v=>v*av):tu.map(()=>0);fr.forEach((x,i)=>{const np=t[i]*x.cap;if(np<x.pctA-1e-12){x.pctA=np;x.why='el'}})}});
+ const fr=L.filter(x=>!x.fix),fo=L.filter(x=>x.fix).reduce((a,x)=>a+x.w*x.pctA/oc,0),R=Math.max(0,1-fo),os=fr.map(x=>x.w*x.pctA/oc);
+ if(fr.length&&os.reduce((a,b)=>a+b,0)>R+1e-9){fr.forEach(x=>{x.pEl=x.pctA});const pw=fr.map(x=>x.wt!=null?x.wt:1);let t;
+  if(R<=1e-12)t=os.map(()=>0);else{const tt=new Set(pw.map(priTier)).size>1?wfillT(os.map(v=>v/R),pw):wfill(os.map(v=>v/R));L.fs=tt.fs;t=tt.map(v=>v*R)}
+  const mt=Math.max(...pw.map(priTier));fr.forEach((x,i)=>{x.tier=priTier(pw[i]);x.top=x.tier===mt});
+  fr.forEach((x,i)=>{if(!x.w)return;const np=t[i]*oc/x.w;if(np<x.pctA-1e-12){x.pctA=np;x.why='osm'}})}
+ return {oc,G,fo}}
 /* น้ำต่อไร่ที่ทำให้ทุกตัวในชุด L ใส่เต็มฉลากได้ (ความเข้มแปรผกผันกับน้ำต่อไร่) — L.pct คือความเข้มที่น้ำ w */
-function budNeedW(L,w,sens,wf){if(!L.length||!w)return 0;const oc=osmCapOf(L,sens,wf);let n=0;
- L.forEach(x=>{if(x.cap)n=Math.max(n,w*x.pct/x.cap)});
- elGroups(L).forEach(g=>{n=Math.max(n,w*g.reduce((a,x)=>a+x.pct/x.cap,0))});
- return Math.max(n,w*L.reduce((a,x)=>a+x.w*x.pct,0)/oc)}
+function budNeedW(L,w,sens,wf){if(!L.length||!w)return 0;const oc=osmCapOf(L,sens,wf);let n=0;const fr=L.filter(x=>!x.fix);if(!fr.length)return 0;
+ fr.forEach(x=>{if(x.cap)n=Math.max(n,w*x.pct/x.cap)});
+ elGroups(L).forEach(g=>{const fu=g.filter(x=>x.fix).reduce((a,x)=>a+x.pct/x.cap,0),sm=g.filter(x=>!x.fix).reduce((a,x)=>a+x.pct/x.cap,0);if(sm>0&&fu<1)n=Math.max(n,w*sm/(1-fu))});
+ const Fo=L.filter(x=>x.fix).reduce((a,x)=>a+x.w*x.pct,0);
+ return Fo<oc?Math.max(n,w*fr.reduce((a,x)=>a+x.w*x.pct,0)/(oc-Fo)):n}
 /* น้ำที่โดรนพ่นได้จริงต่อพืช: ช่วงแนะนำ FLY[crop].w และสูงสุด = ปลายบน × 1.5 (เพดานเดียวกับแท็บตั้งค่าบินโหมด “ทั่วสุด”)
    แอปจะไม่เสนอให้ตั้งน้ำเกินค่านี้ — อัตรา “ต่อน้ำ 20 ลิตร” บนฉลากคิดจากเครื่องพ่นน้ำมาก (~200 ล./ไร่ สำหรับไม้ผล)
    ถ้าจะใส่ปุ๋ยทางใบให้ได้ปริมาณต่อไร่เท่านั้นด้วยน้ำโดรน ความเข้มจะสูงจนใบไหม้ จึงลดอัตราแทนการเพิ่มน้ำ
@@ -4398,14 +4444,16 @@ function tmWNote(M,X){const cW=M.cov&&M.cov.wNeed>X.w*1.1&&M.cov.wNeed<=60?M.cov
   <div style="margin-top:6px">✅ แอปลดอัตราปุ๋ยให้พอดีน้ำ ${fmt(X.w,1)} ล./ไร่แล้ว — ผสมตามช่อง “แนะนำ” ได้เลย${pr?` (ได้ปุ๋ย${pr})`:''}</div>
   <div class="tiny" style="margin-top:6px">ทำไมไม่ครบฉลาก: ฉลาก “ต่อน้ำ 20 ลิตร” คิดจากเครื่องพ่นน้ำมาก (×${X.mult} ≈ ${X.mult*20} ล./ไร่) ถ้าอัดปริมาณเท่านั้นลงน้ำโดรน ความเข้มสูงจนใบไหม้ · ปุ๋ยทางใบให้ธาตุหลักได้ทีละน้อยอยู่แล้ว จึงเป็นตัวเสริม — N P K ส่วนใหญ่ให้ทางดิน ถ้าต้องการทางใบมากขึ้นให้พ่นซ้ำเป็นรอบ ๆ ด้วยอัตรานี้</div></div>${up}</div>`}
 function tmMix(X){const st=tmState();let ppPairs=[];
- const rows=st.items.map(it=>{const p=S.products.find(x=>x.id===it.id);if(!p)return null;const o=tmCalc(p,X);o.dose=it.dose==='max'?'max':'rec';o.use=o.ok?(o.dose==='max'?o.max:o.rec):0;o.tUse=o.use*o.rpt;o.pct=X.w&&!o.K.adj?o.use*o.dens/X.w/10:0;o.pct0=o.pct;return o}).filter(Boolean);
+ const rows=st.items.map(it=>{const p=S.products.find(x=>x.id===it.id);if(!p)return null;const o=tmCalc(p,X);o.dose=it.dose==='max'?'max':'rec';o.fixC=it.c!=null&&isFinite(+it.c)&&+it.c>=0?+it.c:null;o.use=o.ok?(o.dose==='max'?o.max:o.rec):0;o.tUse=o.use*o.rpt;o.pct=X.w&&!o.K.adj?o.use*o.dens/X.w/10:0;o.pct0=o.pct;return o}).filter(Boolean);
  const ok=rows.filter(o=>o.ok);const salts=ok.filter(o=>o.salt);
  /* งบความเข้มแยกตามกลไกที่ทำให้ใบไหม้ (ดู budAlloc): ไม่บวกข้ามกลไก — ใส่จุลธาตุคีเลตเพิ่ม ไม่ทำให้ปุ๋ยหลักถูกลดครึ่ง */
  const nut=ok.filter(o=>o.cap>0&&!o.K.pest&&!o.K.adj);
+ /* ตั้งปริมาณเอง: ความเข้มคงที่ตามที่ตั้ง (ต่อลิตรน้ำผสม) ไม่ว่าถังใหญ่เล็ก */
+ nut.forEach(o=>{o.fixd=o.fixC!=null;if(o.fixd){o.use=o.fixC*X.w;o.tUse=o.fixC*X.tank;o.pct=o.fixC*o.dens/10}});
  const PR=typeof nutPri==='function'?nutPri(X):null;
- const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:pl,wt:o.pri==null?1:o.pri}});
+ const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri}});
  const B=budAlloc(L,X.sens,X.wf);
- L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.pct});
+ L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=x.fix?1:own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.plab});
  const saltCap=B.oc,saltPct=L.reduce((a,x)=>a+x.w*x.pctA,0),saltPct0=L.reduce((a,x)=>a+x.w*x.pct,0),hi=saltCap?saltPct/saltCap:0,hiFull=saltCap?saltPct0/saltCap:0;
  const groups=B.G.filter(g=>g.length>1).map(g=>({el:g[0].els[0],its:g.map(x=>x.o),use:g.reduce((a,x)=>a+x.pctA/x.cap,0),full:g.reduce((a,x)=>a+x.pct/x.cap,0)}));
  const needW=Math.max(0,budNeedW(L,X.w,X.sens,X.wf)),saltNeed=X.w*hiFull,hiNeed=Math.max(0,...groups.map(g=>X.w*g.full));
@@ -4448,7 +4496,7 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  /* ลำดับแบบเป็นกลุ่ม (บอกวิธีครั้งเดียวต่อกลุ่ม) + เลขลำดับของแต่ละสินค้า ใช้ทั้งรายการเทและตารางทั้งแปลง */
  const seq=[],rank={};let no=0;
  const sub=x=>x.o.K.pest?(x.form?fLab(x.form):''):x.o.K.n+(x.form&&!['FOL','FOLS','HUM'].includes(x.form)?' · '+fLab(x.form):'');
- const item=x=>{no++;rank[x.o.p.id]=no;seq.push({t:'item',no,id:x.o.p.id,name:pNm(x.o.p),amt:qf(x.o.tUse,x.o.u),sub:sub(x),warn:x.o.K.pest&&!x.form})};
+ const item=x=>{no++;rank[x.o.p.id]=no;seq.push({t:'item',no,id:x.o.p.id,name:pNm(x.o.p),amt:qf(x.o.tUse,x.o.u),sub:sub(x),warn:x.o.K.pest&&!x.form,ed:x.o.cap>0&&!x.o.K.pest&&!x.o.K.adj,fx:!!x.o.fixd,vol:X.tank})};
  no++;seq.push({t:'water',no,name:`เติมน้ำ ${Math.round(X.tank*0.5)}–${Math.round(X.tank*0.75)} ล.`,sub:'เปิดกวนไว้ อย่าเทยาลงถังเปล่า'});
  if(cond.length){seq.push({t:'group',name:'ปรับสภาพน้ำ',hint:'ใส่ก่อนยาทุกตัว'});cond.forEach(item)}
  let gk=null;
@@ -4463,8 +4511,9 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
 const MXG=[[1.5,'ปุ๋ยเกล็ด/ปุ๋ยผง','ละลายให้ใสหมดก่อนใส่ยา'],[5.5,'ยาผง/เม็ด','ละลายในถังเล็กจนแตกตัวหมดก่อนเท'],[6.2,'ยาน้ำแขวนลอย (SC)','เขย่าขวดก่อนตวง'],
  [6.7,'ยังไม่ระบุสูตร','ระบุสูตรในหน้าแก้สินค้า แอปจะเรียงให้ถูก',1],[7.5,'สารละลายน้ำ (SL)','ใส่ต่อจากยาน้ำแขวนลอย'],[10.5,'สูตรน้ำมัน (EW ME EC)','ใส่ท้ายกลุ่มยา'],[11.2,'ปุ๋ยน้ำ/สารเสริม','ใส่หลังยาทุกตัว เทช้าๆ ขณะกวน'],[99,'ฟูลวิก/ฮิวมิก','ละลายผงในถังเล็กก่อน แล้วเทท้ายสุด ก่อนเติมน้ำจนเต็ม']];
 function tmSeqHTML(O){const A=s=>{const m=String(s).match(/^(.*\S)\s+(\S+)$/);return m?`${m[1]}<i>${m[2]}</i>`:s};
- return `<div class="mx">${O.seq.map(s=>s.t==='group'?`<div class="mx-g${s.warn?' w':''}"><b>${esc(s.name)}</b><span>${esc(s.hint)}</span></div>`
-  :`<div class="mx-r ${s.t}"><span class="mx-n">${s.no}</span><div class="mx-m"><b>${esc(s.name)}</b>${s.warn?'<small class="w">⚠️ ยังไม่ระบุสูตร</small>':s.sub?`<small>${esc(s.sub)}</small>`:''}</div>${s.amt?`<span class="mx-a">${A(s.amt)}</span>`:''}</div>`).join('')}</div>`}
+ const ed=O.seq.filter(s=>s.ed).length;
+ return `${ed>1?'<div class="tiny muted mx-hint">แตะตัวเลขปุ๋ยเพื่อปรับเพิ่ม/ลด ปุ๋ยตัวอื่นจะปรับตามค่าเกลือให้เอง</div>':''}<div class="mx">${O.seq.map(s=>s.t==='group'?`<div class="mx-g${s.warn?' w':''}"><b>${esc(s.name)}</b><span>${esc(s.hint)}</span></div>`
+  :`<div class="mx-r ${s.t}"><span class="mx-n">${s.no}</span><div class="mx-m"><b>${esc(s.name)}</b>${s.warn?'<small class="w">⚠️ ยังไม่ระบุสูตร</small>':s.sub?`<small>${esc(s.sub)}</small>`:''}</div>${s.amt?(s.ed?`<button type="button" class="mx-a mx-ab${s.fx?' fx':''}" data-act="tmAmt" data-id="${s.id}" data-v="${s.vol}" aria-label="ปรับปริมาณ ${esc(s.name)}">${A(s.amt)}<small>${s.fx?'🔒 ตั้งเอง':'✎ ปรับ'}</small></button>`:`<span class="mx-a">${A(s.amt)}</span>`):''}</div>`).join('')}</div>`}
 /* คู่ที่ผสมกันไม่ได้ในถัง (ผังกรมวิชาการเกษตร + การตกตะกอนของปุ๋ย) → id สินค้า → {lv,with:[ชื่อคู่]} ใช้ทำสีแดงที่ชื่อ */
 function tmConflicts(M,X){const C=new Map(),add=(id,lv,nm)=>{if(!id)return;const c=C.get(id)||{lv:'warn',with:[]};if(lv==='bad')c.lv='bad';if(!c.with.includes(nm))c.with.push(nm);C.set(id,c)};
  (M.ppPairs||[]).forEach(x=>{add(x.a,x.lv,x.bn);add(x.b,x.lv,x.an)});
@@ -4521,7 +4570,7 @@ function pKindHint(p){const k=pkOf(p);if(!['secE','micro','bio'].includes(k))ret
 function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const head=`<div class="tm-rh"><i>${K.ic}</i><div><b>${esc(p.name)}</b><div class="tiny muted">${esc(K.n)}${pSub(p)?' · '+esc(pSub(p)):''}${pLabel(p)?' · '+esc(pLabel(p)):''}</div></div><button class="btn ghost sm" data-act="editProd" data-id="${p.id}" aria-label="แก้ไข">แก้</button><button class="btn ghost sm" data-act="tmToggle" data-id="${p.id}" aria-label="เอาออก">✕</button></div>`;
  if(!o.ok)return `<div class="tm-r">${head}<div class="note warn small">ยังไม่มีอัตราข้างกล่อง <button class="lnk" data-act="editProd" data-id="${p.id}">ใส่อัตรา</button></div></div>`;
- const fx=o.f||1;const box=(t,a0,b0,on,extra)=>{const a=a0*fx,b=b0*fx;return `<button type="button" class="tm-q ${on?'on':''}" data-act="tmDose" data-id="${p.id}" data-d="${t==='แนะนำ'?'rec':'max'}"><span>${t}</span><b>${K.adj?qf(b,u)+'<small>/ถัง</small>':qf(a,u)+'<small>/ไร่</small>'}</b><em>${K.adj?'':qf(b,u)+'/ถัง'}</em>${extra||''}</button>`};
+ const fx=o.f||1;const box=(t,a0,b0,on,extra)=>{const a=a0*fx,b=b0*fx;return `<button type="button" class="tm-q ${on&&!o.fixd?'on':''}" data-act="tmDose" data-id="${p.id}" data-d="${t==='แนะนำ'?'rec':'max'}"><span>${t}</span><b>${K.adj?qf(b,u)+'<small>/ถัง</small>':qf(a,u)+'<small>/ไร่</small>'}</b><em>${K.adj?'':qf(b,u)+'/ถัง'}</em>${extra||''}</button>`};
  const cap=o.cap,pr=o.pct,pm=X.w?o.max*o.dens/X.w/10:0;
  const bar=cap?`<div class="tm-bar"><i style="width:${Math.min(100,pr/cap*100)}%" class="${pr>cap*1.001?'bad':pr>cap*0.85?'hi':''}"></i></div><div class="tiny tm-pct">เข้ม ${pctf(pr)} <span class="muted">· เพดาน ${capf(cap)}%${X.wf<0.999?` (×${fmt(X.wf,2)} อากาศ)`:''}${o.osmW?` · ค่าเกลือ${o.osmW===1?'เต็ม':' ×'+fmt(o.osmW,2)}`:''}</span></div>`:'';
  const mb=pMob(p);const st=K.pest?`<div class="tiny muted">ยาไม่เช็ก % ห้ามใส่เกินฉลาก${mb&&MOB[mb].D?` · ${MOB[mb].n} ต้องการละออง ≥${MOB[mb].D} จุด/ตร.ซม. ค่าบินคิดน้ำให้แล้ว`:''}</div>`:K.adj?'':'';
@@ -4530,7 +4579,8 @@ function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const scl=fx<1?`<div class="tiny tm-scl">✓ <b>ลดแล้ว</b> — ใช้ ${qf(o.use,u)}/ไร่ (${Math.round(o.use/lab_*100)}% ของฉลาก): ฉลาก ${qf(lab_,u)}${st1<lab_*0.995?` → เข้มได้ไม่เกิน ${capf(o.cap)}% ที่น้ำ ${fmt(X.w,1)} ล. = ${qf(st1,u)}`:''} → ${o.why2==='el'?`${MICRO_EL[p.el]||SEC_EL[p.el]||'ธาตุ'}ซ้ำกับตัวอื่นในถัง แบ่งเพดานกัน`:(o.tier!=null?(o.top?`ค่าเกลือเต็ม ตัวนี้สำคัญที่สุดในถังช่วงนี้ ได้ก่อนแต่ยังต้องแบ่ง`:o.tier<=1?`ค่าเกลือเต็ม พืชต้องการตัวนี้น้อยช่วงนี้ จึงลดก่อน`:`ค่าเกลือเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน`):`แบ่งค่าเกลือกับตัวอื่นในถัง`)} เหลือ ${qf(o.use,u)} · ${o.why2==='el'?'ธาตุนี้รวมกัน':'ค่าเกลือรวมทั้งถัง'}พอดีเพดาน ไม่เกิน</div>`:'';
  const shortN=!scl&&o.short?`<div class="note warn small">ใส่ตามฉลากต่ำสุด ${qf(o.L1,u)}/ไร่ ต้องใช้น้ำ <b>${fmt(Math.ceil(o.needW*2)/2,1)} ล./ไร่</b> ขึ้นไป${o.needW>wDrone(X.crop).max?' (เกินที่โดรนพ่นได้ — ใช้อัตราที่ลดแล้ว)':''} ตอนนี้ใส่ได้ไม่เกิน ${qf(o.capRai,u)}/ไร่${X.wf<0.999?` <span class="muted">(รวมผลอากาศ ×${fmt(X.wf,2)})</span>`:''}</div>`:'';
  const kh=pKindHint(p)?`<div class="note warn small">${esc(pKindHint(p))} <button class="lnk" data-act="editProd" data-id="${p.id}">แก้ประเภท</button></div>`:'';
- return `<div class="tm-r">${head}${kh}<div class="tm-qs">${box('แนะนำ',o.rec,o.tRec,o.dose==='rec')}${box('ไม่เกิน',o.max,o.tMax,o.dose==='max')}</div>${bar}${typeof pPriLine==='function'&&!K.pest&&!K.adj?pPriLine(o,M_&&M_.PR):''}${st}${scl}${shortN}<div class="tiny muted tm-why">${esc(o.why||'')}</div></div>`}
+ const fxL=o.fixd?`<div class="tm-fx">🔒 ตั้งเอง <b>${qf(o.tUse,u)}</b>/ถัง ${fmt(X.tank,0)} ล. (${qf(o.use,u)}/ไร่ · ${Math.round(o.use/(o.dose==='max'?o.L2:o.L1)*100)}% ของฉลาก) <button class="lnk" data-act="tmAmt" data-id="${p.id}" data-v="${X.tank}">ปรับ</button> <button class="lnk" data-act="tmAmtReset" data-id="${p.id}">คืนค่าแนะนำ</button></div>`:'';
+ return `<div class="tm-r">${head}${kh}${fxL}<div class="tm-qs">${box('แนะนำ',o.rec,o.tRec,o.dose==='rec')}${box('ไม่เกิน',o.max,o.tMax,o.dose==='max')}</div>${bar}${typeof pPriLine==='function'&&!K.pest&&!K.adj?pPriLine(o,M_&&M_.PR):''}${st}${scl}${shortN}<div class="tiny muted tm-why">${esc(o.why||'')}</div></div>`}
 /* แผนเติมถังตามพื้นที่: น้ำรวม = น้ำต่อไร่ × ไร่ → ถังเต็มกี่ถัง + ถังสุดท้ายเท่าไร (ยา/ปุ๋ยต่อถังแปรตามลิตรน้ำในถังนั้น) */
 function tmLoads(X){if(!(X.area>0)||!(X.w>0))return null;const tot=Math.round(X.w*X.area*10)/10;
  /* ถังผสมแยก: ใส่ทั้งแปลงได้ = ผสมครั้งเดียวเท่าที่ใช้ · ไม่พอ = ผสมเต็มถังโดยปัดลงให้ลงตัวกับถังโดรน (ไม่เหลือเศษค้างถัง) + ครั้งสุดท้าย */
@@ -4637,7 +4687,11 @@ Object.assign(ACT,{
  tmPick:()=>{const st=tmState();UI.tmPick=!(UI.tmPick!=null?UI.tmPick:!st.items.length);const y=scY();render();scTo(0,y)},
  tmToggle:a=>{const st=tmState(),id=a.dataset.id;const add=!st.items.some(x=>x.id===id);if(!add)st.items=st.items.filter(x=>x.id!==id);else{st.items.push({id,dose:'rec'});if(UI.tmPick==null)UI.tmPick=true}tmSave();tmSyncFly();const y=scY();render();scTo(0,y);if(a.dataset.toast)toast(add?'ใส่ในถังผสมแล้ว':'เอาออกจากถังแล้ว')},
  tmNewFrom:a=>{const c=CHEMMAP[a.dataset.c];if(!c)return;openProd({id:uid(),name:'',cat:c.cat,kind:({ins:'ins',fun:'fun',her:'her',pgr:'bio',adj:'adj'})[c.cat]||'flake',activeId:c.id,active:c.th,g:c.g,note:''},{toMix:1,isNew:1})},
- tmDose:a=>{const st=tmState(),it=st.items.find(x=>x.id===a.dataset.id);if(it){it.dose=a.dataset.d;tmSave();tmRefresh()}},
+ tmDose:a=>{const st=tmState(),it=st.items.find(x=>x.id===a.dataset.id);if(it){it.dose=a.dataset.d;delete it.c;tmSave();tmRefresh()}},
+ tmAmt:a=>tmAmtOpen(a.dataset.id,num(a.dataset.v)),
+ tmAmtStep:a=>{const T=UI.tmA;if(!T)return;const el=$('#tma-v');const v=Math.max(0,Math.round((num(el&&el.value)+(+a.dataset.d)*T.step)/T.step)*T.step);tmAmtSet(v)},
+ tmAmtSave:()=>{const T=UI.tmA;if(!T)return;const st=tmState(),it=st.items.find(x=>x.id===T.id);if(!it)return;it.c=T.v*T.f/T.vol;tmSave();closeModal();UI.tmA=null;tmRefresh(true);toast('ตั้งปริมาณแล้ว ปุ๋ยตัวอื่นปรับตามค่าเกลือให้แล้ว','ok')},
+ tmAmtReset:a=>{const id=(a&&a.dataset&&a.dataset.id)||(UI.tmA&&UI.tmA.id);const st=tmState(),it=st.items.find(x=>x.id===id);if(it){delete it.c;tmSave()}if(UI.tmA){closeModal();UI.tmA=null}tmRefresh(true);toast('กลับเป็นค่าแนะนำแล้ว')},
  tmMult:a=>{const st=tmState();st.mult=+a.dataset.m||0;tmSave();const y=scY();render();scTo(0,y)},
  tmMultEd:()=>{UI.tmMultEd=!UI.tmMultEd;const y=scY();render();scTo(0,y)},
  tmMixV:a=>{const st=tmState();st.mixV=+a.dataset.v||0;UI.tmMixEd=false;UI.tmLoad=null;tmSave();const y=scY();render();scTo(0,y)},
@@ -4646,7 +4700,7 @@ Object.assign(ACT,{
  tmNew:()=>openProd(null,{toMix:1}),
  tmAll:()=>{const st=tmState();S.products.forEach(p=>{if(!st.items.some(x=>x.id===p.id))st.items.push({id:p.id,dose:'rec'})});tmSave();tmSyncFly();const y=scY();render();scTo(0,y);toast(`ใส่ทั้ง ${st.items.length} รายการลงถังแล้ว`);setTimeout(()=>ACT.tmJump(),120)},
  tmJump:()=>{const e=$('#tm-ana');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},
- tmUseW:a=>{const f=flyState(),w=+a.dataset.w;if(!w)return;f.w=w;f.touched=true;f.lk=(f.lk||[]).filter(x=>x!=='w');f.lk.push('w');if(f.lk.length>2)f.lk.shift();flyApply(true);const y=scY();render();scTo(0,y);toast(`ตั้งน้ำ ${fmt(w,1)} ล./ไร่ แล้ว ค่าบินอื่นคำนวณตามให้`)},
+ tmUseW:a=>{const f=flyState(),w=+a.dataset.w;if(!w)return;f.w=w;f.touched=true;f.lk=(f.lk||[]).filter(x=>x!=='w');f.lk.push('w');flyApply(true);const y=scY();render();scTo(0,y);toast(`ตั้งน้ำ ${fmt(w,1)} ล./ไร่ แล้ว ค่าบินอื่นคำนวณตามให้`)},
  goMix:()=>{closeModal();UI.advTab='mix';go('advisor')}
 });
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='area'){st.area=t.value;tmSave();tmRefresh()}
@@ -6785,7 +6839,7 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  const m=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w,d,wind,dt,v,env});
  const mA=also.map(a=>({tgt:a.tgt,n:a.T.n,D:a.T.D,m:flyModel({co:DR?1:0,crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w,d,wind,dt,v,env})}));
  const fk=Object.keys(fix).filter(k=>has(fix[k])&&!(hAuto&&k==='h'));
- if(fk.length)adj.push(['info',`🔒 ล็อก: ${fk.map(k=>FIX_N[k]+' '+(k==='v'?spd(num(fix[k])):fmt(num(fix[k]),1)+(k==='d'?' µm':k==='w'?' ล.':' ม.'))).join(' · ')} → ค่าอื่นคำนวณใหม่ให้ดีที่สุดตามนี้`]);
+ if(fk.length)adj.push(['info',`🔒 ล็อก: ${fk.map(k=>FIX_N[k]+' '+(k==='v'?spd(num(fix[k])):fmt(num(fix[k]),1)+(k==='d'?' µm':k==='w'?' ล.':' ม.'))).join(' · ')} → ${fk.length>=Object.keys(FIX_N).length?'ล็อกครบทุกค่า ผลด้านล่างคือของชุดนี้ตรงๆ':'ค่าอื่นคำนวณใหม่ให้ดีที่สุดตามนี้'}`]);
  /* กติกาอากาศชุดเดียวกับทุกหน้า (sprayGate): ลมใช้งาน ฝน อากาศผกผัน Delta T ร้อนจัด ใบเปียก */
  const G=sprayGate(env,{herb:isH(tgt),pre:tgt==='herbP',orchard:P.orchard&&h>=3,cropN:P.n,uvS:(_o&&_o.uvS)||'',drift:DR});if(G.stop)stop=true;
  adj.unshift(...G.R.map(x=>x[0]==='low'?['info',x[1],x[2],x[3]]:x));
@@ -6824,12 +6878,12 @@ function flyRecHTML(){return spTxt(flyRecHTML0())}
 function flyRecHTML0(){const f=flyState();const V=wxVerdict(flyWx(),advCtx());if(V.mode==='spread'||!V.a)return '';const a=V.a;
  const lk=f.lk||[],cell=(k,lab,v,u)=>`<div class="hud-c ${lk.includes(k)?'lk':''}${String(v).length>=4?' long':''}"><span>${lab}${lk.includes(k)?' 🔒':''}</span><b>${v}</b><em>${u}</em></div>`;
  const d=djiScene(f.crop,f.stg),crit=a.adj.filter(x=>x[0]==='bad'||x[0]==='warn'),rest=a.adj.filter(x=>x[0]!=='bad'&&x[0]!=='warn'),cov=a.model?Math.round(Math.min(a.model.cov,...(a.alsoM||[]).map(x=>x.m.cov))*100):null,mixL=(a.alsoM||[]).length?`<div class="hud-f">🧪 ถังผสม: คิดให้ได้ทั้ง <b>${esc(FLY_TGT[a.tgt]?FLY_TGT[a.tgt].n:'')}</b> และ <b>${a.alsoM.map(x=>esc(x.n)).join(' · ')}</b> — น้ำและความเร็วนี้ได้ตามเป้าของทุกอย่างในถังพร้อมกัน</div>`:'';
- return `<div class="hud ${a.stop?'stop':''}"><div class="hud-h"><span>${a.stop?VERD_TXT.spray.bad:((a.gate&&a.gate.lv==='warn')||a.stopW?'⚠️ ':'')+(lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>FIX_N[k]).join(' + '):'ค่าบินที่ดีที่สุดตอนนี้')}</span>${lk.length?'<button class="hud-x" data-act="flyReset">ปลดล็อก</button>':''}</div>
+ return `<div class="hud ${a.stop?'stop':''}"><div class="hud-h"><span>${a.stop?VERD_TXT.spray.bad:((a.gate&&a.gate.lv==='warn')||a.stopW?'⚠️ ':'')+(lk.length>=Object.keys(FIX_N).length?'ผลของค่าที่ตั้งเอง (ล็อกครบ '+lk.length+' ค่า)':lk.length>2?'ล็อก '+lk.length+' ค่า · ที่เหลือคำนวณให้ดีที่สุด':lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>FIX_N[k]).join(' + '):'ค่าบินที่ดีที่สุดตอนนี้')}</span>${lk.length?'<button class="hud-x" data-act="flyReset">ปลดล็อก</button>':''}</div>
   <div class="hud-g">${cell('h','สูงจากยอด',fmt(a.h,1),'ม.')}${cell('sw','ระยะร่อง',fmt(a.sw,1),'ม.')}${cell('v','ความเร็ว',spdN(a.v),SU_LAB())}${cell('w','น้ำ',fmt(a.w,1),'ล./ไร่')}${cell('d','ละออง',a.d,'µm')}<div class="hud-c cov"><span>ทั่วทั้งต้น</span><b>${cov==null?'–':cov}</b><em>%</em></div></div>
   ${mixL}<div class="hud-f">📱 ตั้งในแอป DJI: <b>${d[0]}</b></div>${a.stop?'':windHudLine(V,f)}</div>
  ${crit.map(x=>`<div class="fadj ${x[0]}">${esc(x[1])}</div>`).join('')}
  <details class="fold why" ${UI.whyOpen?'open':''} data-tog="why"><summary><span>💡 ทำไมได้ค่านี้</span><em>${rest.length+1} ข้อ</em></summary><div class="fadj info">${esc(d[1])}</div>${rest.map(x=>`<div class="fadj ${x[0]}">${esc(x[1])}</div>`).join('')}</details>`}
-function flySliderSync(skip){const f=UI.fly;['h','sw','v','w','d'].forEach(k=>{if(k===skip)return;const sl=document.querySelector(`[data-fly="${k}"]`);if(sl)sl.value=k==='v'&&SU()==='kmh'?Math.round(f[k]*3.6):f[k];const l=$('#fsl-'+k);if(l)l.textContent=k==='v'?spd(f[k]):fmt(f[k],k==='d'?0:1)+' '+FLY_U[k];const lk=$('#flk-'+k);if(lk)lk.className='flk'+((f.lk||[]).includes(k)?' on':'')})}
+function flySliderSync(skip){const f=UI.fly;['h','sw','v','w','d'].forEach(k=>{const lk0=$('#flk-'+k);if(lk0)lk0.className='flk'+((f.lk||[]).includes(k)?' on':'');if(k===skip)return;const sl=document.querySelector(`[data-fly="${k}"]`);if(sl)sl.value=k==='v'&&SU()==='kmh'?Math.round(f[k]*3.6):f[k];const l=$('#fsl-'+k);if(l)l.textContent=k==='v'?spd(f[k]):fmt(f[k],k==='d'?0:1)+' '+FLY_U[k];const lk=$('#flk-'+k);if(lk)lk.className='flk'+((f.lk||[]).includes(k)?' on':'')})}
 /* ตรึงตำแหน่งจอ: วัดตำแหน่งช่องที่กำลังปรับก่อน/หลังอัปเดต แล้วเลื่อนจอชดเชย (iPhone Safari ไม่มี scroll anchoring ให้) */
 function scrollHost(el){for(let p=el&&el.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight+1)return p}return null}
 function keepPos(el,fn){if(!el||!el.getBoundingClientRect||!document.contains(el)){fn();return}const y0=el.getBoundingClientRect().top;fn();if(!document.contains(el))return;const dy=el.getBoundingClientRect().top-y0;if(Math.abs(dy)>0.5){const h=scrollHost(el);if(h)h.scrollTop+=dy;else window.scrollBy(0,dy)}}
@@ -6866,7 +6920,7 @@ function flyCardHTML0(){
  <div id="fly-rec">${flyRecHTML()}</div>
  <div id="tm-fn">${tmFlyNote()}</div>
  <details class="fold man" ${UI.manOpen?'open':''} data-tog="man"><summary><span>🎚️ ปรับค่าเอง</span><em>${(f.lk||[]).length?'ล็อกอยู่ '+f.lk.length+' ค่า':'เลื่อนแล้วค่าอื่นคำนวณตาม'}</em></summary>
-  <div class="tiny muted" style="margin:0 0 8px">ค่าที่เลื่อนจะถูก 🔒 ล็อก ค่าอื่นคำนวณใหม่ให้ดีที่สุดทันที (ล็อกได้ครั้งละ 2 ค่า)</div>
+  <div class="tiny muted" style="margin:0 0 8px">ค่าที่เลื่อนจะถูก 🔒 ล็อก ค่าอื่นคำนวณใหม่ให้ดีที่สุดทันที · ล็อกได้ทุกค่า ถ้าล็อกครบ 5 ค่าจะเห็น % ทั่วต้นของชุดที่ตั้งเองตรงๆ · ลมเป็นค่าที่ตั้งเอง ระบบไม่ปรับให้ · แตะ 🔒 อีกครั้งเพื่อปลดทีละค่า</div>
   <div class="fsls">${sl('h','ความสูงจากยอดพืช',1.5,12,0.5,'ม.')}${sl('sw','ระยะร่อง',3,11,0.5,'ม.')}${sl('v','ความเร็วบิน',1,10,0.5,'ม./วิ.')}${sl('w','น้ำต่อไร่',1,40,0.5,'ล.')}${sl('d','ขนาดละออง (ตั้งในแอป DJI)',50,500,10,'µm')}<div class="fsl"><div class="fsl-h"><span>ลม${(UI.adv&&UI.adv.windH)==='fly'?'ที่ระดับโดรน':' 10 ม. (พยากรณ์)'}</span><b id="fsl-wind">${windTxt(f.wind)}</b></div><input type="range" min="0" max="8" step="0.1" value="${f.wind}" data-fly="wind" aria-label="ลมขณะบิน"></div></div></details>
  <div id="fly-out">${flyOutHTML()}</div>
  <div id="fly-cal">${flyCalHTML()}</div>
@@ -7062,7 +7116,7 @@ Object.assign(ACT,{
  flyCan:a=>{const f=flyState();f.can=a.dataset.k;f.touched=true;flyApply(true);render()},
  flyReset:()=>{flyApply();render()},
  flyCg:a=>{try{localStorage.setItem('covGoal',a.dataset.g)}catch(e){}flyApply(true);render()},
- flyLock:a=>{const f=flyState(),k=a.dataset.k;f.lk=f.lk||[];if(f.lk.includes(k))f.lk=f.lk.filter(x=>x!==k);else{f.lk.push(k);if(f.lk.length>2)f.lk.shift()}flyRefresh(null,false,a)},
+ flyLock:a=>{const f=flyState(),k=a.dataset.k;f.lk=f.lk||[];if(f.lk.includes(k))f.lk=f.lk.filter(x=>x!==k);else f.lk.push(k);flyRefresh(null,false,a)},
  flyNoz:a=>{try{localStorage.setItem('nozzle',a.dataset.n)}catch(e){}if(UI.fly)flyApply(true);render()},
  goFly:()=>{closeModal();UI.advTab='fly';go('advisor');setTimeout(()=>$('.atabs')?.scrollIntoView({behavior:'smooth',block:'start'}),120)},
  jfCan:a=>{F.can=a.dataset.k;updateJobComputed()},
@@ -7072,7 +7126,7 @@ Object.assign(ACT,{
 const FLY_U={h:'ม.',sw:'ม.',v:'ม./วิ.',w:'ล.',d:'µm',wind:''};
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.fly&&UI.fly){const f=UI.fly,k=t.dataset.fly;f[k]=k==='v'&&SU()==='kmh'?Math.round(+t.value/3.6*100)/100:+t.value;f.touched=true;
  if(k==='wind'){const l=$('#fsl-wind');if(l)l.textContent=windTxt(+t.value);const A=UI.adv;if(A){A.wind=String(+t.value);A.windIn=null;['adv-wind','dt-wind'].forEach(id=>{const e=document.getElementById(id);if(e)e.value=windShow(A.wind)})}flyRefresh('wind',true,t);return}
- f.lk=(f.lk||[]).filter(x=>x!==k);f.lk.push(k);if(f.lk.length>2)f.lk.shift();
+ f.lk=(f.lk||[]).filter(x=>x!==k);f.lk.push(k);
  const l=$('#fsl-'+k);if(l)l.textContent=k==='v'?spd(f.v):fmt(f[k],k==='d'?0:1)+' '+FLY_U[k];flyRefresh(k,true,t)}});
 
 /* =========================================================
@@ -7986,7 +8040,7 @@ function spRecHTML0(){const s=UI.sp;const r=spRun(s);const lk=s.lk||[];
   ['ok',`🌀 ${r.rpm} rpm ที่สูง ${fmt(r.h,1)} ม. → เหวี่ยงได้ ~${fmt(r.th.X,1)} ม./ข้าง · ลอย ${fmt(r.th.t,2)} วิ. → ร่อง ${fmt(r.S,1)} ม. ให้ CV ${Math.round(r.cv*100)}% (เป้า ≤${Math.round(r.cvT*100)}%)${r.orch?(r.rowS&&r.S<r.rowS-0.01?` · สวน: เม็ดเหวี่ยงไม่ถึงครึ่งแถว → บิน 2 เที่ยวต่อแถว (ร่อง ${fmt(r.S,1)} ม.)`:' · สวน: ร่อง = ระยะแถว'):''}`],
   ...(r.vWhy?[['ok',`💨 ${r.vWhy}`]]:[]),...r.adj],crit=items.filter(x=>x[0]==='bad'||x[0]==='warn'),rest=items.filter(x=>x[0]!=='bad'&&x[0]!=='warn');
  const sN=typeof budSetNow==='function'?budSetNow('adv',r.rate,r.m):null,tab=UI.spTab==='edge'&&r.edge?'edge':'mid',pcx=v=>v<0.005?'<1':Math.round(v*100);
- return `<div class="hud ${r.stop?'stop':''}"><div class="hud-h"><span>${r.stop?'⛔ ไม่ควรหว่านตอนนี้':lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>SP_N[k]).join(' + '):'ค่าหว่านที่ดีที่สุดตอนนี้'}</span>${lk.length?'<button class="hud-x" data-act="spReset">ปลดล็อก</button>':''}</div>
+ return `<div class="hud ${r.stop?'stop':''}"><div class="hud-h"><span>${r.stop?'⛔ ไม่ควรหว่านตอนนี้':lk.length>=4?'ผลของค่าที่ตั้งเอง (ล็อกครบ '+lk.length+' ค่า)':lk.length>2?'ล็อก '+lk.length+' ค่า · ที่เหลือคำนวณให้ดีที่สุด':lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>SP_N[k]).join(' + '):'ค่าหว่านที่ดีที่สุดตอนนี้'}</span>${lk.length?'<button class="hud-x" data-act="spReset">ปลดล็อก</button>':''}</div>
  ${r.edge?`<div class="hud-tabs"><button class="${tab==='mid'?'on':''}" data-act="spTab" data-v="mid">🌾 บินกลางแปลง</button><button class="${tab==='edge'?'on':''}" data-act="spTab" data-v="edge">🧱 บินเก็บขอบ</button></div>`:''}
  ${tab==='edge'?spEdgeHUD(r,sN):`<div class="hud-g">${cell('h','สูงจากยอด',fmt(r.h,1),'ม.')}${cell('rpm','รอบจาน',r.rpm,'rpm')}${cell('S','ระยะร่อง',fmt(r.S,1),'ม.')}${cell('v','ความเร็ว',spdN(r.v),SU_LAB())}${cell('rate','ใส่ในแอป',fmt(sN||r.hr,1),'กก./ไร่')}${cell('fd','เกลียวป้อน',esc(r.fd.n.replace('เกลียว','')),r.fd.std?'มาตรฐาน':'เสริม','txt')}</div>
  <div class="hud-f">${sN?`“ใส่ในแอป” ปรับตามที่บันทึกการบินแล้ว = การ์ด “▶ เที่ยวต่อไป” · `:(typeof budHudNote==='function'&&budHudNote('adv'))||(r.wfU>1.001?`“ใส่ในแอป” = เมล็ดแห้ง ${fmt(r.rate,1)} กก./ไร่ × ${fmt(r.wfU,2)} (งอกแล้วหนักขึ้น โดรนชั่งน้ำหนักเปียก) · `:'')}ความสม่ำเสมอ CV <b>${Math.round(r.cv*100)}%</b> (เกณฑ์ ≤${Math.round(r.cvT*100)}%) · เหวี่ยงได้ ~${fmt(r.th.X,1)} ม./ข้าง${r.edge?`<br>ระยะขอบเส้นกลางแปลง (บินเก็บขอบแยก): ตีกรอบตามแนวบินเก็บขอบ → ตั้ง <b>${fmt(r.edge.out.m-r.edge.out.e,1)} ม.</b> จากเส้นนั้น · ใช้คันนาเป็นกรอบ → ตั้ง ${fmt(r.edge.out.m,1)} ม. · ไม่บินเก็บขอบ ตั้ง ${fmt(Math.max(r.S/2,r.edge.eMin||0),1)} ม.${r.edge.eMin>r.S/2?' (ต้นไม้/เสา)':''} แต่ตกคันนา ~${pcx(r.edge.out.loss0)}%`:''}<br>${spWindTxt(r)} ${spWzHTML()}</div>`}</div>
@@ -8030,7 +8084,7 @@ function spSlHTML(f,s){
  ${rateSl}${slE('e','ห่าง'+spBundN()+' (เส้นขอบ)',Math.max(0.5,num(s.eMin)||0),6,0.1,X.e,fmt(X.e,1)+' ม.')}${slE('h','ความสูงจากยอดพืช',1.5,8,0.5,X.h,fmt(X.h,1)+' ม.')}${slE('rpm','รอบจานหว่าน',400,1300,50,X.rpm,X.rpm+' rpm')}${slE('WE','ระยะร่องเส้นขอบ (Route spacing)',0.3,6,0.1,Math.round((X.WE||0)*10)/10,fmt(X.WE,1)+' ม.')}
  ${slE('v','ความเร็วบิน',kmh?4:1,kmh?36:10,kmh?1:0.1,kmh?Math.round((X.v||0)*3.6):X.v,spd(X.v||0))}
  <div class="fsl"><div class="fsl-h"><span>ลม${(UI.adv&&UI.adv.windH)==='fly'?'ที่ระดับโดรน':' 10 ม. (พยากรณ์)'}</span><b id="fsl-wind">${windTxt(f.wind)}</b></div><input type="range" data-fly="wind" min="0" max="8" step="0.1" value="${f.wind}"></div><div id="spUnE" style="margin:4px 0 6px;${(s.elk||[]).length?'':'display:none'}"><button class="btn sm" data-act="spUnlockE">↺ ปลดล็อกเส้นขอบ (กลับค่าที่ดีที่สุด)</button></div>`}
- return `<div class="sl-scope"><b>🌾 ค่าเส้นกลางแปลง</b><span>เลื่อนค่าไหน ค่านั้นจะถูก 🔒 ล็อก แล้วค่าอื่นคำนวณใหม่ให้ดีที่สุด (ล็อกได้ 2 ค่า) · ค่าเส้นขอบอยู่แท็บ 🧱</span></div>
+ return `<div class="sl-scope"><b>🌾 ค่าเส้นกลางแปลง</b><span>เลื่อนค่าไหน ค่านั้นจะถูก 🔒 ล็อก แล้วค่าอื่นคำนวณใหม่ให้ดีที่สุด (ล็อกได้ทุกค่า ล็อกครบจะเห็นผลของชุดที่ตั้งเองตรงๆ) · ค่าเส้นขอบอยู่แท็บ 🧱</span></div>
  ${rateSl}${sl('h','ความสูงจากยอดพืช',1.5,8,0.5,s.h,fmt(s.h,1)+' ม.')}${sl('rpm','รอบจานหว่าน',400,1300,50,s.rpm,s.rpm+' rpm')}${sl('S','ระยะร่อง (Route spacing)',3,10,0.25,s.S,fmt(s.S,2)+' ม.')}
  ${sl('v','ความเร็วบิน',SU()==='kmh'?4:1,SU()==='kmh'?36:10,SU()==='kmh'?1:0.1,SU()==='kmh'?Math.round(s.v*3.6):s.v,spd(s.v))}
  <div class="fsl"><div class="fsl-h"><span>ลม${(UI.adv&&UI.adv.windH)==='fly'?'ที่ระดับโดรน':' 10 ม. (พยากรณ์)'}</span><b id="fsl-wind">${windTxt(f.wind)}</b></div><input type="range" data-fly="wind" min="0" max="8" step="0.1" value="${f.wind}"></div>`}
@@ -8057,7 +8111,7 @@ function spRefresh(skip,live,anc){if(!UI.sp)return;anc=anc||(skip?document.query
  keepPos(anc,()=>{spApply();spSync(skip);spSyncE();const r=$('#sp-rec');if(r){if(live)r.classList.add('stale');else{r.innerHTML=spRecHTML();r.classList.remove('stale')}}const o=$('#sp-out');if(o)o.innerHTML=spOutHTML();if(typeof budRefresh==='function')budRefresh('adv','part')})}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
  if(t.dataset.sp&&UI.sp){const s=UI.sp,k=t.dataset.sp;s[k]=k==='v'&&SU()==='kmh'?Math.round(+t.value/3.6*100)/100:k==='rate'?Math.round(+t.value/spWfU(s)*1000)/1000:+t.value;if(k==='rate'&&typeof budOwn==='function')budOwn('adv');
-  if(k!=='rate'){s.lk=(s.lk||[]).filter(x=>x!==k);s.lk.push(k);if(s.lk.length>2)s.lk.shift()}spRefresh(k,true,t);return}
+  if(k!=='rate'){s.lk=(s.lk||[]).filter(x=>x!==k);s.lk.push(k)}spRefresh(k,true,t);return}
  if(t.dataset.spe&&UI.sp){const s=UI.sp,k=t.dataset.spe;s.E=s.E||{};s.E[k]=k==='v'&&SU()==='kmh'?Math.round(+t.value/3.6*100)/100:+t.value;s.elk=(s.elk||[]).filter(x=>x!==k);s.elk.push(k);spRefresh(null,true,t);return}
  if(t.dataset.spi&&UI.sp){const v=num(t.value);if(!v)return;UI.sp[t.dataset.spi]=v;if(['tgw','germ'].includes(t.dataset.spi)&&UI.fly.crop==='rice'&&MAT[UI.sp.mat].k==='seed')UI.sp.rate=seedRate(UI.sp.mat,UI.sp.tgtP,UI.sp.tgw,UI.sp.germ);if(t.dataset.spi==='trees'){const n=fertNow(UI.fly.crop,UI.fly.stg,UI.sp)[0];if(n&&n.tree&&n.it[0])UI.sp.rate=r1(n.it[0][1]*v)}spRefresh(null,false,t)}});
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.dataset&&(t.dataset.sp||t.dataset.spe)&&UI.sp)keepPos(t,()=>{const r=$('#sp-rec');if(r){r.innerHTML=spRecHTML();r.classList.remove('stale')}})});
@@ -8078,7 +8132,7 @@ Object.assign(ACT,{
  spMat:a=>{const s=spState();s.mat=a.dataset.m;if(MAT[s.mat].k==='seed'&&UI.fly.crop==='rice'&&s.mat!=='sunn')s.rate=seedRate(s.mat,s.tgtP,s.tgw,s.germ);spApply();render()},
  spPick:a=>{const s=spState();s.mat=a.dataset.m;s.rate=num(a.dataset.r);spApply();render()},
  spOpt:a=>{const s=spState();s[a.dataset.k]=a.dataset.v;const n=fertNow(UI.fly.crop,UI.fly.stg,s)[0];if(n&&n.it[0]&&n.it[0][1]){s.mat=n.it[0][0];s.rate=n.tree?n.it[0][1]*(s.trees||25):n.it[0][1]}spApply();render()},
- spLock:a=>{const s=spState(),k=a.dataset.k;s.lk=s.lk||[];if(s.lk.includes(k))s.lk=s.lk.filter(x=>x!==k);else{s.lk.push(k);if(s.lk.length>2)s.lk.shift()}spRefresh(null,false,a)},
+ spLock:a=>{const s=spState(),k=a.dataset.k;s.lk=s.lk||[];if(s.lk.includes(k))s.lk=s.lk.filter(x=>x!==k);else s.lk.push(k);spRefresh(null,false,a)},
  spTgt:a=>{const s=spState();s.tgtP=num(a.dataset.v);s.rate=seedRate(s.mat,s.tgtP,s.tgw,s.germ);spApply();render()},
  spReset:()=>{const s=spState();s.lk=[];s.elk=[];spApply();render()},
  spLockE:a=>{const s=spState(),k=a.dataset.k;s.elk=s.elk||[];if(s.elk.includes(k))s.elk=s.elk.filter(x=>x!==k);else s.elk.push(k);spRefresh(null,false,a)},
@@ -8409,7 +8463,7 @@ Object.assign(ACT,{
   flyCalSet(r.crop,{e:Math.round(e*1000)/1000,k:Math.round(k*1000)/1000,n:n+1,at:todayTH()});UI.calRes=null;UI.cal={};UI.calOpen=true;if(UI.fly)flyApply(true);render();toast('บันทึกการปรับเทียบแล้ว — ค่าแนะนำคำนวณใหม่','ok')},
  calClear:()=>{const f=UI.fly;if(!f)return;if(!confirm('ล้างค่าปรับเทียบของ'+(FLY[f.crop]||FLY.other).n+'?'))return;flyCalSet(f.crop,null);flyApply(true);render()},
  trayRun:a=>{UI.trayRes=trayCalc();UI.trayOpen=true;const el=$('#sp-tray');keepPos(a,()=>{if(el)el.innerHTML=trayHTML()})},
- trayUse:a=>{const s=UI.sp;if(!s)return;s.S=num(a.dataset.s);s.lk=(s.lk||[]).filter(k=>k!=='S');s.lk.push('S');if(s.lk.length>2)s.lk.shift();UI.trayRes=null;render();toast('ล็อกร่อง '+fmt(s.S,2)+' ม. จากผลถาดแล้ว','ok')},
+ trayUse:a=>{const s=UI.sp;if(!s)return;s.S=num(a.dataset.s);s.lk=(s.lk||[]).filter(k=>k!=='S');s.lk.push('S');UI.trayRes=null;render();toast('ล็อกร่อง '+fmt(s.S,2)+' ม. จากผลถาดแล้ว','ok')},
  traySave:()=>{const r=UI.trayRes;if(!r||r.err)return;const o=spCalAll()[r.mat],n=o?o.n:0,prev=o?o.x:1;
   /* r.fx เทียบกับแบบจำลองที่ยังไม่ปรับ → เฉลี่ยเรขาคณิตกับครั้งก่อน */const x=o?Math.exp((Math.log(prev)*n+Math.log(r.fx))/(n+1)):r.fx;
   spCalSet(r.mat,{x:Math.round(x*1000)/1000,n:n+1,at:todayTH()});UI.trayRes=null;if(UI.sp)spApply();render();toast('บันทึกระยะเหวี่ยงจริงของ '+r.mat+' แล้ว','ok')},
