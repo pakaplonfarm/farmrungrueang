@@ -2003,7 +2003,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v100';
+const APP_VER='v102';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4505,8 +4505,8 @@ function tmPaneHTML(){if(typeof preFixRun==='function')preFixRun();const X=tmCtx
   <div class="tm-mixb">${b(0,'ถังโดรน',X.drone+' ล.')}${b(100,'100 ล.','ถังผสม')}${b(200,'200 ล.','ถังผสม')}<button type="button" class="${ed?'on':''}" data-act="tmMixEd">${own?fmt(V,0)+' ล.':'✎'}<small>ระบุเอง</small></button></div>
   ${ed?`<label class="tm-area" style="margin-top:8px"><span>ถังผสมจุ</span><input data-tm="mixV" inputmode="decimal" value="${own?esc(String(V)):''}" placeholder="เช่น 150"><span>ลิตร</span></label>`:''}`})()}
  </div>
- <div class="card"><div class="pane-h"><h2><span class="stp">2</span>เลือกยา/ปุ๋ยใส่ถัง</h2></div><div class="tm-acts"><button class="btn sm" data-act="preOpen">⚡ ชุดดวงตะวันเพชร</button><button class="btn sm" data-act="tmNew">+ เพิ่มยา/ปุ๋ยใหม่</button></div>
- ${pick||`<div class="empty-cta small">ยังไม่มียาหรือปุ๋ยในคลัง กด “เพิ่มยา/ปุ๋ยใหม่” แล้วใส่อัตราตามข้างกล่อง ระบบจะคิดให้ว่าใส่ต่อไร่และต่อถังเท่าไหร่ หรือแตะ “⚡ ชุดดวงตะวันเพชร” เพื่อเพิ่มปุ๋ยยี่ห้อนี้พร้อม % ธาตุและอัตราตามฉลาก</div>`}
+ <div class="card"><div class="pane-h"><h2><span class="stp">2</span>เลือกยา/ปุ๋ยใส่ถัง</h2></div><div class="tm-acts"><button class="btn sm" data-act="preOpen">⚡ ชุดสำเร็จรูป</button><button class="btn sm" data-act="tmNew">+ เพิ่มยา/ปุ๋ยใหม่</button></div>
+ ${pick||`<div class="empty-cta small">ยังไม่มียาหรือปุ๋ยในคลัง กด “เพิ่มยา/ปุ๋ยใหม่” แล้วใส่อัตราตามข้างกล่อง ระบบจะคิดให้ว่าใส่ต่อไร่และต่อถังเท่าไหร่ หรือแตะ “⚡ ชุดสำเร็จรูป” เพื่อเพิ่มปุ๋ยดวงตะวันเพชร ยารา หรือเรือใบไข่มุก พร้อม % ธาตุและอัตราตามฉลาก</div>`}
  <div id="tm-sum">${tmSumHTML(X)}</div>
  <div class="tiny muted" style="margin-top:6px">${mine.length?`✓ = อยู่ในถัง (${st.items.length} รายการ) · แตะชื่อเพื่อใส่หรือเอาออก · `:''}แอปรุ่น ${APP_VER}</div></div>
  <div id="tm-body">${tmBodyHTML(X)}</div>`}
@@ -4730,13 +4730,13 @@ CBP.pfname={noAuto:true,items:(inp,q)=>{if(F){F.name=inp.value;const d=$('#pf-du
   const rest=restL.filter(x=>{const k=pfKey(x.name);if(seen.has(k))return false;seen.add(k);return true}).slice(0,10).map(x=>{const c=x.c,k=kindFromChem(c),K=PK[k[0]];
    return {...x,html:x.t==='tn'?`<b>${hl(x.name,q)}</b> <span class="tiny muted">${K.ic} ${esc(K.n)} · ${esc(c.th)}${c.g?' · '+esc(gLabel(c.cat,c.g)):''}</span>`:x.t==='act'?`<b>${hl(c.th,q)}</b> <span class="tiny muted">${K.ic} สารสำคัญ${K.n?' '+esc(K.n):''} · ${esc(gLabel(c.cat,c.g))}</span>`:`<b>${hl(c.th,q)}</b> <span class="tiny muted">${K.ic} ${esc(K.n)}</span>`}});
   const preI=(typeof preFind==='function'?preFind(q):[]).filter(x=>{const k=pfKey(x.name);if(seen.has(k)||mineAll.some(p=>pfKey(p.name)===k))return false;seen.add(k);return true}).map(x=>({t:'pre',x,html:preItemHTML(x,q)}));
-  if(typeof preHit==='function'&&preHit(q))preI.push({t:'preAll',html:'⚡ <b>ดูทั้งชุดดวงตะวันเพชร</b> <span class="tiny muted">เลือกหลายรายการแล้วเพิ่มลงคลังทีเดียว</span>'});
+  if(typeof preHits==='function')preHits(q).forEach(b=>preI.push({t:'preAll',b,html:`⚡ <b>ดูทั้งชุด${esc(PRE_BRANDS[b].n)}</b> <span class="tiny muted">เลือกหลายรายการแล้วเพิ่มลงคลังทีเดียว</span>`}));
   const out=mine.concat(histI,preI,rest),dupN=mineAll.some(p=>pfKey(p.name)===pfKey(q));out.push({t:'typed',html:`<span class="muted">✓ ใช้ชื่อ “${esc(q)}” ${dupN?'เป็นสินค้าใหม่ (ตัวเดิมยังอยู่ — ยี่ห้อเดียวกันมีหลายสูตรได้)':'ตามที่พิมพ์'}</span>`});return out},
  pick:(inp,it)=>{if(!F)return;
   if(it.t==='mine'){const keep=F._toMix;openProd(it.p,{toMix:keep,fromStar:1});toast('เปิดสินค้าเดิมที่บันทึกไว้');return}
   if(it.t==='typed'){F.name=inp.value;return}
   if(it.t==='pre'){preFill(it.x);pfRe();const r=$('#pf [data-e="r1"]');if(r&&!num(F.r1))r.focus();toast('เติมข้อมูลจากรายการสำเร็จรูปแล้ว ตรวจกับถุงแล้วกดบันทึก');return}
-  if(it.t==='preAll'){ACT.preOpen();return}
+  if(it.t==='preAll'){ACT.preOpen(it.b);return}
   delete F.chem;
   if(it.t==='hist'&&!it.c){const k=histKind(it);F.name=it.name;const oc=F.cat;F.kind=k[0];F.cat=PK[k[0]].cat;if(!F._uT)F.unit=PK[k[0]].u;
    if(PK[k[0]].pest&&(it.l.active||it.l.g)){F.activeId='__custom';F.active=it.l.active||'';F.g=it.l.g||''}else if(oc!==F.cat){F.activeId='';F.form=''}
@@ -5004,6 +5004,13 @@ function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad
    อัตรา: “ต่อน้ำ 20 ลิตร” ตามข้อความฉลากที่ร้านค้าออนไลน์ลงไว้ (เมืองเกษตร) หรือเว็บบริษัท · ไม่มีอัตรา = ยังไม่พบฉลาก ให้กรอกตามถุง
    chem: สารเคมีหลัก ใช้คิดค่าเกลือต่อกรัม (OSM_CHEM) · ไม่มี chem = ไม่รู้องค์ประกอบแน่ชัด แอปใช้ค่ากลางของประเภท */
 const PRE_BRAND='ดวงตะวันเพชร DTWP';
+/* ชุดสำเร็จรูปแยกยี่ห้อ: s = ชื่อสั้นบนแท็บ · q = คำค้นที่โยงมายี่ห้อนี้ · g = ชื่อกลุ่มเฉพาะยี่ห้อ · ไม่มี b ในรายการ = ดวงตะวันเพชร */
+const PRE_BRANDS={
+ dtwp:{n:'ดวงตะวันเพชร',s:'ดวงตะวันเพชร',q:['ดวงตะวันเพชร','DTWP','ไฮโดรเมท'],info:'% ธาตุตามฉลาก · อัตราต่อน้ำ 20 ลิตรตามข้อความฉลากที่ร้านค้าลงไว้ · ค่าเกลือคิดจากสูตรเคมีของแต่ละตัว — เทียบกับถุงที่ซื้อจริงก่อนใช้ แก้ไขทีหลังได้'},
+ yara:{n:'ยารา (เรือใบไวกิ้ง)',s:'ยารา',q:['ยารา','Yara','เรือใบไวกิ้ง','ไวกิ้ง','ยาราวีต้า','ยาราเทร่า'],g:{flake:'ยาราเทร่า ปุ๋ยเกล็ดละลายน้ำ',liq:'ยาราวีต้า ปุ๋ยน้ำทางใบ'},info:'% ธาตุจากหน้าสินค้าหรือเอกสารกำกับปุ๋ยของยาราประเทศไทย ถ้าไม่มีใช้ข้อความฉลากที่ร้านค้าในไทยลงไว้ (บอกไว้ในหมายเหตุแต่ละตัว) · ยาราวีต้าบอกอัตราเป็นซีซีต่อไร่ แอปคิดต่อไร่ ไม่คูณตามน้ำ · มีเฉพาะตัวที่พบขายในไทย — เทียบกับขวด/ถุงที่ซื้อจริงก่อนใช้'},
+ rbk:{n:'เรือใบไข่มุก',s:'เรือใบไข่มุก',q:['เรือใบไข่มุก','เรือใบ','ไข่มุก'],g:{flake:'ปุ๋ยเกล็ดทางใบ'},info:'% ธาตุและอัตราจากข้อความฉลากที่ร้านค้าลงไว้ ยังไม่เห็นถุงจริงและไม่พบเว็บของบริษัท · สูตรที่ร้านไม่ลงอัตราจะเว้นช่องอัตราไว้ · เทียบกับถุงก่อนใช้ แก้ไขทีหลังได้'}};
+const preB=x=>PRE_BRANDS[x.b]?x.b:'dtwp';
+let _preB='dtwp';
 const PRE_GRP=[['flake','แม่ปุ๋ยเกล็ดและธาตุรอง'],['chel','ไฮโดรเมท (คีเลต)'],['liq','ปุ๋ยน้ำ'],['bio','สารเสริมและสารจับใบ']];
 const PRESET_DTWP=[
  {g:'flake',key:'kno3',name:'ดวงตะวันเพชร 13-0-46',kind:'flake',npk:'13-0-46',r1:'100',r2:'120',unit:'g',chem:'kno3'},
@@ -5047,12 +5054,33 @@ const PRESET_DTWP=[
  {g:'bio',key:'lmet',name:'ไฮโดรเมท แอล-เมไทโอนีน',kind:'bio',bio:'amino',r1:'1',r2:'2',unit:'g',note:'กรดอะมิโนแอล-เมไทโอนีน pH 7 · อัตรา 1–2 ก./น้ำ 20 ล. = 50–100 มก./ล. ตามงานวิจัยพ่นทางใบ (หอมหัวใหญ่ Khater 2024 · อินทผลัม 2026) — ไม่พบฉลากขายในไทย'},
  {g:'bio',key:'seaweed',name:'ไฮโดรเมท ซีวีด',kind:'bio',bio:'sea',r1:'3',r2:'5',unit:'g',note:'สาหร่ายทะเลสกัดเย็น ใช้ในน้ำ pH 5–7 · อัตรา 3–5 ก./น้ำ 20 ล. ตามผงสาหร่ายสกัดในตลาด (เร่งแตกตาใช้ได้ถึง 10–15 ก.) — ฉลากไฮโดรเมทยังไม่พบ'},
  {g:'bio',key:'fulvic90',name:'ไฮโดรเมท ฟูลวิก HQ 90',kind:'bio',bio:'humic',form:'HUM',r1:'5',r2:'5',unit:'g',note:'ฉลากหลังกล่อง: กรดฟูลวิก (Fulvic acid) 90% · pH 5–7 · OMRI Listed · 10 ซอง × 50 ก. · อัตรา: ฉีดพ่นทางใบ 5 ก./น้ำ 20 ล. ทุก 7–14 วัน · ฉีดพ่นลงดิน 300–500 ก./ไร่ · น้ำหยด 300 ก./ไร่ หรือ 100 ก./น้ำ 200 ล. · สรรพคุณตามกล่อง: ปรับโครงสร้างดิน เสริมระบบราก เพิ่มการดูดซึมธาตุอาหาร ลดพิษโลหะหนัก ช่วยพืชฟื้นตัว ตอบสนองต่อปุ๋ยและยาดีขึ้น ลดความเครียดจากแล้ง · ละลายได้ทุก pH ไม่ตกตะกอนกับปุ๋ยที่เป็นกรด · ลำดับผสม: ละลายผงในถังเล็กก่อน แล้วเทท้ายสุดหลังยาและปุ๋ยน้ำ'},
- {g:'bio',key:'surf',name:'ดวงตะวันเพชร ซุปเปอร์เซอร์เฟส',kind:'adj',adj:'stick',r1:'2',r2:'3',unit:'cc',note:'สารจับใบ ใส่หลังสุด · 2–3 ซีซี ต่อน้ำที่ผสมยาแล้ว 20 ล.'}];
+ {g:'bio',key:'surf',name:'ดวงตะวันเพชร ซุปเปอร์เซอร์เฟส',kind:'adj',adj:'stick',r1:'2',r2:'3',unit:'cc',note:'สารจับใบ ใส่หลังสุด · 2–3 ซีซี ต่อน้ำที่ผสมยาแล้ว 20 ล.'},
+ /* ---- ยารา ประเทศไทย (เรือใบไวกิ้ง) · v102 ---- */
+ {b:'yara',g:'flake',key:'yth-kplus',name:'ยาราเทร่า คริสต้า เค พลัส 13-0-46',kind:'flake',npk:'13-0-46',chem:'kno3',r1:'50',r2:'125',unit:'g',note:'เอกสารกำกับปุ๋ย ยาราประเทศไทย: N 13% · K₂O 46% (โพแทสเซียมไนเตรต ชนิดเกล็ดผง) · อัตราตามกลุ่มพืช: แตง ถั่ว 50–100 ก. · มะเขือ ไม้ผล กะหล่ำ 100–125 ก. · พืชหัว หอม มันฝรั่ง สับปะรด 100–125 ก. ต่อน้ำ 20 ล. · พ่นทุก 7–10 วัน ช่วงเช้าหรือเย็น ไม่พ่นตอนพืชเหี่ยว · ใช้เสริมปุ๋ยทางดิน ไม่ใช้แทน'},
+ {b:'yara',g:'flake',key:'yth-calcinit',name:'ยาราเทร่า แคลซินิท 15-0-0 แคลเซียมไนเตรต',kind:'flake',npk:'15-0-0',nut:{CaO:'26.3'},chem:'can',unit:'g',note:'หน้าสินค้า ยาราประเทศไทย: N 15% · CaO 26.3% · ไม่มีคลอไรด์ · ละลายน้ำ 100% ใช้ระบบน้ำหยด สปริงเกอร์ และพ่นทางใบ · ผสมปุ๋ยอื่นได้ ยกเว้นปุ๋ยฟอสเฟตหรือซัลเฟต · หน้าสินค้าไม่บอกอัตราพ่น — ใส่อัตราตามถุง'},
+ {b:'yara',g:'liq',key:'yth-phozinc',name:'ยาราวีต้า โฟซิงค์',kind:'liq',npk:'0-25-4',nut:{MgO:'3.8',Zn:'2.8'},per:'rai',r1:'320',r2:'320',unit:'cc',note:'หน้าสินค้า ยาราประเทศไทย: P₂O₅ 25% · K₂O 4% · Mg 2.3% (ร้านค้าคัดจากฉลาก MgO 3.8%) · Zn 2.8% · มีสารจับใบ/สารเปียกใบในตัว · 320 ซีซี/ไร่ พ่น 2 ครั้ง ห่าง 10–14 วัน · หลายพืชห้ามพ่นตั้งแต่ออกดอกจนถึง 6 สัปดาห์หลังกลีบดอกร่วง'},
+ {b:'yara',g:'liq',key:'yth-flex',name:'ยาราวีต้า เฟล็กซ์',kind:'liq',npk:'3-14-6',nut:{B:'0.6',Mo:'0.3',Zn:'0.6'},per:'rai',r1:'240',r2:'240',unit:'cc',note:'หน้าสินค้า ยาราประเทศไทย: N 3% · P₂O₅ 14% · K₂O 6% · B 0.6% · Mo 0.3% · Zn 0.6% · ช่วยสร้างราก ยอดอ่อน ดอก และสะสมแป้งน้ำตาล · 240 ซีซี/ไร่ พ่น 2 ครั้ง ห่าง 10–14 วัน (บทความทุเรียนของยาราใช้ 400 ซีซี/ไร่ ก่อนออกดอก) · ห้ามพ่นตั้งแต่ออกดอกจนถึง 2 สัปดาห์หลังกลีบดอกร่วง · ร้านค้าบางร้านลงตัวเลขต่างจากนี้ ให้ยึดฉลากขวด'},
+ {b:'yara',g:'liq',key:'yth-calciplus',name:'ยาราวีต้า แคลซิพลัส',kind:'liq',nut:{CaO:'31',B:'0.1',Zn:'1.4'},per:'rai',r1:'400',r2:'400',unit:'cc',note:'บทความยาราประเทศไทย: แคลเซียม 31% · B 0.1% · Zn 1.4% (ร้านค้าคัดจากฉลากเป็น CaO 31%) · 400 ซีซี/ไร่ (ส้ม ทุเรียน) · ร้านค้าเขียนอีกแบบ 20–40 ซีซี/น้ำ 20 ล. · ช่วยติดดอกติดผล ลดผลแตกและผลร่วง ยืดอายุหลังเก็บเกี่ยว · ยังไม่เห็นฉลากเอง'},
+ {b:'yara',g:'liq',key:'yth-magtrac',name:'ยาราวีต้า แม็กแทร็ก',kind:'liq',nut:{MgO:'31'},per:'rai',r1:'320',r2:'320',unit:'cc',note:'ร้านค้าคัดจากฉลาก: MgO 31% เนื้อครีมเข้มข้น (แมกนีเซียมเดี่ยว) ใบเขียวเข้ม · บทความยาราประเทศไทย 320 ซีซี/ไร่ (ส้ม มะม่วงระยะใบเพสลาด ทุเรียน) · ผสมถังเดียวกับอมาซิงค์ได้'},
+ {b:'yara',g:'liq',key:'yth-amazinc',name:'ยาราวีต้า อมาซิงค์',kind:'liq',nut:{Zn:'18',Mn:'13'},per:'rai',r1:'80',r2:'80',unit:'cc',note:'ร้านค้าคัดจากฉลาก: Zn 18% · Mn 13% · มีสารจับใบ/สารเปียกใบ · บทความยาราประเทศไทย 80 ซีซี/ไร่ (ส้ม ทุเรียน) · ผสมถังเดียวกับแม็กแทร็กได้'},
+ {b:'yara',g:'liq',key:'yth-zintrac',name:'ยาราวีต้า ซิงค์แทร็ก',kind:'liq',nut:{Zn:'38'},dens:'1.84',unit:'cc',note:'ร้านค้าคัดจากฉลาก: Zn 38% (ตรงกับ ZINTRAC 700 ของยาราต่างประเทศ = Zn 700 ก./ลิตร แอปจึงตั้งความหนาแน่น 1.84) · สังกะสีเดี่ยว ช่วยแตกยอด ราก ใบ · บทความยาราประเทศไทย (ข้าวโพดอายุไม่เกิน 35 วัน): พ่น 2 ครั้ง ห่าง 10–14 วัน · ยังไม่พบอัตราบนฉลากไทย — ใส่ตามขวด'},
+ {b:'yara',g:'liq',key:'yth-borliv',name:'ยาราวีต้า บอร์ลิฟ',kind:'liq',per:'rai',r1:'80',r2:'80',unit:'cc',note:'ยาราประเทศไทยบอกแค่ว่าโบรอนเข้มข้นสูง ไม่บอก % — กรอก B ตามขวด · ช่วยผสมเกสร ติดผลสม่ำเสมอ ลดผลแตก · ร้านค้า: 80 ซีซี/ไร่ พ่น 2 ครั้ง ห่าง 10–14 วัน · ห้ามพ่นตั้งแต่ออกดอกจนถึง 2 สัปดาห์หลังกลีบดอกร่วง'},
+ /* ---- เรือใบไข่มุก ปุ๋ยเกล็ด (ข้อความฉลากจากร้านค้า) · v102 ---- */
+ {b:'rbk',g:'flake',key:'rbk-2555',name:'เรือใบไข่มุก 25-5-5',kind:'flake',npk:'25-5-5',r1:'50',r2:'100',unit:'g',note:'ร้านค้าคัดจากฉลาก: N 25% · P₂O₅ 5% · K₂O 5% · บางร้านเขียน “+ Chelate ULTRA N” แต่ไม่บอก % จุลธาตุ · เร่งต้น เร่งใบ ฟื้นต้น กระตุ้นแตกใบอ่อน ขยายผลอ่อน · 50–100 ก./น้ำ 20 ล. (1 กก./น้ำ 200 ล.)'},
+ {b:'rbk',g:'flake',key:'rbk-32128',name:'เรือใบไข่มุก 32-12-8',kind:'flake',npk:'32-12-8',unit:'g',note:'ร้านค้า: N 32% · P₂O₅ 12% · K₂O 8% · ชื่อสินค้าบอกว่ามีธาตุรองและจุลธาตุ แต่ไม่บอก % · เร่งแตกใบอ่อน แตกกอ ใบเขียว ขยายผลอ่อน เพิ่มการติดลูก · ร้านค้าไม่ได้ลงอัตรา (สูตรอื่นในชุดนี้ส่วนใหญ่ 50–100 ก./น้ำ 20 ล.) — ดูหลังถุง'},
+ {b:'rbk',g:'flake',key:'rbk-191919',name:'เรือใบไข่มุก 19-19-19',kind:'flake',npk:'19-19-19',r1:'50',r2:'100',unit:'g',note:'ร้านค้า: สูตรเสมอ · ฟื้นต้น บำรุงต้นและใบช่วงแรก ช่วยติดตาดอก ต้นแข็งแรง · 50–100 ก./น้ำ 20 ล. พ่นทุก 7–10 วัน'},
+ {b:'rbk',g:'flake',key:'rbk-141421',name:'เรือใบไข่มุก 14-14-21',kind:'flake',npk:'14-14-21',r1:'50',r2:'100',unit:'g',note:'ร้านค้า: ละลายไม่มีตะกอน · เร่งลงหัว สร้างแป้งและน้ำตาล เพิ่มหวาน สร้างเนื้อ เพิ่มน้ำหนัก · 50–100 ก./น้ำ 20 ล. (1 กก./น้ำ 200 ล.) พ่นทุก 7–14 วัน'},
+ {b:'rbk',g:'flake',key:'rbk-71737',name:'เรือใบไข่มุก 7-17-37',kind:'flake',npk:'7-17-37',nut:{Fe:'0.25',Mn:'0.175',Zn:'0.124',Cu:'0.05',B:'0.0325',Mo:'0.015'},r1:'50',r2:'100',unit:'g',note:'ร้านค้าคัดจากฉลาก: N 7% · P₂O₅ 17% · K₂O 37% · Fe 0.25 · Mn 0.175 · Zn 0.124 · Cu 0.05 · B 0.0325 · Mo 0.015% (จุลธาตุคีเลต) · สะสมอาหาร เร่งออกดอก สร้างเนื้อ เพิ่มหวานและสี · 50–100 ก./น้ำ 20 ล. (บางร้านเขียน 50 ก.)'},
+ {b:'rbk',g:'flake',key:'rbk-82626',name:'เรือใบไข่มุก 8-26-26',kind:'flake',npk:'8-26-26',r1:'50',r2:'100',unit:'g',note:'ร้านค้า: สะสมอาหาร สร้างตาดอก ติดดอกดี ช่วยเข้าสี บำรุงผล · ไม่บอก % จุลธาตุ · 50–100 ก./น้ำ 20 ล. (1 กก./น้ำ 200 ล.)'},
+ {b:'rbk',g:'flake',key:'rbk-13046',name:'เรือใบไข่มุก 13-0-46',kind:'flake',npk:'13-0-46',chem:'kno3',r1:'50',r2:'125',unit:'g',note:'ร้านค้าคัดจากฉลาก: โพแทสเซียมไนเตรต · แตง ถั่ว 50–100 ก. · มะเขือ ไม้ผล กะหล่ำ ไม้ดอก 100–125 ก. · พืชหัว หอม มันฝรั่ง สับปะรด 100–125 ก. ต่อน้ำ 20 ล. · สะสมแป้งน้ำตาล ลดบ้าใบ ชักนำการออกดอก'},
+ {b:'rbk',g:'flake',key:'rbk-05234',name:'เรือใบไข่มุก 0-52-34',kind:'flake',npk:'0-52-34',chem:'mkp',r1:'25',r2:'50',unit:'g',note:'ร้านค้าคัดจากฉลาก: P₂O₅ 52% · K₂O 34% (โมโนโพแทสเซียมฟอสเฟต) · เปิดตาดอก ยับยั้งใบอ่อน กดยอด สะสมอาหาร ช่วยติดผล · ไม้ผลพ่นสะสมอาหารและทำดอก · ข้าว ถั่ว พ่นช่วงกระทุ้งดอก กระทุ้งรวง หลังติดเมล็ด · 25–50 ก./น้ำ 20 ล. ทุก 7–10 วัน'},
+ {b:'rbk',g:'flake',key:'rbk-0050',name:'เรือใบไข่มุก 0-0-50',kind:'flake',npk:'0-0-50',nut:{S:'17'},chem:'sop',unit:'g',note:'โพแทสเซียมซัลเฟต · ร้านค้า: กดยอด สะสมอาหาร เร่งสี เร่งหวาน กำมะถันช่วยสร้างกลิ่น · ร้านค้าไม่บอก % กำมะถัน (S 17% ในแอปคิดจากเคมีของโพแทสเซียมซัลเฟต) และไม่ลงอัตรา — ดูหลังถุง'},
+];
 /* สรุปสั้น: ธาตุตามฉลาก · อัตรา */
 function preSum(x){const nu=x.nut||{},a=[];if(x.npk)a.push(x.npk);
  Object.entries(nu).forEach(([e,v])=>{const lab=x.nutEl&&e==='CaO'?'Ca':x.nutEl&&e==='MgO'?'Mg':(NUT_LAB[e]||e);if(!(x.npk&&['N','P2O5','K2O'].includes(e)))a.push(lab+' '+v)});
- const u=x.unit==='cc'?'ซีซี':'ก.',per=x.per==='w200'?'น้ำ 200':x.per==='d20'?'น้ำโดรน 20':'น้ำ 20';
- return [a.join(' · '),x.r1?`${x.r1}${x.r2&&x.r2!==x.r1?'–'+x.r2:''} ${u}/${per} ล.`:'ยังไม่มีอัตรา'].filter(Boolean).join(' · ')}
+ const u=x.unit==='cc'?'ซีซี':'ก.',P=PER[x.per||'w20']||PER.w20,per=P[1]?(P[2]?'น้ำโดรน ':'น้ำ ')+P[1]+' ล.':'ไร่';
+ return [a.join(' · '),x.r1?`${x.r1}${x.r2&&x.r2!==x.r1?'–'+x.r2:''} ${u}/${per}`:'ยังไม่มีอัตรา'].filter(Boolean).join(' · ')}
 /* แก้ค่าชุดดวงตะวันเพชรที่เคยผิด/ยังว่าง ในสินค้าที่ผู้ใช้เพิ่มไว้แล้ว — ทับเฉพาะเมื่อยังเป็นค่าเดิมของชุด */
 const PRE_FIX=[{k:'znedta',if:p=>String(p.r1)==='20'&&String(p.r2||'20')==='20',set:{r1:'5',r2:'10'}},
  {k:'feedta',if:p=>!num(p.r1),set:{r1:'3',r2:'5'}},{k:'feeddha',if:p=>!num(p.r1),set:{r1:'3',r2:'5'}},
@@ -5072,28 +5100,38 @@ const PRE_FIX=[{k:'znedta',if:p=>String(p.r1)==='20'&&String(p.r2||'20')==='20',
  {k:'seaweed',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'3',r2:'5'}},
  {k:'g18',if:p=>!num(p.r1)&&!num(p.r2),set:{r1:'50',r2:'100'}},
  /* v97: ฟูลวิกตามฉลากหลังกล่อง */
- {k:'fulvic90',if:p=>String(p.r1)==='3'&&String(p.r2)==='5',set:{r1:'5',r2:'5',form:'HUM'}}];
+ {k:'fulvic90',if:p=>String(p.r1)==='3'&&String(p.r2)==='5',set:{r1:'5',r2:'5',form:'HUM'}},
+ /* v102: ชุดยารา v101 (ข้อมูลต่างประเทศ) ที่ผู้ใช้เพิ่มลงคลังไปแล้ว — แก้กำมะถันที่ใส่ค่า SO₃ แทน S, เติม N-P-K ที่ขาด, ตั้งความหนาแน่นให้ % แบบ w/v คิดถูก */
+ {k:'yara-kr-scarlet',quiet:1,if:p=>p.nut&&p.nut.S==='10',set:{nut:{MgO:'4.5',S:'4'}}},
+ {k:'yara-kr-blue',quiet:1,if:p=>p.nut&&p.nut.S==='7.5',set:{nut:{MgO:'3',S:'3'}}},
+ {k:'yara-kr-white',quiet:1,if:p=>p.nut&&p.nut.S==='5',set:{nut:{MgO:'3',S:'2'}}},
+ {k:'yara-croplift-k',quiet:1,if:p=>!p.npk,set:{npk:'5-10.1-34.9'}},
+ ...['yara-zintrac','yara-brassitrel','yara-gramitrel','yara-foliar-potash','yara-cropboost'].map(k=>({k,quiet:1,if:p=>!p.dens,set:{dens:'1'}})),
+ {k:'yara-thiotrac',quiet:1,if:p=>!p.dens,set:{dens:'1.32'}}];
 /* หมายเหตุฉลาก: เติมเมื่อยังว่าง หรือยังเป็นข้อความเดิมของแอป (ไม่ทับที่ผู้ใช้เขียนเอง) — ไม่แจ้งเตือน */
 const PRE_NOTE_OLD=['สาหร่าย Ascophyllum nodosum และสไปรูลินา','% ธาตุจากตัวแทนจำหน่าย · ละลายดีที่ pH 4–6.5','สารจับใบ ใส่หลังสุด'];
 let _preFixed=false;
 function preFixRun(){if(_preFixed||!S.products||!S.products.length)return;_preFixed=true;const done=[];
- PRE_FIX.forEach(f=>{const x=PRESET_DTWP.find(y=>y.key===f.k);S.products.filter(p=>p.pre==='dtwp:'+f.k&&f.if(p)).forEach(p=>{const q={...p,...f.set,note:x?x.note:p.note};try{save('products',q)}catch(e){}Object.assign(p,f.set,{note:q.note});done.push(p.name)})});
+ PRE_FIX.forEach(f=>{const x=PRESET_DTWP.find(y=>y.key===f.k);S.products.filter(p=>p.pre==='dtwp:'+f.k&&f.if(p)).forEach(p=>{const q={...p,...f.set,note:x?x.note:p.note};try{save('products',q)}catch(e){}Object.assign(p,f.set,{note:q.note});if(!f.quiet)done.push(p.name)})});
  S.products.filter(p=>/^dtwp:/.test(p.pre||'')).forEach(p=>{const x=PRESET_DTWP.find(y=>'dtwp:'+y.key===p.pre);if(!x||!x.note||p.note===x.note)return;if(!p.note||PRE_NOTE_OLD.includes(p.note)||/ยังไม่พบอัตราบนฉลาก|ตามหน้าสินค้าดวงตะวันเพชร|ตามแมงกานีส EDTA 13%|ตามคอปเปอร์ EDTA 14–15% ในตลาด \(เวสโก้\/ดิสโซลวีน E-CU-15\)|เว็บบริษัท: 3–5 ก.\/น้ำ 20 ล.|กล่อง: 5–10 ก.\/น้ำ 20 ล. พ่นทุก|ตามปุ๋ยเกล็ด 18-18-18 ในตลาด/.test(p.note)){p.note=x.note;try{save('products',p)}catch(e){}}});
  if(done.length)setTimeout(()=>toast(`เติมอัตราจากข้อมูลบริษัท/ตลาด (เฉพาะตัวที่ยังว่างหรือยังเป็นค่าเดิมของแอป): ${done.join(', ')}`),300)}
 function preDoc(x,id){const K=PK[x.kind];const p={id:id||uid(),name:x.name,cat:K.cat,kind:x.kind,per:x.per||'w20',unit:x.unit||K.u,note:x.note||'',pre:'dtwp:'+x.key};
- ['npk','el','chel','bio','adj','nutEl','r1','r2','chem','form'].forEach(k=>{if(x[k]!=null)p[k]=x[k]});if(x.nut)p.nut={...x.nut};return p}
+ ['npk','el','chel','bio','adj','nutEl','r1','r2','chem','form','dens'].forEach(k=>{if(x[k]!=null)p[k]=x[k]});if(x.nut)p.nut={...x.nut};return p}
 /* เติมฟอร์มสินค้าจากรายการสำเร็จรูป (คง id และสถานะฟอร์ม) */
 function preFill(x){if(!F)return;Object.keys(F).forEach(k=>{if(!k.startsWith('_')&&k!=='id')delete F[k]});Object.assign(F,preDoc(x,F.id));F._uT=1}
 function preFind(q){q=String(q||'').trim();if(!q)return [];
  if(/^[\d\s.\-–]+$/.test(q)){const sub=s=>String(s||'').toLowerCase().replace(/–/g,'-').replace(/\s+/g,''),qs=sub(q);return PRESET_DTWP.filter(x=>[x.name,x.npk].some(f=>sub(f).includes(qs))).slice(0,6)}
- return PRESET_DTWP.map(x=>[x,fz(q,[x.name,x.npk||'',PRE_BRAND,PK[x.kind].n])]).filter(r=>r[1]>=0.6).sort((a,b)=>b[1]-a[1]).slice(0,8).map(r=>r[0])}
-const preHit=q=>fz(q,[PRE_BRAND])>=0.6;
+ return PRESET_DTWP.map(x=>[x,fz(q,[x.name,x.npk||'',PRE_BRANDS[preB(x)].q,PK[x.kind].n])]).filter(r=>r[1]>=0.6).sort((a,b)=>b[1]-a[1]).slice(0,8).map(r=>r[0])}
+const preHits=q=>String(q||'').trim().length<3?[]:Object.keys(PRE_BRANDS).filter(b=>fz(q,PRE_BRANDS[b].q)>=0.6);
+const preHit=q=>preHits(q).length>0;
 function preItemHTML(x,q){const K=PK[x.kind];return `⚡ <b>${hl(x.name,q)}</b> <span class="tiny muted">${K.ic} ${esc(K.n)} · ${esc(preSum(x))} · รายการสำเร็จรูป</span>`}
 Object.assign(ACT,{
- preOpen:()=>{const have=new Set(S.products.map(p=>pfKey(p.name)));let nNew=0;
-  const rows=PRE_GRP.map(([g,gn])=>`<div class="pre-g"><div class="pre-gh">${esc(gn)}</div>${PRESET_DTWP.filter(x=>x.g===g).map(x=>{const has=have.has(pfKey(x.name));if(!has)nNew++;
-   return `<label class="pre-it${has?' has':''}"><input type="checkbox" data-pre="${x.key}" ${has?'disabled':'checked'}><span><b>${esc(x.name)}</b><small>${PK[x.kind].ic} ${esc(preSum(x))}${has?' · มีในคลังแล้ว':''}</small></span></label>`}).join('')}</div>`).join('');
-  openModal(`<div class="sh-h"><b>⚡ ชุดดวงตะวันเพชร</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b"><div class="tiny muted" style="margin-bottom:8px">% ธาตุตามฉลาก · อัตราต่อน้ำ 20 ลิตรตามข้อความฉลากที่ร้านค้าลงไว้ · ค่าเกลือคิดจากสูตรเคมีของแต่ละตัว — เทียบกับถุงที่ซื้อจริงก่อนใช้ แก้ไขทีหลังได้</div>${rows}</div><div class="sh-f"><button class="btn" data-act="close">ยกเลิก</button><button class="btn primary" data-act="preAdd" ${nNew?'':'disabled'}>เพิ่มที่เลือกลงคลัง</button></div>`,true)},
+ preOpen:(a)=>{const b=typeof a==='string'&&PRE_BRANDS[a]?a:(a&&a.dataset&&PRE_BRANDS[a.dataset.b])?a.dataset.b:(PRE_BRANDS[_preB]?_preB:'dtwp');_preB=b;const B=PRE_BRANDS[b];
+  const have=new Set(S.products.map(p=>pfKey(p.name)));let nNew=0;
+  const rows=PRE_GRP.map(([g,gn])=>{const xs=PRESET_DTWP.filter(x=>x.g===g&&preB(x)===b);if(!xs.length)return '';return `<div class="pre-g"><div class="pre-gh">${esc((B.g&&B.g[g])||gn)}</div>${xs.map(x=>{const has=have.has(pfKey(x.name));if(!has)nNew++;
+   return `<label class="pre-it${has?' has':''}"><input type="checkbox" data-pre="${x.key}" ${has?'disabled':'checked'}><span><b>${esc(x.name)}</b><small>${PK[x.kind].ic} ${esc(preSum(x))}${has?' · มีในคลังแล้ว':''}</small></span></label>`}).join('')}</div>`}).join('');
+  const tabs=`<div class="seg" style="margin-bottom:10px">${Object.keys(PRE_BRANDS).map(k=>`<button type="button" class="${k===b?'on':''}" data-act="preOpen" data-b="${k}" aria-pressed="${k===b}">${esc(PRE_BRANDS[k].s)}</button>`).join('')}</div>`;
+  openModal(`<div class="sh-h"><b>⚡ ชุด${esc(B.n)}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b">${tabs}<div class="tiny muted" style="margin-bottom:8px">${esc(B.info)}</div>${rows}</div><div class="sh-f"><button class="btn" data-act="close">ยกเลิก</button><button class="btn primary" data-act="preAdd" ${nNew?'':'disabled'}>เพิ่มที่เลือกลงคลัง</button></div>`,true)},
  preAdd:async()=>{const ks=[...document.querySelectorAll('#modal [data-pre]:checked')].map(i=>i.dataset.pre);if(!ks.length){toast('ยังไม่ได้เลือกรายการ');return}
   let n=0;for(const k of ks){const x=PRESET_DTWP.find(y=>y.key===k);if(!x||S.products.some(p=>pfKey(p.name)===pfKey(x.name)))continue;if(await save('products',preDoc(x)))n++;else break}
   closeModal();toast(n?`เพิ่ม ${n} รายการลงคลังแล้ว — แตะชื่อเพื่อใส่ถัง`:'ไม่มีรายการใหม่')}});
