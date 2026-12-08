@@ -1121,7 +1121,7 @@ table.tx{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .gbtn{width:100%;justify-content:center;margin-top:18px;min-height:50px;font-size:16px;background:#fff!important;color:var(--ink)!important;border:1px solid #DADCE0!important;gap:10px}
 .gbtn:hover{background:#F8FAF8!important}
 .is-login .fab,.is-login #bottom,.is-login .gs,.is-login #mbar{display:none!important}
-.ro .fab,.ro .bn-plus,.ro [data-act=newJob],.ro [data-act=newQueue],.ro [data-act=quickAdd],.ro [data-act=navIncome],.ro [data-act=navExpense],.ro [data-act=newCust],.ro [data-act=newWorker],.ro [data-act=payWorker],.ro [data-act=finPaid],.ro [data-act=saveJob],.ro [data-act=saveExp],.ro [data-act=vcOk],.ro [data-act=preOpen],.ro [data-act=preAdd]{display:none!important}
+.ro .fab,.ro .bn-plus,.ro [data-act=newJob],.ro [data-act=newQueue],.ro [data-act=quickAdd],.ro [data-act=navIncome],.ro [data-act=navExpense],.ro [data-act=newCust],.ro [data-act=newWorker],.ro [data-act=payWorker],.ro [data-act=finPaid],.ro [data-act=saveJob],.ro [data-act=saveExp],.ro [data-act=vcOk],.ro [data-act=preOpen],.ro [data-act=preAdd],.ro [data-act=saveAppt],.ro [data-act=apDel]{display:none!important}
 .ih{margin:4px 0 0;padding-left:22px;line-height:1.9;font-size:15px}.ih li{margin-bottom:4px}
 .shl{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#F8FAF8}.shl-h{display:flex;flex-direction:column;margin-bottom:8px}.shl-h span{font-size:12.5px;color:var(--muted)}.shl-u{display:flex;gap:6px;flex-wrap:wrap}.shl-u input{flex:1;min-width:200px;font-size:13px;min-height:38px}
 /* ===== v4: หน้าตาแบบแอป ===== */
@@ -1250,6 +1250,12 @@ table.tx{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
 .qstats b{font-family:var(--fd);font-size:19px;color:var(--brand)}.qstats span{font-size:12px;color:var(--muted)}
 @media (max-width:900px){.qstats{position:sticky;bottom:84px;z-index:20;box-shadow:0 6px 20px rgba(15,23,42,.1)}}
 .qs-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.qs-top[hidden]{display:none}
+/* v103 นัดหมายแบบพิมพ์เร็ว */
+.qc-ap{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:4px;min-width:0}.qc-ap span{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qc-ap.w{color:inherit;font-size:13px}.qc-ap.w span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ap-f .field{margin-bottom:8px}.ap-f .field label{margin-bottom:3px}.ap-f textarea{min-height:58px}.ap-dt{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}.ap-dt input{min-width:0;width:100%}.ap-f input,.ap-f textarea{font-size:17px}
+.ap-save{flex:1;justify-content:center;min-height:50px;font-size:17px}
+.ap-dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0 0 14px;font-size:15px}.ap-dl dt{color:var(--muted)}.ap-dl dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}.ap-dl a{color:var(--brand-d,#166534)}
 .qacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .qa{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;text-decoration:none;min-height:48px}
 .qa span{font-size:17px}.qa:hover{border-color:var(--em)}
@@ -2003,7 +2009,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v102';
+const APP_VER='v103';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2892,7 +2898,7 @@ function hl(text,q){let h=esc(text);const toks=String(q||'').trim().split(/\s+/)
 const chemFields=c=>[c.th,c.en,TN[c.id]||'',(TG[c.id]||[]).join(' '),gLabel(c.cat,c.g),gName(c.cat,c.g),CATS[c.cat]?.s,c.note];
 const plotFields=p=>[p.name,p.location,cropName(p),p.variety,custById(p.customerId)?.name,p.note];
 const custFields=c=>[c.name,c.phone,c.address,c.line,c.note,...S.plots.filter(p=>p.customerId===c.id).map(p=>p.name+' '+(p.location||''))];
-const jobFields=j=>[custById(j.customerId)?.name,plotById(j.plotId)?.name,plotById(j.plotId)?.location,cropName(j),SVC[j.service]?.n,j.note,...(j.pests||[]),...(j.chems||[]).map(c=>(c.active||'')+' '+(c.product||'')+' '+gLabel(c.cat,c.g)),fdate(j.date)];
+const jobFields=j=>[j.qName,j.qPlot,j.qPhone,j.qWhat,custById(j.customerId)?.name,plotById(j.plotId)?.name,plotById(j.plotId)?.location,cropName(j),SVC[j.service]?.n,j.note,...(j.pests||[]),...(j.chems||[]).map(c=>(c.active||'')+' '+(c.product||'')+' '+gLabel(c.cat,c.g)),fdate(j.date)];
 
 let CBS=null;
 const CBP={}; // ผู้ให้รายการแนะนำของแต่ละช่อง
@@ -3408,12 +3414,12 @@ function renderNav(){
  $('.app').classList.toggle('collapsed',SB_COLLAPSED);
  const st=S.settings;
  $('#side').innerHTML=`<div class="sb-brand">${sideArt('s')}<div class="sb-id">${emblem('s')}<div class="sb-txt"><div class="sb-name">${esc(st.biz||'โดรนเกษตร')}</div><div class="sb-tag">${esc(st.tagline||'สมุดบัญชีโดรนเกษตร')}</div></div></div></div>
- <nav class="sb-nav">${NAV.map(g=>`<div class="sb-sec">${g.sec}</div>`+g.items.map(it=>{const on=it[0]==='go'&&(UI.view===it[1]);const dq=it[1]==='queue'?queueJobs().filter(j=>j.date<=today()).length:0;return `<button class="nav-btn ${on?'on':''}" ${it[0]==='go'?`data-act="go" data-v="${it[1]}"`:`data-act="${it[1]}"`} title="${esc(it[2])}">${IC[it[3]]}<span>${it[2]}</span>${dq?`<i class="nbadge">${dq}</i>`:''}</button>`}).join('')).join('')}</nav>
+ <nav class="sb-nav">${NAV.map(g=>`<div class="sb-sec">${g.sec}</div>`+g.items.map(it=>{const on=it[0]==='go'&&(UI.view===it[1]);const dq=it[1]==='queue'?queueJobs().filter(j=>j.date&&j.date<=today()).length:0;return `<button class="nav-btn ${on?'on':''}" ${it[0]==='go'?`data-act="go" data-v="${it[1]}"`:`data-act="${it[1]}"`} title="${esc(it[2])}">${IC[it[3]]}<span>${it[2]}</span>${dq?`<i class="nbadge">${dq}</i>`:''}</button>`}).join('')).join('')}</nav>
  <div class="sb-foot"><div class="sb-store">${FBMODE?`☁️ ซิงก์คลาวด์ · ${esc(fbWho())}`:backend==='db'?'☁️ บันทึกบนคลาวด์':backend==='local'?'💾 บันทึกในเครื่องนี้':''}<span class="sb-ver"> · แอปรุ่น ${APP_VER}</span></div><button class="sb-tog" data-act="sbToggle" title="${SB_COLLAPSED?'ขยายเมนู':'ย่อเมนู'}">${IC.chev}<span>ย่อเมนู</span></button></div>`;
  const mb=$('#mbar');if(mb)mb.innerHTML=`${sideArt('m')}<div class="mb-id">${emblem('m')}<div><div class="sb-name">${esc(st.biz||'')}</div><div class="sb-tag">${esc(st.tagline||'')}</div></div></div>`;
  const mob=[['go','dashboard','ภาพรวม','dash'],['go','tx','ธุรกรรม','tx'],['go','records','งานพ่น','drone'],['go','map','แผนที่','map'],['act','more','เพิ่มเติม','more']];
  const inMore=!['dashboard','tx','records','map'].includes(UI.view);
- const due=queueJobs().filter(j=>j.date<=today()).length;
+ const due=queueJobs().filter(j=>j.date&&j.date<=today()).length;
  $('#bottom').innerHTML=mob.map(v=>`<button class="${(v[0]==='go'&&UI.view===v[1])||(v[1]==='more'&&inMore)?'on':''}" ${v[0]==='go'?`data-act="go" data-v="${v[1]}"`:`data-act="${v[1]}"`}>${IC[v[3]]}${v[1]==='records'&&due?`<i class="nbadge">${due}</i>`:''}<span>${v[2]}</span></button>`).join('');
 }
 /* ---------- กราฟ (Chart.js) ---------- */
@@ -3569,13 +3575,13 @@ function viewReports(){
    ========================================================= */
 function periodRange(P){if(P.mode==='all')return {from:'',to:''};if(P.mode==='year'){const y=P.ym.slice(0,4);return {from:y+'-01-01',to:y+'-12-31'}}const [y,m]=P.ym.split('-').map(Number);const last=new Date(y,m,0).getDate();return {from:P.ym+'-01',to:P.ym+'-'+String(last).padStart(2,'0')}}
 function txGo(f){UI.tx={q:'',from:'',to:'',type:'',cat:'',status:'',limit:50,more:false,...f};go('tx')}
-const queueJobs=()=>S.jobs.filter(j=>isQ(j)&&j.qstate!=='cancelled').sort((a,b)=>((a.date||'')+(a.startTime||'')).localeCompare((b.date||'')+(b.startTime||'')));
+const queueJobs=()=>S.jobs.filter(j=>isQ(j)&&j.qstate!=='cancelled').sort((a,b)=>((a.date||'9999')+(a.startTime||'99')).localeCompare((b.date||'9999')+(b.startTime||'99')));
 function followUps(){const q=queueJobs();return S.jobs.filter(j=>!isQ(j)&&j.nextDate&&daysAgo(j.nextDate)>=-45&&!q.some(x=>x.plotId&&x.plotId===j.plotId&&x.date>=j.date)).sort((a,b)=>a.nextDate.localeCompare(b.nextDate))}
 function dueTxt(d){const n=-daysAgo(d);return n<0?['เลยนัด '+(-n)+' วัน','bad']:n===0?['วันนี้','warn']:n===1?['พรุ่งนี้','ok']:['อีก '+n+' วัน','info']}
 function queueBox(limit=6){
  const q=queueJobs(),fu=followUps();
- const item=j=>{const [t,c]=dueTxt(j.date);const p=plotById(j.plotId);return `<div class="qi" data-act="editJob" data-id="${j.id}"><div class="qd"><b>${new Date(j.date+'T00:00:00').getDate()}</b><span>${MONTHS[new Date(j.date+'T00:00:00').getMonth()]}</span></div>
-  <div class="main"><div class="t">${esc(custById(j.customerId)?.name||'ไม่ระบุลูกค้า')}${j.startTime?` <span class="tiny muted">${esc(j.startTime)} น.</span>`:''}</div><div class="d">${SVC[j.service]?.ic||''} ${esc(SVC[j.service]?.n||'')} · ${esc(p?.name||cropName(j))} · ${fmt(j.area)} ไร่${hasLL(j)||hasLL(p)?' · 📍':''}</div>
+ const item=j=>{const [t,c]=j.date?dueTxt(j.date):['ยังไม่ใส่วัน','info'];const p=plotById(j.plotId);const dd=j.date?D0(j.date):null;return `<div class="qi" data-act="${isQk(j)?'qSheet':'editJob'}" data-id="${j.id}"><div class="qd"><b>${dd?dd.getDate():'-'}</b><span>${dd?MONTHS[dd.getMonth()]:'ไม่ระบุ'}</span></div>
+  <div class="main"><div class="t">${esc(isQk(j)?dash(apName(j)):qWhoL(j))}${j.startTime?` <span class="tiny muted">${esc(j.startTime)} น.</span>`:''}</div><div class="d">${isQk(j)?`🏡 ${esc(dash(apPlot(j)))} · 📞 ${esc(dash(apPhone(j)))} · ${esc(dash(apWhat(j)))}`:`${SVC[j.service]?.ic||''} ${esc(SVC[j.service]?.n||'')} · ${esc(p?.name||cropName(j))} · ${fmt(j.area)} ไร่${hasLL(j)||hasLL(p)?' · 📍':''}`}</div>
   <div class="row" style="gap:4px;margin-top:3px"><span class="st ${c}">${t}</span>${chemBadges(j,2)}</div></div>
   <button class="btn sm primary qdone" data-act="qDone" data-id="${j.id}" title="บันทึกว่าทำเสร็จแล้ว">✓ เสร็จ</button></div>`};
  return `<div class="ch"><div><h2>คิวงาน & นัดหมาย</h2><div class="sub">${q.length?`จองไว้ ${q.length} คิว`:'ยังไม่มีคิว'}${fu.length?` · ครบรอบติดตาม ${fu.length} แปลง`:''}</div></div><button class="btn sm primary" data-act="newQueue">+ จองคิว</button></div>
@@ -4029,10 +4035,10 @@ const ACT={
   else if(k==='cash')cashDetail();else if(k==='profit'||k==='avgjob'||k==='profitrai'){go('reports')}
   else if(k==='jobs'||k==='rai'){UI.rec={...UI.rec,tab:'jobs',q:'',svc:'',ym:P.mode==='month'?P.ym:''};go('records')}
   if(k==='unpaid')closeModal()},
- newQueue:()=>{closeModal();openJob(null);F.status='queued';F.date=today();renderJobForm()},
+ newQueue:()=>{closeModal();openAppt(null)},
  goQueue:()=>{UI.rec.tab='queue';go('records')},
  queueFrom:a=>{const j=S.jobs.find(x=>x.id===a.dataset.id);if(j)copyJobAsNew(j,{queue:true,date:j.nextDate&&j.nextDate>=today()?j.nextDate:today(),msg:'สร้างคิวจากงานครั้งก่อนแล้ว — ปรับวันนัด/สาร แล้วกดบันทึก'})},
- qDone:(a,e)=>{e&&e.stopPropagation();const j=S.jobs.find(x=>x.id===a.dataset.id);if(!j)return;openJob(j);F.status='done';if(F.date>today())F.date=today();renderJobForm();$('#jf-title').textContent='ยืนยันงานเสร็จ';toast('ตรวจพื้นที่ ราคา สถานะการชำระ แล้วกดบันทึก','ok')},
+ qDone:(a,e)=>{e&&e.stopPropagation();const j=S.jobs.find(x=>x.id===a.dataset.id);if(!j)return;openJob(j);F.status='done';if(!F.date||F.date>today())F.date=today();apToJob(F);renderJobForm();$('#jf-title').textContent='ยืนยันงานเสร็จ';toast('ตรวจพื้นที่ ราคา สถานะการชำระ แล้วกดบันทึก','ok')},
  jfStatus:a=>{F.status=a.dataset.s;if(F.status==='queued'&&!F.qstate)F.qstate='pending';renderJobForm()},
  jobCopy:(a,e)=>{e&&e.stopPropagation();const j=S.jobs.find(x=>x.id===a.dataset.id);if(j)copyJobAsNew(j)},
  txCopy:(a,e)=>{e&&e.stopPropagation();const [k,id]=a.dataset.id.split(':');if(k==='e'){const x=S.expenses.find(y=>y.id===id);if(x){const d=clone(x);d.id=uid();d.date=today();d.createdAt=new Date().toISOString();delete d.updatedAt;openExp(null,d);toast('คัดลอกแล้ว — แก้ไขแล้วกดบันทึก','ok')}}else{const j=S.jobs.find(y=>y.id===id);if(j)copyJobAsNew(j)}},
@@ -5504,6 +5510,7 @@ function onFormInput(e){
  if(t.dataset.e){F[t.dataset.e]=t.value;if(F._live)F._live();if(t.dataset.rer&&F._body&&e.type==='change'){if(t.dataset.e==='cat')F.activeId='';$('#pf').innerHTML=F._body()}}
 }
 $('#modal').addEventListener('input',e=>{if(e.target.tagName!=='SELECT'&&e.target.type!=='file')onFormInput(e)});
+$('#modal').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT'||!e.target.closest('.ap-f'))return;e.preventDefault();const fs=$$('#modal .ap-f input,#modal .ap-f textarea');const n=fs[fs.indexOf(e.target)+1];if(n)n.focus();else e.target.blur()});
 $('#modal').addEventListener('change',async e=>{const t=e.target;
  if(t.dataset.geofile){const f=t.files&&t.files[0];t.value='';if(!f)return;try{const r=await readGeoFile(f);if(!r){toast('ไม่พบรูปแปลงหรือจุดในไฟล์');return}
    F.lat=r.lat;F.lng=r.lng;if(r.boundary){F.boundary=r.boundary;if(!num(F.area))F.area=+r.rai.toFixed(2)}
@@ -5565,7 +5572,7 @@ const SVC_SHORT={spray:'ฉีดยา',foliar:'ปุ๋ยน้ำ/ฮอร
 const QST={pending:['รอดำเนินการ','pend'],doing:['กำลังดำเนินการ','doing'],done:['เสร็จแล้ว','done'],cancel:['ยกเลิก','cancel']};
 const qKey=j=>!isQ(j)?'done':j.qstate==='cancelled'?'cancel':j.qstate==='doing'?'doing':'pending';
 const isCancelled=j=>isQ(j)&&j.qstate==='cancelled';
-const pill=j=>{const k=qKey(j);const late=k==='pending'&&j.date<today();return `<span class="qpill ${late?'late':QST[k][1]}">${late?'เลยนัด':QST[k][0]}</span>`};
+const pill=j=>{const k=qKey(j);const late=k==='pending'&&!!j.date&&j.date<today();return `<span class="qpill ${late?'late':QST[k][1]}">${late?'เลยนัด':QST[k][0]}</span>`};
 const WD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],WDF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
 const D0=iso=>new Date(iso+'T00:00:00');
 const isoOf=d=>{const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,10)};
@@ -5582,7 +5589,7 @@ const navUrl=j=>{const p=plotById(j.plotId);const o=hasLL(j)?j:hasLL(p)?p:null;i
 const pct=(a,b)=>b?((a-b)/Math.abs(b))*100:null;
 const dlt=(a,b,lab,inv)=>{const p=pct(a,b);if(!a&&!b)return `<span class="dl flat">ยังไม่มีรายการ</span>`;if(p==null)return `<span class="dl flat">${a?'ใหม่ ':''}${lab?'— ไม่มีข้อมูล'+lab:''}</span>`;const up=p>=0;const good=inv?!up:up;return `<span class="dl ${Math.abs(p)<0.5?'flat':good?'good':'bad'}">${up?'▲':'▼'} ${fmt(Math.abs(p),0)}% ${lab||''}</span>`};
 function dayJobs(iso,incCancel){return S.jobs.filter(j=>j.date===iso&&(incCancel||!isCancelled(j))).sort((a,b)=>(a.startTime||'99').localeCompare(b.startTime||'99'))}
-function upcomingQueue(){const t=today();return queueJobs().filter(j=>j.date>=addD(t,-30))}
+function upcomingQueue(){const t=today();return queueJobs().filter(j=>!j.date||j.date>=addD(t,-30))}
 /* ---------- ทีมงาน ---------- */
 const WAGE={rai:['ต่อไร่','w-rai'],day:['ต่อวัน','w-day'],month:['รายเดือน','w-mon']};
 const workerById=id=>S.team.find(w=>w.id===id);
@@ -5603,7 +5610,7 @@ const wageOwed=w=>Math.max(0,wageEarned(w,null)-wagePaid(w,null));
 /* ---------- แจ้งเตือน ---------- */
 function notifs(){
  const t=today(),out=[];
- queueJobs().forEach(j=>{const c=custById(j.customerId)?.name||'ไม่ระบุลูกค้า';const w=`${j.startTime?j.startTime+' น. · ':''}${SVC_SHORT[j.service]||''} ${fmt(j.area)} ไร่`;
+ queueJobs().forEach(j=>{if(!j.date)return;const c=qWhoL(j);const w=`${j.startTime?j.startTime+' น. · ':''}${isQk(j)?dash(apWhat(j)):`${SVC_SHORT[j.service]||''} ${fmt(j.area)} ไร่`}`;
   if(j.date<t&&j.qstate!=='doing')out.push({lvl:'bad',ic:'⏰',t:`เลยนัด ${daysAgo(j.date)} วัน: ${c}`,s:`${fdate(j.date)} · ${w}`,id:j.id,hot:1});
   else if(j.date===t)out.push({lvl:'warn',ic:'📅',t:`วันนี้: ${c}`,s:w,id:j.id,hot:1});
   else if(j.date===addD(t,1))out.push({lvl:'info',ic:'🗓️',t:`พรุ่งนี้: ${c}`,s:w,id:j.id})});
@@ -5634,7 +5641,7 @@ function appHeader(){
   <button class="ahb" data-act="more" aria-label="เมนู">${IC.menu}</button></div></div>`}
 function renderAppChrome(){
  const mb=$('#mbar');if(mb)mb.innerHTML=appHeader();
- const due=queueJobs().filter(j=>j.date<=today()).length;
+ const due=queueJobs().filter(j=>j.date&&j.date<=today()).length;
  const it=(v,lab,ic,b)=>`<button class="${UI.view===v?'on':''}" data-act="tab" data-v="${v}">${IC[ic]}${b?`<i class="nbadge">${b}</i>`:''}<span>${lab}</span></button>`;
  $('#bottom').innerHTML=it('home','หน้าหลัก','home')+it('queue','คิวงาน','queue',due)+`<button class="bn-plus" data-act="quickAdd" aria-label="เพิ่มรายการ"><span>${IC.plus}</span></button>`+it('finance','การเงิน','fin')+it('reports','รายงาน','rep');
  document.body.dataset.view=UI.view;
@@ -5642,15 +5649,72 @@ function renderAppChrome(){
 }
 
 /* ---------- การ์ดคิว ---------- */
+/* ---------- v103 นัดหมายแบบพิมพ์เร็ว ----------
+ ช่องข้อความล้วน 6 ช่อง (สวน ชื่อ เบอร์ วัน เวลา พ่นอะไร) ไม่ต้องเลือกจากรายการ · ไม่ใส่ช่องไหนก็บันทึกได้ ช่องว่างแสดง “-”
+ เก็บเป็นคิวงาน (status queued, qk:1) · ถ้าชื่อ/เบอร์/ชื่อสวนตรงกับที่มีอยู่พอดี จะโยงลูกค้าและแปลงให้เอง (ไม่สร้างลูกค้าใหม่) */
+const isQk=j=>!!(j&&j.qk);
+const dash=v=>{const x=String(v??'').trim();return x||'-'};
+const apName=j=>String(j.qName||'').trim()||custById(j.customerId)?.name||'';
+const apPlot=j=>String(j.qPlot||'').trim()||plotById(j.plotId)?.name||'';
+const apPhone=j=>String(j.qPhone||'').trim()||custById(j.customerId)?.phone||'';
+const apWhat=j=>String(j.qWhat||'').trim()||(isQk(j)?'':[SVC_SHORT[j.service],num(j.area)?fmt(j.area)+' ไร่':''].filter(Boolean).join(' '));
+const qWhoL=j=>apName(j)||(isQk(j)?(apPlot(j)||'นัดหมาย'):'ไม่ระบุลูกค้า');
+const telHref=x=>'tel:'+String(x).replace(/[^\d+]/g,'');
+function apGuessSvc(t){t=String(t||'');
+ return /หญ้า|ไกลโฟเซต|พาราควอต|กลูโฟซิเนต|อามีทรีน|อาทราซีน/.test(t)?'herb':/หว่าน/.test(t)?(/เมล็ด|ข้าว|ถั่ว/.test(t)&&!/ปุ๋ย/.test(t)?'seed':'fert'):/ปุ๋ย|ฮอร์โมน|ธาตุ|แคลเซียม|โบรอน|สาหร่าย/.test(t)?'foliar':/ยา|แมลง|เชื้อรา|หนอน|เพลี้ย|โรค|ราน้ำค้าง|ราแป้ง/.test(t)?'spray':'other'}
+function openAppt(j,opt={}){
+ const src=j||opt.copy||null;
+ F={id:j?j.id:uid(),_ap:1,qPlot:src?apPlot(src):'',qName:src?apName(src):'',qPhone:src?apPhone(src):'',date:j?(j.date||''):(opt.date||''),startTime:j?(j.startTime||''):'',qWhat:src?(src.qWhat||''):''};
+ const dl=(id,a)=>`<datalist id="${id}">${[...new Set(a.filter(Boolean))].slice(0,300).map(v=>`<option value="${esc(v)}">`).join('')}</datalist>`;
+ const fl=(lab,inner)=>`<div class="field"><label>${lab}</label>${inner}</div>`;
+ const tx=(k,ph,more='')=>`<input data-e="${k}" value="${esc(F[k])}" placeholder="${ph}" enterkeyhint="next" autocomplete="off" ${more}>`;
+ openModal(`<div class="sh-h"><b>📅 ${j?'แก้ไขนัด':'นัดหมาย'}</b><button class="btn ghost" data-act="close">✕</button></div>
+ <div class="sh-b ap-f">
+  <div class="tiny muted" style="margin:-4px 0 6px">พิมพ์เฉพาะที่รู้ ช่องไหนไม่ใส่ก็บันทึกได้ จะขึ้น “-”</div>
+  ${fl('สวน / แปลง',tx('qPlot','เช่น สวนทุเรียนหลังวัด','list="ap-pl"'))}
+  ${fl('ชื่อลูกค้า',tx('qName','เช่น ลุงสมชาย','list="ap-cu"'))}
+  ${fl('เบอร์โทร',tx('qPhone','08x-xxx-xxxx','type="tel" inputmode="tel"'))}
+  <div class="ap-dt">${fl('วันที่',`<input data-e="date" type="date" value="${esc(F.date)}">`)}${fl('เวลา',`<input data-e="startTime" type="time" value="${esc(F.startTime)}">`)}</div>
+  ${fl('ฉีดพ่น / ปุ๋ยอะไร',`<textarea data-e="qWhat" rows="2" placeholder="เช่น ปุ๋ยทางใบ + ยาเชื้อรา 10 ไร่">${esc(F.qWhat)}</textarea>`)}
+  ${dl('ap-pl',S.plots.map(x=>x.name))}${dl('ap-cu',S.customers.filter(c=>!c.isOwn).map(c=>c.name))}
+ </div>
+ <div class="sh-f">${j?'<button class="btn danger" data-act="apDel" style="margin-right:auto">ลบนัด</button>':''}<button class="btn primary ap-save" data-act="saveAppt">💾 บันทึกนัด</button></div>`,true)}
+async function saveAppt(){
+ const d=F;if(!d||!d._ap)return;const T=k=>String(d[k]||'').trim();
+ if(!['qPlot','qName','qPhone','date','startTime','qWhat'].some(k=>T(k))){toast('ยังไม่ได้พิมพ์อะไรเลย');return}
+ const old=S.jobs.find(x=>x.id===d.id);
+ const j=old?clone(old):(()=>{const n=newJobDraft();delete n._newCust;delete n._newPlot;n.chems=[];n.date='';return n})();
+ j.id=d.id;j.qk=1;j.status='queued';if(!j.qstate||j.qstate==='cancelled'&&!old)j.qstate='pending';
+ j.qPlot=T('qPlot');j.qName=T('qName');j.qPhone=T('qPhone');j.qWhat=T('qWhat');j.date=T('date');j.startTime=T('startTime');
+ const dg=x=>String(x||'').replace(/\D/g,'').slice(-9);
+ let c=j.qName?S.customers.find(x=>!x.isOwn&&nrm(x.name)===nrm(j.qName)):null;
+ if(!c&&dg(j.qPhone).length===9)c=S.customers.find(x=>dg(x.phone)===dg(j.qPhone))||null;
+ const pc=j.qPlot?S.plots.filter(x=>nrm(x.name)===nrm(j.qPlot)&&(!c||x.customerId===c.id)):[];
+ const pl=pc.length===1?pc[0]:null;
+ if(!c&&pl)c=custById(pl.customerId)||null;
+ j.customerId=c?c.id:'';j.own=!!(c&&c.isOwn);
+ if(pl){if(j.plotId!==pl.id){j.plotId=pl.id;j.area='';applyPlot(j,pl)}}else j.plotId='';
+ if(!old||(old.qWhat||'')!==j.qWhat)j.service=apGuessSvc(j.qWhat);
+ if(!old)j.pricePerRai=priceFor(j.service,j.crop)||'';
+ j.total=jobTotal(j);
+ if(UI.view==='queue'&&j.date)UI.q.date=j.date;
+ if(await save('jobs',j)){closeModal();toast('บันทึกนัดแล้ว'+(j.date?' · '+thShort(j.date)+(j.startTime?' '+j.startTime+' น.':''):' (ยังไม่ใส่วัน)'),'ok');if(FBMODE)render()}}
+/* ทำเสร็จจากนัดแบบพิมพ์เร็ว: เติมลูกค้า/แปลงใหม่จากข้อความที่พิมพ์ไว้ ไม่ต้องพิมพ์ซ้ำ */
+function apToJob(f){if(!isQk(f))return;
+ if(!f.customerId&&String(f.qName||'').trim()){f.customerId='__new';f._newCust={name:f.qName.trim(),phone:String(f.qPhone||'').trim()};f.plotId=String(f.qPlot||'').trim()?'__new':'';f._newPlot={name:String(f.qPlot||'').trim(),location:'',area:''}}
+ else if(f.customerId&&!f.plotId&&String(f.qPlot||'').trim()){f.plotId='__new';f._newPlot={name:f.qPlot.trim(),location:'',area:''}}
+ if(!String(f.note||'').trim()&&String(f.qWhat||'').trim())f.note=f.qWhat.trim()}
 function qcard(j,opt={}){
  const c=custById(j.customerId),k=qKey(j),loc=jobLoc(j);
  const tm=j.startTime?`<b>${esc(j.startTime)}</b>${j.endTime?`<span>${esc(j.endTime)}</span>`:''}`:`<b class="na">--:--</b><span>ไม่ระบุ</span>`;
+ const qk=isQk(j);
  return `<div class="qc k-${k}" data-act="qSheet" data-id="${j.id}">
-  <div class="qc-time">${opt.showDate?`<em>${thShort(j.date)}</em>`:''}${tm}</div>
+  <div class="qc-time">${opt.showDate?`<em>${j.date?thShort(j.date):'ไม่ระบุวัน'}</em>`:''}${tm}</div>
   <div class="qc-ic s-${j.service||'other'}">${SVC_IC[j.service]||SVC_IC.other}</div>
-  <div class="qc-m"><div class="qc-n">${esc(c?.name||'ไม่ระบุลูกค้า')}${j.own?' <span class="tiny muted">(สวนตัวเอง)</span>':''}</div>
-   <div class="qc-tags"><span class="tg s-${j.service||'other'}">${esc(SVC_SHORT[j.service]||'')}</span><span class="tg">${fmt(j.area)} ไร่</span><span class="tg lt">${esc(cropName(j))}</span></div>
-   ${loc?`<div class="qc-loc">${IC.pin}<span>${esc(loc)}</span></div>`:''}</div>
+  <div class="qc-m"><div class="qc-n">${esc(qk?dash(apName(j)):(c?.name||'ไม่ระบุลูกค้า'))}${j.own?' <span class="tiny muted">(สวนตัวเอง)</span>':''}</div>
+   ${qk?`<div class="qc-ap"><span>🏡 ${esc(dash(apPlot(j)))}</span><span>📞 ${esc(dash(apPhone(j)))}</span></div><div class="qc-ap w"><span>🧪 ${esc(dash(apWhat(j)))}</span></div>`:
+   `<div class="qc-tags"><span class="tg s-${j.service||'other'}">${esc(SVC_SHORT[j.service]||'')}</span><span class="tg">${fmt(j.area)} ไร่</span><span class="tg lt">${esc(cropName(j))}</span></div>
+   ${loc?`<div class="qc-loc">${IC.pin}<span>${esc(loc)}</span></div>`:''}`}</div>
   <div class="qc-r">${pill(j)}${teamAv(j)}</div></div>`}
 
 /* ---------- หน้าหลัก ---------- */
@@ -5695,7 +5759,7 @@ function viewHome(){
  const tj=dayJobs(t),dj=tj.filter(j=>!isQ(j)),done=dj.length,rai=tj.reduce((s,j)=>s+num(j.area),0),doneRai=dj.reduce((s,j)=>s+num(j.area),0);
  const inc=a.income+a.otherIn;
  const m=summarize({mode:'month',ym:t.slice(0,7)});
- const qa=queueJobs(),qT=qa.filter(j=>j.date===t).length,qL=qa.filter(j=>j.date<t).length;
+ const qa=queueJobs(),qT=qa.filter(j=>j.date===t).length,qL=qa.filter(j=>j.date&&j.date<t).length;
  const st=S.settings,who=st.pilot||st.biz||'นักบินโดรน';
  const tiles=[['newJob','','บันทึกงาน','plus','t2'],['tab','customers','ลูกค้า','cust','t1'],['tab','finance','รายรับรายจ่าย','fin','t3'],['goDt','','เช็คอากาศ','therm','t4'],
   ['tab','team','ทีมงาน','team','t5'],['tab','map','แผนที่งาน','map','t6'],['tab','advisor','คำแนะนำพ่น','adv','t7'],['tab','diseases','โรค/ศัตรูพืช','bug','t8']];
@@ -5738,7 +5802,8 @@ function viewQueue(){
  const list=UI.q.st==='all'?all:all.filter(j=>qKey(j)===UI.q.st);
  const act=all.filter(j=>!isCancelled(j));
  const hrs=act.reduce((a,j)=>a+jobHours(j),0),rai=act.reduce((a,j)=>a+num(j.area),0),cus=new Set(act.map(j=>j.customerId).filter(Boolean)).size;
- const late=queueJobs().filter(j=>j.date<t&&j.qstate!=='doing');
+ const late=queueJobs().filter(j=>j.date&&j.date<t&&j.qstate!=='doing');
+ const nod=queueJobs().filter(j=>!j.date);
  const chip=(k,l)=>`<button class="fchip ${UI.q.st===k?'on':''} f-${k}" data-act="qSt" data-s="${k}">${l}<b>${cnt[k]}</b></button>`;
  return `<div class="ph"><div><h1>คิวงาน</h1><div class="sub">${ymLabel(sel.slice(0,7))}</div></div><button class="btn primary" data-act="newQueue">${IC.plus} เพิ่มคิวงาน</button></div>
  ${late.length?`<div class="qlate" data-act="qGo" data-d="${late[0].date}">⏰ มีคิวเลยนัดยังไม่ปิด ${late.length} งาน — แตะเพื่อไปดู</div>`:''}
@@ -5747,6 +5812,7 @@ function viewQueue(){
  <div class="fchips">${chip('all','ทั้งหมด')}${chip('doing','กำลังดำเนินการ')}${chip('pending','รอดำเนินการ')}${chip('done','เสร็จแล้ว')}${chip('cancel','ยกเลิก')}</div>
  <div class="dh"><b>${thLong(sel)}</b><span>${act.length} งาน</span></div>
  ${list.length?`<div class="qlist">${list.map(j=>qcard(j)).join('')}</div>`:`<div class="card qempty">${IC.queue}<div>${all.length?'ไม่มีงานในสถานะนี้':'ไม่มีงานในวันนี้'}</div><button class="btn sm primary" data-act="newQueue">+ เพิ่มคิวงาน${sel!==t?' วันที่ '+fdate(sel):''}</button></div>`}
+ ${nod.length?`<div class="dh"><b>📌 นัดที่ยังไม่ใส่วัน</b><span>${nod.length} นัด</span></div><div class="qlist">${nod.map(j=>qcard(j)).join('')}</div>`:''}
  <div class="qstats"><div><b>${act.length}</b><span>งาน${sel===t?'วันนี้':''}</span></div><div><b>${fmt(hrs,1)}</b><span>ชั่วโมง</span></div><div><b>${fmt(rai)}</b><span>ไร่</span></div><div><b>${cus}</b><span>ลูกค้า</span></div></div>`}
 function qSheet(id){
  const j=S.jobs.find(x=>x.id===id);if(!j)return;const c=custById(j.customerId),k=qKey(j),u=navUrl(j);
@@ -5755,14 +5821,16 @@ function qSheet(id){
  if(k==='pending'){a.push(b('qState','▶️','เริ่มงาน','go" data-s="doing'));a.push(b('qDone','✅','ทำเสร็จ / บันทึกผล','ok'))}
  if(k==='doing'){a.push(b('qDone','✅','ทำเสร็จ / บันทึกผล','ok'));a.push(b('qState','⏸️','กลับเป็นรอดำเนินการ','" data-s="pending'))}
  if(k==='cancel')a.push(b('qState','↩️','กู้คืนคิวนี้','go" data-s="pending'));
- a.push(b('qEdit','✏️',k==='done'?'ดู / แก้ไขงาน':'แก้ไขคิว / ทีมงาน'));
+ if(isQk(j)&&k!=='done'){a.push(b('qEdit','✏️','แก้ไขนัด'));a.push(b('qFull','📋','รายละเอียดเต็ม'))}
+ else a.push(b('qEdit','✏️',k==='done'?'ดู / แก้ไขงาน':'แก้ไขคิว / ทีมงาน'));
  a.push(b('qCopy','📄','คัดลอกเป็นคิวใหม่'));
  if(u)a.push(`<a class="qa" href="${esc(u)}" target="_blank" rel="noopener"><span>🧭</span>นำทาง</a>`);
- if(c?.phone)a.push(`<a class="qa" href="tel:${esc(c.phone.replace(/[^\d+]/g,''))}"><span>📞</span>โทร ${esc(c.phone)}</a>`);
+ const ph=apPhone(j);if(ph)a.push(`<a class="qa" href="${esc(telHref(ph))}"><span>📞</span>โทร ${esc(ph)}</a>`);
  if(k==='pending'||k==='doing')a.push(b('qState','✕','ยกเลิกคิว','bad" data-s="cancelled'));
- openModal(`<div class="sh-h"><b>${esc(c?.name||'ไม่ระบุลูกค้า')}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b">
-  <div class="qs-top"><div class="qc-ic s-${j.service||'other'}">${SVC_IC[j.service]||SVC_IC.other}</div><div><div><b>${esc(SVC[j.service]?.n||'')}</b> · ${fmt(j.area)} ไร่ · ${esc(cropName(j))}</div>
-  <div class="small muted">${thLong(j.date)}${j.startTime?' · '+esc(j.startTime)+(j.endTime?'–'+esc(j.endTime):'')+' น.':''}</div>${jobLoc(j)?`<div class="small muted">📍 ${esc(jobLoc(j))}</div>`:''}
+ const ap=isQk(j)?`<dl class="ap-dl"><dt>สวน</dt><dd>${esc(dash(apPlot(j)))}</dd><dt>ชื่อ</dt><dd>${esc(dash(apName(j)))}</dd><dt>โทร</dt><dd>${ph?`<a href="${esc(telHref(ph))}">${esc(ph)}</a>`:'-'}</dd><dt>วัน</dt><dd>${j.date?esc(thLong(j.date)):'-'}</dd><dt>เวลา</dt><dd>${j.startTime?esc(j.startTime)+' น.':'-'}</dd><dt>พ่น</dt><dd>${esc(dash(apWhat(j)))}</dd></dl><div class="row" style="gap:6px;margin:-6px 0 12px">${pill(j)}</div>`:'';
+ openModal(`<div class="sh-h"><b>${esc(isQk(j)?(apName(j)||'นัดหมาย'):(c?.name||'ไม่ระบุลูกค้า'))}</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b">
+  ${ap}<div class="qs-top" ${isQk(j)?'hidden':''}><div class="qc-ic s-${j.service||'other'}">${SVC_IC[j.service]||SVC_IC.other}</div><div><div><b>${esc(SVC[j.service]?.n||'')}</b> · ${fmt(j.area)} ไร่ · ${esc(cropName(j))}</div>
+  <div class="small muted">${j.date?thLong(j.date):'ยังไม่ใส่วัน'}${j.startTime?' · '+esc(j.startTime)+(j.endTime?'–'+esc(j.endTime):'')+' น.':''}</div>${jobLoc(j)?`<div class="small muted">📍 ${esc(jobLoc(j))}</div>`:''}
   <div class="row" style="gap:6px;margin-top:6px">${pill(j)}${j.own?'':`<span class="badge b-${j.payStatus==='paid'?'paid':j.payStatus==='part'?'part':'unpaid'}">${baht(jobTotal(j))}</span>`}${(j.team||[]).map(workerById).filter(Boolean).map(w=>`<span class="tg">${avatar(w,'xs')} ${esc(w.name)}</span>`).join('')}</div>
   ${chemBadges(j,4)?`<div class="row" style="gap:4px;margin-top:6px">${chemBadges(j,4)}</div>`:''}</div></div>
   <div class="qacts">${a.join('')}</div></div>`,true)}
@@ -5998,7 +6066,7 @@ function parseCmd(raw){
  if(/ค่าแรง|ทีมงาน|ลูกน้อง/.test(t)){const wo=S.team.map(w=>[w,wageOwed(w)]).filter(x=>x[1]>0);const tot=wo.reduce((a,x)=>a+x[1],0);
   return ans(`<div class="vc-big">${baht(tot)}</div><div class="small muted">ค่าแรงค้างจ่ายทีมงาน</div>${wo.map(([w,o])=>`<div class="vr"><span>${esc(w.name)}</span><b>${baht(o)}</b></div>`).join('')}<div class="vc-btns"><button class="btn" data-act="tab" data-v="team">ดูทีมงาน →</button></div>`,S.team.length?`ค่าแรงค้างจ่ายรวม ${fmt(tot,0)} บาท`:'ยังไม่ได้เพิ่มทีมงานครับ')}
  if(/คิวถัดไป|งานถัดไป|คิวต่อไป|งานต่อไป|คิวหน้า/.test(t)){const q=queueJobs().filter(j=>j.date>=td);const j=q[0];
-  return ans(j?`<div class="qlist">${q.slice(0,3).map(x=>qcard(x,{showDate:true})).join('')}</div>`:'<div>ยังไม่มีคิวที่จองไว้</div>',j?`คิวถัดไปคือ ${custById(j.customerId)?.name||'ไม่ระบุลูกค้า'} ${thShort(j.date)}${j.startTime?' เวลา '+j.startTime:''} ${SVC_SHORT[j.service]} ${fmt(j.area)} ไร่`:'ยังไม่มีคิวที่จองไว้ครับ')}
+  return ans(j?`<div class="qlist">${q.slice(0,3).map(x=>qcard(x,{showDate:true})).join('')}</div>`:'<div>ยังไม่มีคิวที่จองไว้</div>',j?`คิวถัดไปคือ ${qWhoL(j)} ${thShort(j.date)}${j.startTime?' เวลา '+j.startTime:''} ${isQk(j)?apWhat(j):SVC_SHORT[j.service]+' '+fmt(j.area)+' ไร่'}`:'ยังไม่มีคิวที่จองไว้ครับ')}
  if(/น้ำมัน/.test(t)){const s=sumR();const f=s.ex.filter(e=>e.kind!=='in'&&/น้ำมัน/.test(e.cat||'')).reduce((a,e)=>a+num(e.amount),0);return ans(`<div class="vc-big">${baht(f)}</div><div class="small muted">ค่าน้ำมัน${lab}</div>`,`ค่าน้ำมัน${lab} ${fmt(f,0)} บาท`)}
  if(/กำไร/.test(t)){const s=sumR();return ans(`<div class="vc-big ${s.profit<0?'neg':''}">${baht(s.profit)}</div><div class="small muted">กำไร${lab}</div><div class="vr"><span>รายรับ</span><b class="pos">${baht(s.income)}</b></div><div class="vr"><span>รายจ่าย</span><b class="neg">${baht(s.expense)}</b></div>`,`กำไร${lab} ${fmt(s.profit,0)} บาท รายรับ ${fmt(s.income,0)} รายจ่าย ${fmt(s.expense,0)} บาท`)}
  if(/รายรับ|รายได้|ได้เงิน|ได้กี่บาท|ยอดขาย/.test(t)){const s=sumR();return ans(`<div class="vc-big pos">${baht(s.income)}</div><div class="small muted">รายรับ${lab}</div>`,`รายรับ${lab} ${fmt(s.income,0)} บาท`)}
@@ -6043,13 +6111,16 @@ Object.assign(ACT,{
  qSt:a=>{UI.q.st=a.dataset.s;render()},
  qGo:a=>{UI.q.date=a.dataset.d;if(UI.view!=='queue')go('queue');else render()},
  qWeek:a=>{UI.q.date=addD(UI.q.date,+a.dataset.n);render()},
- qEdit:a=>{closeModal();ACT.editJob(a)},
- qCopy:a=>{const j=S.jobs.find(x=>x.id===a.dataset.id);if(!j)return;copyJobAsNew(j,{queue:true,date:UI.q.date>=today()?UI.q.date:today(),msg:'คัดลอกเป็นคิวใหม่ — แก้วัน เวลา ลูกค้า แล้วกดบันทึก'});F.qstate='pending';F.team=clone(j.team||[]);renderJobForm()},
+ qEdit:a=>{closeModal();const j=S.jobs.find(x=>x.id===a.dataset.id);if(j&&isQk(j)&&isQ(j))openAppt(j);else ACT.editJob(a)},
+ qFull:a=>{closeModal();ACT.editJob(a)},
+ saveAppt:()=>saveAppt(),
+ apDel:async()=>{const id=F&&F.id;if(!id)return;if(await confirmBox('ลบนัดนี้? ไม่สามารถกู้คืนได้','ลบนัด'))removeDoc('jobs',id).then(ok=>ok&&toast('ลบนัดแล้ว'))},
+ qCopy:a=>{const j=S.jobs.find(x=>x.id===a.dataset.id);if(!j)return;if(isQk(j)){closeModal();openAppt(null,{copy:j,date:''});return}copyJobAsNew(j,{queue:true,date:UI.q.date>=today()?UI.q.date:today(),msg:'คัดลอกเป็นคิวใหม่ — แก้วัน เวลา ลูกค้า แล้วกดบันทึก'});F.qstate='pending';F.team=clone(j.team||[]);renderJobForm()},
  qState:async a=>{const j=S.jobs.find(x=>x.id===a.dataset.id);if(!j)return;const s=a.dataset.s;
   if(s==='cancelled'&&!await confirmBox('ยกเลิกคิวนี้? (ยังเก็บไว้ในรายการ “ยกเลิก” และกู้คืนได้)','ยกเลิกคิว'))return;
   const n=clone(j);n.qstate=s;if(s==='doing'&&!n.startTime){const d=new Date();n.startTime=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
   closeModal();if(await save('jobs',n))toast(s==='doing'?'เริ่มงานแล้ว — กด “ทำเสร็จ” เมื่อบินเสร็จ':s==='cancelled'?'ยกเลิกคิวแล้ว':'อัปเดตสถานะแล้ว','ok')},
- newQueue:()=>{closeModal();openJob(null);F.status='queued';F.qstate='pending';F.date=UI.view==='queue'&&UI.q.date>=today()?UI.q.date:today();renderJobForm()},
+ newQueue:()=>{closeModal();openAppt(null,{date:UI.view==='queue'&&UI.q.date>today()?UI.q.date:''})},
  goQueue:()=>{go('queue')},
  jfQs:a=>{F.qstate=a.dataset.s;renderJobForm()},
  jfTeam:a=>{const id=a.dataset.id;F.team=F.team||[];if(F.team.includes(id))F.team=F.team.filter(x=>x!==id);else{if(F.team.length>=3){toast('เลือกได้สูงสุด 3 คนต่องาน');return}F.team.push(id)}
