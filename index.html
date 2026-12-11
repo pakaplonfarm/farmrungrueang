@@ -1936,7 +1936,7 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .oc-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-bottom:10px}.oc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.oc-lg .z-low i{background:#94a3b8}.oc-lg .z-safe i{background:#86efac}.oc-lg .z-rec i{background:#16a34a}.oc-lg .z-risk i{background:#f59e0b}.oc-lg .z-bad i{background:#dc2626}
 .oc-zc{border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:2px;font-size:13px}.oc-zc b{font-size:15px}.oc-zc.z-low{background:#f1f5f9}.oc-zc.z-safe{background:#f0fdf4}.oc-zc.z-rec{background:#dcfce7}.oc-zc.z-risk{background:#fffbeb;color:#92400e}.oc-zc.z-bad{background:#fef2f2;color:#991b1b}
 .dm{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f8)}.dm-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.dm-fit{font-weight:700;border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap;flex:none}.dm-fit.ok{background:#dcfce7;color:#166534}.dm-fit.mid{background:#fef3c7;color:#92400e}.dm-fit.lo{background:#fee2e2;color:#991b1b}
-.dm-l{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}.dm-r{display:grid;grid-template-columns:40px 1fr auto 44px;gap:8px;align-items:center;font-size:13px}.dm-r>em{font-style:normal;font-size:12px;font-weight:700;text-align:right;color:#15803d}.dm-r.lo>em,.dm-r.no>em{color:#b45309}.dm-r.hi>em{color:#0369a1}.dm-r.av>em{color:#b91c1c}.dm-r>span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}.dm-r>span b{color:var(--ink)}
+.dm-l{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}.dm-r{display:grid;grid-template-columns:40px 1fr auto 44px;gap:8px;align-items:center;font-size:13px}.dm-r>em{font-style:normal;font-size:12px;font-weight:700;text-align:right;color:#15803d}.dm-r.lo>em,.dm-r.no>em{color:#b45309}.dm-r.hi>em{color:#0369a1}.dm-r.av>em{color:#b91c1c}.dm-r>span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);text-align:right}.dm-r>span small{display:block;font-size:11px;line-height:1.2}.dm-r>span b{color:var(--ink)}
 .dm-b{position:relative;height:14px}.dm-b i{position:absolute;left:0;border-radius:3px}.dm-b i.t{top:0;height:6px;background:#94a3b8}.dm-b i.g{top:7px;height:7px;background:#16a34a}.dm-r.lo .dm-b i.g,.dm-r.no .dm-b i.g{background:#f59e0b}.dm-r.hi .dm-b i.g{background:#0ea5e9}.dm-r.av .dm-b i.g{background:#dc2626}
 .dm-k{display:flex;flex-direction:column;gap:2px;margin-top:4px;color:var(--ink)}.dm-k i{display:inline-block;width:12px;height:7px;border-radius:2px;margin:0 3px 0 6px;vertical-align:1px}.dm-k i.t{background:#94a3b8;margin-left:0}.dm-k i.k-ok{background:#16a34a}.dm-k i.k-lo{background:#f59e0b}.dm-k i.k-hi{background:#0ea5e9}.dm-k i.k-av{background:#dc2626}.dm-s{margin-top:4px}
 .dm-plan{margin:10px 0 6px;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid #16a34a}.dm-plan.alt{border-color:#f59e0b;border-style:dashed}.dm-pn{margin:2px 0 6px}.dm-plan.none{border:1px dashed var(--line);font-size:13px;color:var(--muted)}
@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v111';
+const APP_VER='v113';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -5717,7 +5717,7 @@ function nutNeedHTML(M,X,N){const PR=M.PR;if(!PR)return '';const by=l=>NP_K.filt
    ตรงสัดส่วน % = ผลรวมของ min(สัดส่วนที่ต้องการ, สัดส่วนที่ได้) ทุกธาตุ (100% = สัดส่วนเท่ากันพอดี · ธาตุที่ควรงดได้มา = หักคะแนน)
    สถานะรายธาตุ: ได้ < 0.75 เท่าของสัดส่วน = ขาด · > 1.33 เท่า = เกิน · ธาตุที่ควรงดช่วงนี้แต่มีในถัง = ควรงด */
 const DEM_SUG={N:'13-0-46 หรือ 25-5-5',P:'0-52-34 หรือ 12-61-0',K:'0-0-50 หรือ 13-0-46',Ca:'แคลเซียมไนเตรต หรือแคลเซียม EDTA',Mg:'ดีเกลือ (แมกนีเซียมซัลเฟต) หรือแมกนีเซียม EDTA',S:'ดีเกลือ หรือ 0-0-50 (มีกำมะถัน)'};
-const DEM_ST={ok:'พอดี',lo:'ขาด',hi:'เกิน',av:'ควรงด',no:'ไม่มี'};
+const DEM_ST={ok:'พอดี',lo:'น้อยไป',hi:'มากไป',av:'ควรงด',no:'ไม่มี'};
 function demStat(M,N){const PR=M.PR;if(!PR||!PR.D||!N)return null;const OX=EL6.map(e=>EL6_OX[e]);
  const sup=OX.map(([o])=>Math.max(0,(N.T[o]&&N.T[o].g)||0)),need=EL6.map((e,k)=>(PR.D[e]||0)/OX[k][1]),av=EL6.map((e,k)=>(((PR.AV||{})[e])||0)/OX[k][1]);
  const totD=need.reduce((a,b)=>a+b,0);if(!(totD>0))return null;const show=EL6.map((e,k)=>k).filter(k=>need[k]>0||sup[k]>0),totS=show.reduce((a,k)=>a+sup[k],0);
@@ -5768,6 +5768,15 @@ function demPlan(M,X,allowNew,Cx){const PR=M.PR;if(!PR||!PR.D||!(X.w>0)||!M.nut.
   const nl=used('lib');if(nl.length>3)drop.push(...nl.slice(0,nl.length-3));if(!drop.length)break;C=C.filter((x,i)=>!drop.includes(i));R=null}
  if(!R)R=run(C);
  if(!R||!(R.T>0))return null;
+ /* v113: ห้ามสูตรที่มีคู่ตกตะกอน — แคลเซียม/แมกนีเซียมแบบเกลือกับฟอสเฟต/ซัลเฟต · โลหะซัลเฟตกับฟอสเฟต (คีเลตยอมได้ แอปให้ลองในขวด)
+    เจอคู่ไหน ลองตัดทีละข้าง เก็บแบบที่ตรงสัดส่วนกว่า */
+ const fitOf=Rx=>{const S_=EL6.map((e,k)=>Rx.Sx[k]+fNM[k]),sh_=EL6.map((e,k)=>k).filter(k=>Dn[k]>0||S_[k]>0),t_=sh_.reduce((s,k)=>s+S_[k],0);return t_>0?sh_.reduce((s,k)=>s+Math.min(Dn[k],S_[k]/t_),0):0};
+ const conf=(Cs,Rx)=>{const on=Cs.map((x,i)=>({p:x.p,i})).filter(x=>Rx.p[x.i]>1e-12),pp=precipPairs(on.concat(nm.map(o=>({p:o.p,i:-1})))).pairs;
+  const ix=id=>{const h=on.find(x=>x.p.id===id);return h?h.i:-1};
+  return pp.filter(q=>q.lv==='bad'||(q.lv==='warn'&&!pFlags((on.find(x=>x.p.id===q.a)||nm.find(o=>o.p.id===q.a)||{}).p||{}).caChel)).map(q=>[ix(q.a),ix(q.b)]).filter(([a,b])=>a>=0||b>=0)};
+ for(let g=0;g<6;g++){const cf=conf(C,R);if(!cf.length)break;const [i,j]=cf[0],opts=[i,j].filter(x=>x>=0).map(x=>{const Cn=C.filter((c,k)=>k!==x),Rn=run(Cn);return Rn&&Rn.T>0?{Cn,Rn,f:fitOf(Rn)}:null}).filter(Boolean);
+  if(!opts.length)return null;const bst=opts.sort((a,b)=>b.f-a.f)[0];C=bst.Cn;R=bst.Rn}
+ if(conf(C,R).length)return null;
  /* ประเมินตรง % แบบเดียวกับกล่องสัดส่วน (รวมธาตุหลักจากจุลธาตุ/สารเสริมในถัง) */
  const S2=EL6.map((e,k)=>R.Sx[k]+fNM[k]),sh=EL6.map((e,k)=>k).filter(k=>Dn[k]>0||S2[k]>0),ts=sh.reduce((s,k)=>s+S2[k],0),fit=ts>0?sh.reduce((s,k)=>s+Math.min(Dn[k],S2[k]/ts),0):0;
  const items=C.map((x,i)=>({...x,pct:R.p[i],c:R.p[i]*10/x.dens,tUse:R.p[i]*10/x.dens*X.tank})).filter(x=>x.pct>1e-9);
@@ -5799,15 +5808,18 @@ function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
  const inTank=new Set(M.ok.map(o=>o.p.id)),sug=k=>{const e=EL6[k],c=(S.products||[]).filter(p=>!inTank.has(p.id)&&MAC_K.includes(pkOf(p))).map(p=>[p,pElem(p)]).filter(([,v])=>(v[e]||0)>0)
   .sort((a,b)=>(b[1][e]/EL6.reduce((s,x)=>s+(b[1][x]||0),0))-(a[1][e]/EL6.reduce((s,x)=>s+(a[1][x]||0),0))).slice(0,2).map(([p])=>pNm(p));return c.length?c.join(' หรือ ')+' (มีในคลังแล้ว)':DEM_SUG[e]};
  const pc=v=>Math.round(v*100)+'%',row=k=>{const t=d.tg[k],g=d.gt[k],c=d.st[k]||'ok';
-  return `<div class="dm-r ${c}"><b>${d.lab[k]}</b><div class="dm-b"><i class="t" style="width:${Math.min(100,t*100)}%"></i><i class="g" style="width:${Math.min(100,g*100)}%"></i></div><span>${pc(t)} → <b>${pc(g)}</b></span><em>${DEM_ST[c]||''}</em></div>`};
+  return `<div class="dm-r ${c}"><b>${d.lab[k]}</b><div class="dm-b"><i class="t" style="width:${Math.min(100,t*100)}%"></i><i class="g" style="width:${Math.min(100,g*100)}%"></i></div><span>${pc(t)} → <b>${pc(g)}</b><small>${d.sup[k]>0?fmt(d.sup[k],d.sup[k]<10?1:0)+' ก./ไร่':'0 ก./ไร่'}</small></span><em>${DEM_ST[c]||''}</em></div>`};
  const L=[];d.miss.forEach(k=>L.push(`<li class="info">ℹ️ ยังไม่มี<b>${NP_TH[EL6[k]]}</b> (ต้องการ ${pc(d.tg[k])} ของธาตุหลัก) — ถ้าจะเพิ่ม ใช้ ${esc(sug(k))} · ถ้าใส่ทางดินแล้วไม่ต้องเพิ่ม</li>`));
- if(d.lim!=null)L.push(`<li class="info">ℹ️ ขาดมากที่สุด: <b>${NP_TH[EL6[d.lim]]}</b> — ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
+ {const hiK=d.show.filter(k=>d.need[k]>0&&d.gt[k]>d.tg[k]*1.33).sort((a,b)=>(d.gt[b]-d.tg[b])-(d.gt[a]-d.tg[a]))[0];
+  if(hiK!=null&&d.gt[hiK]-d.tg[hiK]>=0.1){const lo=d.show.filter(k=>d.st[k]==='lo').map(k=>d.lab[k]);const src=M.nut.filter(o=>MAC_K.includes(pkOf(o.p))&&(pElem(o.p)[EL6[hiK]]||0)>0).sort((a,b)=>b.pct*(pElem(b.p)[EL6[hiK]]||0)-a.pct*(pElem(a.p)[EL6[hiK]]||0))[0];
+   L.push(`<li class="info">ℹ️ <b>${d.lab[hiK]} มากไป</b> (${pc(d.gt[hiK])} แทน ${pc(d.tg[hiK])}) ทำให้ ${lo.length?lo.join(' '):'ธาตุอื่น'} ดูน้อยลงตามสัดส่วน — ลด ${src?esc(pNm(src.p)):'ตัวที่ให้ '+d.lab[hiK]} ก่อน แล้วค่อยดูว่ายังน้อยจริงไหม</li>`)}}
+ if(d.lim!=null)L.push(`<li class="info">ℹ️ สัดส่วนน้อยที่สุด: <b>${NP_TH[EL6[d.lim]]}</b> — ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
  d.over.forEach(k=>{if(d.av[k]>0)L.push(`<li class="warn">⚠️ มี<b>${NP_TH[EL6[k]]}</b> ${pc(d.gt[k])} ของธาตุหลัก ซึ่งช่วงนี้ควรงด — แอปจำกัดไว้ไม่ให้เกินเกณฑ์</li>`)});
  if(M.nut.some(o=>o.why2==='dem'))L.push(`<li class="ok">✅ แอปแบ่งปริมาณปุ๋ยธาตุหลักให้ได้ธาตุ<b>ตรงสัดส่วน</b>มากที่สุด${M.nut.some(o=>o.why2==='dem'&&o.demBind)?' ภายในค่าเกลือที่ใช้ได้':''} — ส่วนที่เกินสัดส่วนพืชไม่ได้ใช้เพิ่ม จึงไม่ใส่ให้เปลืองค่าเกลือ</li>`);
  return `<div class="dm"><div class="dm-h"><b>สัดส่วนธาตุหลักเทียบความต้องการ</b><span class="dm-fit ${d.fit>=0.85?'ok':d.fit>=0.65?'mid':'lo'}">ตรง ${pc(d.fit)}</span></div>
   <div class="tiny muted">${esc(PR.dlab||'')}${X.AI&&!X.AI.mature?` · ${esc(X.cropN)} อายุ ${X.AI.a} ปี`:''}</div>
   <div class="dm-l">${d.show.map(row).join('')}</div>
-  <div class="dm-k tiny"><div><i class="t"></i>แถบเทา (บน) = สัดส่วนที่พืชต้องการ</div><div>แถบสี (ล่าง) = ที่ถังนี้ให้: <i class="k-ok"></i>พอดี <i class="k-lo"></i>ขาด <i class="k-hi"></i>เกิน <i class="k-av"></i>ควรงดช่วงนี้</div><div class="muted">% = น้ำหนักธาตุนั้นต่อธาตุหลักทั้งหมด ในหน่วยเดียวกับฉลากปุ๋ย (N P₂O₅ K₂O CaO MgO S)</div></div>
+  <div class="dm-k tiny"><div><i class="t"></i>แถบเทา (บน) = สัดส่วนที่พืชต้องการ</div><div>แถบสี (ล่าง) = ที่ถังนี้ให้: <i class="k-ok"></i>พอดี <i class="k-lo"></i>น้อยไป <i class="k-hi"></i>มากไป <i class="k-av"></i>ควรงดช่วงนี้</div><div class="muted">% = ธาตุนั้นต่อธาตุหลักทั้งหมดในถัง (หน่วยเดียวกับฉลาก N P₂O₅ K₂O CaO MgO S) — “น้อยไป” คือสัดส่วนน้อยเทียบธาตุอื่น ไม่ได้แปลว่าพืชขาดธาตุนั้น · ก./ไร่ = ปริมาณธาตุจริงที่พ่นลงไป</div></div>
   ${demPlanHTML(M,X,d)}${L.length?`<ul class="ta-l">${L.join('')}</ul>`:''}<div class="tiny muted dm-s">ที่มา: ${esc(PR.dsrc||'')}</div></div>`}
 /* ==== จบ: คลังยา/ปุ๋ยของฉัน + ถังผสม ==== */
 
