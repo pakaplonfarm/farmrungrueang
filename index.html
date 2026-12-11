@@ -1527,6 +1527,7 @@ h3{font-size:16px;font-weight:700}
 .stl button:first-child::before{left:50%}.stl button:last-child::before{right:50%}
 .stl button::after{content:'';position:absolute;top:5px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:2px solid #AEBDAD;box-sizing:border-box}
 .stl button.inf::after{border:2px dashed var(--straw)}
+.stl button:disabled{opacity:.35;cursor:default}.stl-h span{white-space:nowrap}.stl-h.age-h em{white-space:normal;font-weight:600;font-size:13px;line-height:1.35}.stl.age button{flex-basis:62px}
 .stl button.on{color:var(--ink);font-weight:700}
 .stl button.on::after{width:20px;height:20px;top:3px;margin-left:-10px;background:var(--straw);border:3px solid #fff;box-shadow:0 0 0 2px var(--straw)}
 .actx-wx{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--sky-l);color:#174A73;font-size:14px;cursor:pointer}
@@ -1934,6 +1935,10 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .oc-sl{margin:14px 0 4px}.oc-sl input{width:100%;margin:0;accent-color:#0f172a}.oc-bw{position:relative;margin:0 0 30px}.oc-bar{height:8px;border-radius:4px}.oc-mk{position:absolute;top:-5px;width:2px;height:18px;background:#0f172a;transform:translateX(-1px)}.oc-mk span{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-style:normal;font-weight:700;color:#15803d}
 .oc-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-bottom:10px}.oc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.oc-lg .z-low i{background:#94a3b8}.oc-lg .z-safe i{background:#86efac}.oc-lg .z-rec i{background:#16a34a}.oc-lg .z-risk i{background:#f59e0b}.oc-lg .z-bad i{background:#dc2626}
 .oc-zc{border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:2px;font-size:13px}.oc-zc b{font-size:15px}.oc-zc.z-low{background:#f1f5f9}.oc-zc.z-safe{background:#f0fdf4}.oc-zc.z-rec{background:#dcfce7}.oc-zc.z-risk{background:#fffbeb;color:#92400e}.oc-zc.z-bad{background:#fef2f2;color:#991b1b}
+.dm{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f8)}.dm-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.dm-fit{font-weight:700;border-radius:999px;padding:2px 10px;font-size:13px}.dm-fit.ok{background:#dcfce7;color:#166534}.dm-fit.mid{background:#fef3c7;color:#92400e}.dm-fit.lo{background:#fee2e2;color:#991b1b}
+.dm-l{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}.dm-r{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:13px}.dm-r>span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}.dm-r>span b{color:var(--ink)}
+.dm-b{position:relative;height:14px}.dm-b i{position:absolute;left:0;border-radius:3px}.dm-b i.t{top:0;height:6px;background:#94a3b8}.dm-b i.g{top:7px;height:7px;background:#16a34a}.dm-r.lo .dm-b i.g{background:#f59e0b}.dm-r.hi .dm-b i.g{background:#0ea5e9}.dm-r.av .dm-b i.g{background:#dc2626}
+.dm-k i{display:inline-block;width:10px;height:6px;border-radius:2px;margin:0 3px 0 8px;vertical-align:1px}.dm-k i.t{background:#94a3b8;margin-left:0}.dm-k i.g{background:#16a34a}.dm-s{margin-top:4px}
 .mx-r.water{background:#EEF6FC}.mx-r.water .mx-n{border-color:#BBDCF2;color:#0369A1}
 .mx-r.end{background:none;padding:8px 12px 2px}.mx-r.end .mx-n{border-style:dashed}
 .tm-no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--brand-l);color:var(--brand-d);font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px;font-variant-numeric:tabular-nums}
@@ -2018,7 +2023,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v107';
+const APP_VER='v108';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2624,6 +2629,34 @@ function cropOf(o){return CROPS[o?.crop]?o.crop:'other'}
 function cropName(o){return o?.crop==='other'||!CROPS[o?.crop]?(o?.cropOther||'อื่นๆ'):CROPS[o.crop].n}
 function stDef(crop,st){return (CROPS[crop]||CROPS.other).stages.find(x=>x.id===st)}
 function stageGroup(crop,st){const s=stDef(crop,st);return s?s.g:(st||'')}
+/* ---------- อายุต้น ไม้ยืนต้น (v108) ----------
+ ค่าประมาณทรงพุ่มตามอายุ ปีที่ 1–8 เทียบต้นโตเต็มวัย: D = ทรงพุ่มกว้าง (ม.) · H = ความสูง/ความลึกทรงพุ่ม (ม.)
+ Cr = พื้นที่ทรงพุ่มเทียบต้นโต — ยางปลูกเป็นแถว: กว้าง ÷ ระยะแถว · ไม้ผล/มะพร้าวปลูกเป็นจุด: (D ÷ Dโต)²
+ Hr = H ÷ Hโต · Fv = Cr × Hr = ปริมาตรทรงพุ่ม ≈ พื้นที่ใบ เทียบต้นโต
+ หลัก Tree-Row-Volume: ปริมาณยา/ปุ๋ยต่อไร่ ∝ ปริมาตรทรงพุ่ม · น้ำโดรนต่อไร่ ∝ พื้นที่ทรงพุ่ม (บินพ่นเหนือแถว/ต้น)
+ → ความเข้มในน้ำ ∝ Hr: ต้นเล็กใบบางต่อพื้นที่ทรงพุ่ม ความเข้มลดลงเอง · ปริมาณต่อพื้นที่ใบเท่าต้นโต
+ อ้างอิงอายุ: ยางระยะก่อนเปิดกรีด ~6 ปี (Vrignon-Brenas et al. 2019) · ตารางปุ๋ยยาง 1–83 เดือน (กรมวิชาการเกษตร) ·
+ ยางเริ่มผลัดใบเมื่ออายุเกิน 3–4 ปี · ทุเรียนเริ่มออกดอกติดผลปีที่ 4–5 · ทุเรียนอายุ 15 ปี ทรงพุ่ม 8 ม. สูง 11.7 ม. (วช.) */
+const AGE={rubber:{bear:7,row:7,D:[1,2,3,4,5,6,6.5,7],Dm:7,H:[2,4,6,8,10,12,14,16],Hm:18,hN:'สูง',bearN:'เปิดกรีด',youngN:'ยางก่อนเปิดกรีด'},
+ durian:{bear:5,D:[1,1.8,2.7,3.6,4.5,5.4,6.3,7.2],Dm:8,H:[1.5,2.5,3.5,4.5,5.5,6.5,7.5,8.5],Hm:10,hN:'สูง',bearN:'ให้ผล',youngN:'ทุเรียนเล็ก ยังไม่ให้ผล'},
+ coconut:{bear:5,D:[2,3.5,5,6.5,7.5,8,8.5,8.8],Dm:9,H:[1,1.8,2.6,3.3,4,4.5,4.8,5],Hm:5,hN:'ทางใบยาว',bearN:'ให้ผล',youngN:'มะพร้าวเล็ก ยังไม่ให้ผล'}};
+function ageInfo(crop,a){const G=AGE[crop];if(!G)return null;const m=a==null||a===''||a==='m'||!(+a>=1&&+a<=8);const i=m?-1:Math.round(+a)-1;
+ const D=m?G.Dm:G.D[i],H=m?G.Hm:G.H[i],cov=d=>G.row?Math.min(1,d/G.row):d*d,Cr=Math.min(1,cov(D)/cov(G.Dm)),Hr=Math.min(1,H/G.Hm);
+ return {a:m?'m':i+1,mature:m,young:!m&&i+1<G.bear,D,H,Cr,Hr,Fv:Cr*Hr,G}}
+function plotAgeY(pl,dIso){if(!pl||!pl.plantDate)return null;const d=(new Date((dIso||today())+'T00:00:00')-new Date(pl.plantDate+'T00:00:00'))/864e5;if(!(d>=0))return null;const y=Math.max(1,Math.ceil(d/365.25));return y>8?'m':y}
+/* อายุที่ใช้ตอนนี้: เลือกเอง → จากวันปลูกของแปลงที่เลือก → โตเต็มวัย */
+function cropAge(crop){if(!AGE[crop])return null;const A=UI.adv||{};if(A.crop===crop&&A.age!=null&&A.age!=='')return A.age;
+ const pl=A.plotId&&typeof plotById==='function'?plotById(A.plotId):null;if(pl&&cropOf(pl)===crop){const y=plotAgeY(pl);if(y!=null)return y}return 'm'}
+/* ระยะที่เป็นไปได้ตามอายุ: ต้นที่ยังไม่ให้ผล/ยังไม่เปิดกรีด เลือกได้เฉพาะระยะใบ · null = ทุกระยะ */
+const AGE_ST={rubber:{young:a=>a<=2?['young1']:a<=3?['young2']:['young2','winter','newleaf','half'],bear:['winter','newleaf','half','tapping']},
+ durian:{young:()=>['leaf1','leaf2','leaf3','leaf4'],bear:null},coconut:{young:a=>a<=2?['cs1']:['cs2'],bear:['cs3','cs4','cs5']}};
+function stAllowed(crop,st,a){const R=AGE_ST[crop],I=ageInfo(crop,a);if(!R||!I||!st)return true;const L=I.young?R.young(I.a):R.bear;return !L||L.includes(st)}
+/* ระยะตั้งต้นเมื่อเลือกอายุ — เฉพาะที่อายุบอกระยะได้ชัด (ยางเล็ก มะพร้าวเล็ก) */
+function ageDefSt(crop,a){const R=AGE_ST[crop],I=ageInfo(crop,a);if(!R||!I||!I.young)return '';const L=R.young(I.a);return crop==='rubber'||crop==='coconut'?L[0]:''}
+/* อายุที่เข้ากับระยะที่เลือก (เลือกระยะก่อน) */
+function stDefAge(crop,st,a){if(!AGE_ST[crop]||!st||stAllowed(crop,st,a))return a;
+ if(crop==='rubber')return st==='young1'?1:st==='young2'?4:'m';if(crop==='coconut')return st==='cs1'?1:st==='cs2'?3:'m';return 'm'}
+const ageLab=I=>I?(I.mature?'โตเต็มวัย':'ปีที่ '+I.a):'';
 const LEGACY_ST={flush:'แตกใบอ่อน',mature:'ใบแก่/สะสมอาหาร',flower:'ออกดอก',fruitset:'ติดผลเล็ก',fruit:'ผลกลาง-ใหญ่',preharvest:'ก่อนเก็บเกี่ยว',post:'หลังเก็บเกี่ยว',winter:'ผลัดใบ',newleaf:'แตกใบใหม่',tapping:'เปิดกรีด',young:'ยางเล็ก',plant:'ปลูก-งอก',tiller:'แตกกอ',elong:'ย่างปล้อง',ripen:'สะสมน้ำตาล',emerg:'งอก',veg:'เจริญเติบโต',tassel:'ออกดอก',grain:'ติดฝัก',seedling:'กล้า',vegg:'เจริญทางใบ',harvest:'ใกล้เก็บเกี่ยว',early:'ระยะเล็ก'};
 function stageName(crop,st){const s=stDef(crop,st);return s?s.n:(LEGACY_ST[st]||st||'')}
 function isFlowerStage(crop,st){const s=stDef(crop,st);return s?!!s.fl:['flower','tassel','heading'].includes(st)}
@@ -3093,13 +3126,15 @@ function viewCustomer(id){
 /* ---------- คำแนะนำ ---------- */
 function defaultAdv(){return {plotId:'',crop:'durian',month:new Date().getMonth()+1,stage:'',wx:[],temp:'',rh:'',wind:'',wdir:'',wdirSrc:'',aiText:'',aiBusy:false}}
 CBP.advplot={items:(inp,q)=>[{html:'<span class="muted">— ไม่เลือกแปลง (ดูตามพืช) —</span>',id:''},...fzRank(S.plots,q,plotFields,30).map(p=>({id:p.id,html:`${CROPS[cropOf(p)].ic} <b>${hl(p.name,q)}</b> <span class="tiny muted">${esc(custById(p.customerId)?.name||'')} · ${esc(cropName(p))} ${esc(p.location||'')}</span>`}))],
- pick:(inp,it)=>{const A=UI.adv;A.plotId=it.id;A.stage='';A._stageTouched=false;A.aiText='';render()},
+ pick:(inp,it)=>{const A=UI.adv;A.plotId=it.id;A.stage='';A.age='';A._stageTouched=false;A.aiText='';render()},
  reset:inp=>{const p=plotById(UI.adv?.plotId);inp.value=p?`${custById(p.customerId)?.name||''} — ${p.name}`:''}};
 function stageOptions(crop,sel){return `<option value="">— ไม่ระบุ —</option>`+(CROPS[crop]||CROPS.other).stages.map(s=>`<option value="${s.id}" ${sel===s.id?'selected':''}>${esc(s.n)}</option>`).join('')+(sel&&!stDef(crop,sel)?`<option value="${esc(sel)}" selected>${esc(stageName(crop,sel))}</option>`:'')}
 function viewAdvisor(){
  if(!UI.adv) UI.adv=defaultAdv();
  const A=UI.adv;const plot=plotById(A.plotId);
  if(plot){A.crop=cropOf(plot);if(!A.stage&&!A._stageTouched){const s=stageFromPlot(plot);if(s)A.stage=s}}
+ /* อายุกับระยะต้องเข้ากัน: ระยะที่แอปเดาเอง (ไม่ได้แตะ) ปรับตามอายุ */
+ if(AGE[A.crop]&&!A._stageTouched){const ag=cropAge(A.crop);if(A.stage&&!stAllowed(A.crop,A.stage,ag))A.stage=ageDefSt(A.crop,ag);if(!A.stage){const d=ageDefSt(A.crop,ag);if(d)A.stage=d}}
  const crop=A.crop;const cdef=CROPS[crop];
  advSyncFly();
  const R=analyze({crop,month:+A.month,stage:A.stage,wx:A.wx,plotId:A.plotId,customerId:plot?.customerId});
@@ -4389,11 +4424,14 @@ function tmJobWx(j){const w=(j&&j.wx)||{},has=x=>x!==''&&x!=null&&!isNaN(parseFl
  let E=envOf(typeof jobWx==='function'?jobWx(j):{temp:w.temp,rh:w.rh,wind:w.wind,cond,hr:hr==null?undefined:hr});if(hr==null&&!sky&&!(w.rad!==''&&w.rad!=null))E={...E,TL:E.T};
  const F=burnCapF(E);if(!F)return null;return {...F,lab:`อากาศในงาน${m?' '+m[0]+' น.':''}`}}
 function tmSensAuto(f){const A=UI.adv||{};return /flush|flower|bud|tassel|seedling|seed|young|early|emerg|plant|newleaf|fruitset/.test(String(f.stg||''))||(typeof isFlowerStage==='function'&&A.stage?!!isFlowerStage(f.crop,A.stage):false)}
-function tmCtx(){const f=flyState(),st=tmState(),P=FLY[f.crop]||FLY.other||{};const multA=P.orchard?(MULT_CAN[f.can]||10):4;const multWhy=P.orchard?`${P.n||'ไม้ผล'} ทรงพุ่ม${(CANOPY[f.can]||CANOPY.m)[0]}`:(P.n||'พืช');const sensA=tmSensAuto(f);
+function tmCtx(){const f=flyState(),st=tmState(),P=FLY[f.crop]||FLY.other||{};
+ /* ตัวคูณถังสะพายต่อไร่ ∝ ปริมาตรทรงพุ่ม: ต้นอายุน้อยคูณ Fv (ไม่ต่ำกว่า 1 ถัง) */
+ const age=cropAge(f.crop),AI=ageInfo(f.crop,age),mult0=P.orchard?(MULT_CAN[f.can]||10):4,multA=AI&&!AI.mature?Math.max(1,Math.round(mult0*AI.Fv*2)/2):mult0;
+ const multWhy=(P.orchard?`${P.n||'ไม้ผล'} ทรงพุ่ม${(CANOPY[f.can]||CANOPY.m)[0]}`:(P.n||'พืช'))+(AI&&!AI.mature?` อายุ ${AI.a} ปี (ทรงพุ่ม ~${fmt(AI.D,1)} ม. ≈ ${Math.round(AI.Fv*100)}% ของต้นโต)`:'');const sensA=tmSensAuto(f);
  const A=UI.adv||{},pl=A.plotId?plotById(A.plotId):null;const areaA=pl?num(pl.area):0;
  const wxc=tmWxCtx();
  const mixV=num(st.mixV)>0?num(st.mixV):0;
- return {oc:num(st.oc)>0?num(st.oc):0,f,crop:f.crop,cropN:P.n||'พืช',w:num(f.w),tank:TANK,drone:TANK,mixV,mult:st.mult||multA,multA,multWhy,multAuto:!st.mult,orchard:!!P.orchard,sens:st.sens==null?sensA:!!st.sens,sensAuto:st.sens==null,area:st.area!==''&&st.area!=null?num(st.area):areaA,areaA,svc:f.svc,wxc,wf:wxc?wxc.f:1}}
+ return {age,AI,oc:num(st.oc)>0?num(st.oc):0,f,crop:f.crop,cropN:P.n||'พืช',w:num(f.w),tank:TANK,drone:TANK,mixV,mult:st.mult||multA,multA,multWhy,multAuto:!st.mult,orchard:!!P.orchard,sens:st.sens==null?sensA:!!st.sens,sensAuto:st.sens==null,area:st.area!==''&&st.area!=null?num(st.area):areaA,areaA,svc:f.svc,wxc,wf:wxc?wxc.f:1}}
 /* ตกตะกอนในถัง (L = รายการที่มี .p): แคลเซียมกับซัลเฟต/ฟอสเฟต · แมกนีเซียมแบบเกลือกับฟอสเฟต · โลหะซัลเฟตกับฟอสเฟต */
 function precipPairs(L){const warn=[],bad=[],pairs=[],fl=L.map(o=>({o,f:pFlags(o.p)}));const pr=(lv,a,B)=>B.forEach(b=>pairs.push({lv,a:a.o.p.id,b:b.o.p.id,an:pNm(a.o.p),bn:pNm(b.o.p)}));const caI=fl.filter(x=>x.f.ca),soI=fl.filter(x=>x.f.so4||x.f.po4);
  caI.forEach(c=>{const other=soI.filter(x=>x.o!==c.o);if(other.length){pr(c.f.caChel?'warn':'bad',c,other);const ph=other.some(x=>x.f.po4),su=other.some(x=>x.f.so4);(c.f.caChel?warn:bad).push(`${pNm(c.o.p)} (แคลเซียม) กับ ${other.map(x=>pNm(x.o.p)).join(', ')} (${[su?'ซัลเฟต':'',ph?'ฟอสเฟต':''].filter(Boolean).join('/')}): ${c.f.caChel?'แคลเซียมคีเลตตกตะกอนยากกว่า แต่ถังโดรนเข้มข้น ควรลองในขวดก่อน':`ตกตะกอนเป็น${[su?'ยิปซัม':'',ph?'แคลเซียมฟอสเฟต':''].filter(Boolean).join('และ')} อุดหัวฉีด ให้แยกฉีดคนละรอบ`}`)}});
@@ -4446,16 +4484,26 @@ function elGroups(L){const m={};L.forEach(x=>{if(x.cap&&x.els.length)(m[x.els[0]
 /* L: [{cap,salt,w,els,pct}] pct = ความเข้มตามฉลากที่น้ำตอนนี้ → เติม pctA (ใส่ได้จริง) และ why (own · el · osm) */
 /* x.fix = ผู้ใช้ตั้งปริมาณเอง (v105): ใช้ตามที่ตั้ง ไม่ลด แล้วกันงบเพดานธาตุ/ค่าเกลือส่วนนั้นไว้ก่อน ตัวที่เหลือแบ่งงบที่เหลือด้วยกติกาเดิม
    ไม่มีตัวไหน fix = ผลเท่าเดิมทุกหลัก (งบที่เหลือ = 1) */
-function budAlloc(L,sens,wf,uc){const oc=osmCapOf(L,sens,wf,uc);
+function budAlloc(L,sens,wf,uc,DM){const oc=osmCapOf(L,sens,wf,uc);
  L.forEach(x=>{x.pctA=x.fix?x.pct:(x.cap?Math.min(x.pct,x.cap):x.pct);x.why=!x.fix&&x.pctA<x.pct-1e-12?'own':''});
  const G=elGroups(L);G.forEach(g=>{if(g.length<2)return;const fr=g.filter(x=>!x.fix);if(!fr.length)return;const av=Math.max(0,1-g.filter(x=>x.fix).reduce((a,x)=>a+x.pctA/x.cap,0)),tu=fr.map(x=>x.pctA/x.cap);
   if(tu.reduce((a,b)=>a+b,0)>av+1e-9){const t=av>1e-12?wfill(tu.map(v=>v/av)).map(v=>v*av):tu.map(()=>0);fr.forEach((x,i)=>{const np=t[i]*x.cap;if(np<x.pctA-1e-12){x.pctA=np;x.why='el'}})}});
  const fr=L.filter(x=>!x.fix),fo=L.filter(x=>x.fix).reduce((a,x)=>a+x.w*x.pctA/oc,0),R=Math.max(0,1-fo),os=fr.map(x=>x.w*x.pctA/oc);
- if(fr.length&&os.reduce((a,b)=>a+b,0)>R+1e-9){fr.forEach(x=>{x.pEl=x.pctA});const pw=fr.map(x=>x.wt!=null?x.wt:1);let t;
+ const over=fr.length&&os.reduce((a,b)=>a+b,0)>R+1e-9;let t=os.slice();
+ if(over){fr.forEach(x=>{x.pEl=x.pctA});const pw=fr.map(x=>x.wt!=null?x.wt:1);
   if(R<=1e-12)t=os.map(()=>0);else{const tt=new Set(pw.map(priTier)).size>1?wfillT(os.map(v=>v/R),pw):wfill(os.map(v=>v/R));L.fs=tt.fs;t=tt.map(v=>v*R)}
-  const mt=Math.max(...pw.map(priTier));fr.forEach((x,i)=>{x.tier=priTier(pw[i]);x.top=x.tier===mt});
-  fr.forEach((x,i)=>{if(!x.w)return;const np=t[i]*oc/x.w;if(np<x.pctA-1e-12){x.pctA=np;x.why='osm'}})}
- return {oc,G,fo}}
+  const mt=Math.max(...pw.map(priTier));fr.forEach((x,i)=>{x.tier=priTier(pw[i]);x.top=x.tier===mt})}
+ /* v108: ปุ๋ยธาตุหลัก (เกล็ด/น้ำ/ธาตุรอง) แบ่งงบของกลุ่มตามสัดส่วนที่พืชต้องการ — จุลธาตุและสารเสริมได้งบตามระดับความสำคัญเหมือนเดิม */
+ let dm=null;const mi=DM&&DM.D?fr.map((x,i)=>i).filter(i=>fr[i].mac&&fr[i].pctA>0&&fr[i].w>0&&fr[i].nv&&EL6.some(e=>(fr[i].nv[e]||0)>0&&((DM.D[e]||0)>0||((DM.AV||{})[e]||0)>0))):[];
+ if(mi.length){const Rm=mi.reduce((a,i)=>a+t[i],0),its=mi.map(i=>fr[i]);dm=demLP(its,Rm,oc,DM,L.filter(x=>x.fix));
+  if(dm){mi.forEach((i,k)=>{t[i]=fr[i].w*dm.p[k]/oc});
+   /* งบที่กลุ่มธาตุหลักใช้ไม่หมด (ตรงสัดส่วนแล้ว/ธาตุงด) คืนให้ตัวอื่นที่ยังได้ไม่ครบ */
+   if(over){const oi=fr.map((x,i)=>i).filter(i=>!mi.includes(i)),left=Rm-mi.reduce((a,i)=>a+t[i],0);if(left>1e-12&&oi.length){const want=oi.map(i=>Math.max(0,os[i]-t[i])),sw=want.reduce((a,b)=>a+b,0);
+    if(sw>1e-12){const g=sw<=left?want:wfill(want.map(v=>v/left)).map(v=>v*left);oi.forEach((i,k)=>{t[i]+=g[k]})}}}}}
+ const inM=new Set(dm?mi:[]);
+ if(over||dm)fr.forEach((x,i)=>{if(inM.has(i)){x.tier=null;x.top=false;const np=dm.p[mi.indexOf(i)];if(np<x.pctA-1e-12){x.pctA=np;x.why='dem';x.demBind=dm.bind}return}
+  if(!over||!x.w)return;const np=t[i]*oc/x.w;if(np<x.pctA-1e-12){x.pctA=np;x.why='osm'}});
+ return {oc,G,fo,dm}}
 /* น้ำต่อไร่ที่ทำให้ทุกตัวในชุด L ใส่เต็มฉลากได้ (ความเข้มแปรผกผันกับน้ำต่อไร่) — L.pct คือความเข้มที่น้ำ w */
 function budNeedW(L,w,sens,wf,uc){if(!L.length||!w)return 0;const oc=osmCapOf(L,sens,wf,uc);let n=0;const fr=L.filter(x=>!x.fix);if(!fr.length)return 0;
  fr.forEach(x=>{if(x.cap)n=Math.max(n,w*x.pct/x.cap)});
@@ -4468,7 +4516,7 @@ function budNeedW(L,w,sens,wf,uc){if(!L.length||!w)return 0;const oc=osmCapOf(L,
    อ้างอิง: งานโดรนในส้ม 60–120 ล./เฮกตาร์ ≈ 10–19 ล./ไร่ (Yan et al. 2023 Front. Plant Sci. 14:1303669) ·
    กยท. ทดลองโดรนพ่นยางพาราด้วยถัง 10 ล. ได้ราว 1% ของ 32 เฮกตาร์ต่อเที่ยว ≈ 5 ล./ไร่ (Bangkok Post 2019) ·
    ปุ๋ยทางใบให้ธาตุได้เพียงส่วนน้อยของที่พืชต้องการเพราะความเข้มสูงทำใบไหม้ เป็นตัวเสริมการใส่ทางดิน (Mallarino, Iowa State Univ. 2011) */
-function wDrone(crop){const P=FLY[crop]||FLY.other||{w:[3,8],n:'พืช'};return {lo:P.w[0],hi:P.w[1],max:Math.round(P.w[1]*1.5*2)/2,n:P.n||'พืช'}}
+function wDrone(crop,ag){const P=flyRange(crop,'',ag);return {lo:P.w[0],hi:P.w[1],max:Math.round(P.w[1]*1.5*2)/2,n:P.n||'พืช'}}
 /* ปุ่มเพิ่มน้ำที่ยังอยู่ในขอบเขตโดรน: ต่ำกว่าช่วงปกติ → ปลายบนช่วงปกติ · อยู่ในช่วงแล้ว → สูงสุดที่แท็บตั้งค่าบินยอมใช้ */
 function wUpBtn(X,WD){const t=X.w<WD.hi-0.25?WD.hi:WD.max;return X.w<t-0.25?`<button class="btn sm" data-act="tmUseW" data-w="${t}">เพิ่มน้ำเป็น ${fmt(t,1)} ล./ไร่ (${t===WD.hi?'ปลายบนช่วงปกติ':'สูงสุด'}ของ${esc(WD.n)})</button>`:''}
 /* ข้อความเมื่อถังต้องการน้ำมากกว่าที่ตั้งไว้ · เกินที่โดรนพ่นได้ = ไม่เสนอปุ่มตั้งน้ำค่านั้น */
@@ -4496,9 +4544,9 @@ function tmMix(X){const st=tmState();let ppPairs=[];
  /* ตั้งปริมาณเอง: ความเข้มคงที่ตามที่ตั้ง (ต่อลิตรน้ำผสม) ไม่ว่าถังใหญ่เล็ก */
  nut.forEach(o=>{o.fixd=o.fixC!=null;if(o.fixd){o.use=o.fixC*X.w;o.tUse=o.fixC*X.tank;o.pct=o.fixC*o.dens/10}});
  const PR=typeof nutPri==='function'?nutPri(X):null;
- const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri}});
- const B=budAlloc(L,X.sens,X.wf,X.oc);
- L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=x.fix?1:own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.plab});
+ const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri,nv:pElem(o.p),mac:MAC_K.includes(pkOf(o.p))}});
+ const B=budAlloc(L,X.sens,X.wf,X.oc,PR&&PR.D?PR:null);
+ L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=x.fix?1:own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.demBind=x.demBind;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.plab});
  const saltCap=B.oc,saltPct=L.reduce((a,x)=>a+x.w*x.pctA,0),saltPct0=L.reduce((a,x)=>a+x.w*x.pct,0),hi=saltCap?saltPct/saltCap:0,hiFull=saltCap?saltPct0/saltCap:0;
  const groups=B.G.filter(g=>g.length>1).map(g=>({el:g[0].els[0],its:g.map(x=>x.o),use:g.reduce((a,x)=>a+x.pctA/x.cap,0),full:g.reduce((a,x)=>a+x.pct/x.cap,0)}));
  const needW=Math.max(0,budNeedW(L,X.w,X.sens,X.wf,X.oc)),saltNeed=X.w*hiFull,hiNeed=Math.max(0,...groups.map(g=>X.w*g.full));
@@ -4516,7 +4564,7 @@ function tmMix(X){const st=tmState();let ppPairs=[];
  if(X.svc==='fert'||X.svc==='seed')warn.push('ตอนนี้ตั้งค่าบินเป็นงานหว่าน ตัวเลขนี้ใช้น้ำต่อไร่จากงานพ่น ให้เลือกงานพ่นในแท็บตั้งค่าบินก่อน');
  const wMax=wDrone(X.crop).hi*1.25;
  let cov=null;try{if(X.svc!=='fert'&&X.svc!=='seed'&&ok.some(o=>!o.K.adj)){const {md}=flyMd(X.f);cov={wNeed:md.wNeed,D:md.T.D,n:md.T.n,depth:md.depth,c:md.cov}}}catch(e){}
- return {ocAuto,ocU,ocZ,PR,rows,ok,ppPairs,salts,saltCap,saltPct,saltPct0,needW,wMax,warn,bad,cov,nut,hi,hiFull,groups,hiNeed,saltNeed,pctNut,pctPest,pctAdj}}
+ return {dm:B.dm,ocAuto,ocU,ocZ,PR,rows,ok,ppPairs,salts,saltCap,saltPct,saltPct0,needW,wMax,warn,bad,cov,nut,hi,hiFull,groups,hiNeed,saltNeed,pctNut,pctPest,pctAdj}}
 /* ถังนี้ต้องการค่าบินแบบไหน: งาน เป้า การเคลื่อนที่ของสาร สูตร (ใช้ชุดเดียวกับแท็บตั้งค่าบิน) */
 function tmFlyTarget(){const st=tmState();const ps=st.items.map(it=>S.products.find(x=>x.id===it.id)).filter(Boolean);if(!ps.length)return null;
  const ks=ps.map(pkOf),has=k=>ks.includes(k);let svc,tgt,mob=null;
@@ -4626,7 +4674,7 @@ function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const mb=pMob(p);const st=K.pest?`<div class="tiny muted">ยาไม่เช็ก % ห้ามใส่เกินฉลาก${mb&&MOB[mb].D?` · ${MOB[mb].n} ต้องการละออง ≥${MOB[mb].D} จุด/ตร.ซม. ค่าบินคิดน้ำให้แล้ว`:''}</div>`:K.adj?'':'';
  /* อัตราที่ลดแล้ว: บอกเป็นขั้นจากฉลาก → เพดานของตัวเอง → แบ่งค่าเกลือ/ธาตุกับตัวอื่น ใช้ “% ของฉลาก” แบบเดียวกับผลวิเคราะห์ */
  const lab_=o.dose==='max'?o.L2:o.L1,capR=o.capRai!=null&&isFinite(o.capRai)?o.capRai:Infinity,st1=o.dose==='max'?o.max:o.rec;/* อัตราหลังเพดานของตัวเอง ก่อนแบ่งกับตัวอื่น */
- const scl=fx<1?`<div class="tiny tm-scl">✓ <b>ลดแล้ว</b> — ใช้ ${qf(o.use,u)}/ไร่ (${Math.round(o.use/lab_*100)}% ของฉลาก): ฉลาก ${qf(lab_,u)}${st1<lab_*0.995?` → เข้มได้ไม่เกิน ${capf(o.cap)}% ที่น้ำ ${fmt(X.w,1)} ล. = ${qf(st1,u)}`:''} → ${o.why2==='el'?`${MICRO_EL[p.el]||SEC_EL[p.el]||'ธาตุ'}ซ้ำกับตัวอื่นในถัง แบ่งเพดานกัน`:(o.tier!=null?(o.top?`ค่าเกลือเต็ม ตัวนี้สำคัญที่สุดในถังช่วงนี้ ได้ก่อนแต่ยังต้องแบ่ง`:o.tier<=1?`ค่าเกลือเต็ม พืชต้องการตัวนี้น้อยช่วงนี้ จึงลดก่อน`:`ค่าเกลือเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน`):`แบ่งค่าเกลือกับตัวอื่นในถัง`)} เหลือ ${qf(o.use,u)} · ${o.why2==='el'?'ธาตุนี้รวมกัน':'ค่าเกลือรวมทั้งถัง'}พอดีเพดาน ไม่เกิน</div>`:'';
+ const scl=fx<1?`<div class="tiny tm-scl">✓ <b>ลดแล้ว</b> — ใช้ ${qf(o.use,u)}/ไร่ (${Math.round(o.use/lab_*100)}% ของฉลาก): ฉลาก ${qf(lab_,u)}${st1<lab_*0.995?` → เข้มได้ไม่เกิน ${capf(o.cap)}% ที่น้ำ ${fmt(X.w,1)} ล. = ${qf(st1,u)}`:''} → ${o.why2==='dem'?(o.demBind?`ค่าเกลือเต็ม แบ่งปุ๋ยธาตุหลักตามสัดส่วนที่${esc(X.cropN||'พืช')}ต้องการช่วงนี้`:`ปรับตามสัดส่วนธาตุที่${esc(X.cropN||'พืช')}ต้องการ (ธาตุที่ควรงดไม่เกินเกณฑ์)`):o.why2==='el'?`${MICRO_EL[p.el]||SEC_EL[p.el]||'ธาตุ'}ซ้ำกับตัวอื่นในถัง แบ่งเพดานกัน`:(o.tier!=null?(o.top?`ค่าเกลือเต็ม ตัวนี้สำคัญที่สุดในถังช่วงนี้ ได้ก่อนแต่ยังต้องแบ่ง`:o.tier<=1?`ค่าเกลือเต็ม พืชต้องการตัวนี้น้อยช่วงนี้ จึงลดก่อน`:`ค่าเกลือเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน`):`แบ่งค่าเกลือกับตัวอื่นในถัง`)} เหลือ ${qf(o.use,u)} · ${o.why2==='el'?'ธาตุนี้รวมกัน':'ค่าเกลือรวมทั้งถัง'}${o.why2==='dem'&&!o.demBind?'ไม่เกินเพดาน':'พอดีเพดาน ไม่เกิน'}</div>`:'';
  const shortN=!scl&&o.short?`<div class="note warn small">ใส่ตามฉลากต่ำสุด ${qf(o.L1,u)}/ไร่ ต้องใช้น้ำ <b>${fmt(Math.ceil(o.needW*2)/2,1)} ล./ไร่</b> ขึ้นไป${o.needW>wDrone(X.crop).max?' (เกินที่โดรนพ่นได้ — ใช้อัตราที่ลดแล้ว)':''} ตอนนี้ใส่ได้ไม่เกิน ${qf(o.capRai,u)}/ไร่${X.wf<0.999?` <span class="muted">(รวมผลอากาศ ×${fmt(X.wf,2)})</span>`:''}</div>`:'';
  const kh=pKindHint(p)?`<div class="note warn small">${esc(pKindHint(p))} <button class="lnk" data-act="editProd" data-id="${p.id}">แก้ประเภท</button></div>`:'';
  const fxL=o.fixd?`<div class="tm-fx">🔒 ตั้งเอง <b>${qf(o.tUse,u)}</b>/ถัง ${fmt(X.tank,0)} ล. (${qf(o.use,u)}/ไร่ · ${Math.round(o.use/(o.dose==='max'?o.L2:o.L1)*100)}% ของฉลาก) <button class="lnk" data-act="tmAmt" data-id="${p.id}" data-v="${X.tank}">ปรับ</button> <button class="lnk" data-act="tmAmtReset" data-id="${p.id}">คืนค่าแนะนำ</button></div>`:'';
@@ -4768,9 +4816,11 @@ function tmSolHTML(ch){if(!ch||!ch.id)return '';const st=tmState();const mine=S.
  if(mine.length)return `<div class="tm-sol">${mine.map(p=>{const on=st.items.some(x=>x.id===p.id);return `<button class="tm-pc sm ${on?'on':''}" data-act="tmToggle" data-id="${p.id}" data-toast="1">⭐ ${esc(p.name)} ${on?'✓ อยู่ในถัง':'+ ใส่ถัง'}</button>`}).join('')}</div>`;
  return `<div class="tm-sol"><button class="lnk tiny" data-act="tmNewFrom" data-c="${ch.id}">+ บันทึกยี่ห้อที่มี</button></div>`}
 /* ฟอร์มงาน: เลือกยี่ห้อของฉัน → อัตราต่อไร่จากฉลาก คิดกับพืช/น้ำของงานนั้น */
-function tmJobCtx(j){const crop=FLY[cropOf(j)]?cropOf(j):'other',P=FLY[crop]||FLY.other;const g=stageGroup(crop,j.stage);const wP=(P.w[0]+P.w[1])/2;
+function tmJobCtx(j){const crop=FLY[cropOf(j)]?cropOf(j):'other',P=FLY[crop]||FLY.other;const g=stageGroup(crop,j.stage);
+ /* อายุจากวันปลูกของแปลงในงาน (ณ วันที่ทำงาน) */const pl=j.plotId&&typeof plotById==='function'?plotById(j.plotId):null,age=AGE[crop]?(plotAgeY(pl,j.date)??'m'):null,AI=ageInfo(crop,age);
+ const Pw=flyRange(crop,g,age).w,wP=(Pw[0]+Pw[1])/2,m0=P.orchard?10:4;
  const jw=tmJobWx(j);
- return {crop,g,st:j.stage,wxc:jw,wf:jw?jw.f:1,w:num(j.waterRate)||wP,wSet:!!num(j.waterRate),tank:TANK,mult:P.orchard?10:4,sens:/flush|flower|bud|tassel|seedling|seed|young|early|emerg|plant|newleaf|fruitset/.test(g)||(j.stage?!!isFlowerStage(cropOf(j),j.stage):false),cropN:P.n}}
+ return {crop,g,st:j.stage,age,AI,wxc:jw,wf:jw?jw.f:1,w:num(j.waterRate)||wP,wSet:!!num(j.waterRate),tank:TANK,mult:AI&&!AI.mature?Math.max(1,Math.round(m0*AI.Fv*2)/2):m0,sens:/flush|flower|bud|tassel|seedling|seed|young|early|emerg|plant|newleaf|fruitset/.test(g)||(j.stage?!!isFlowerStage(cropOf(j),j.stage):false),cropN:P.n}}
 /* เลือกยี่ห้อในฟอร์มงาน: เติมอัตราแนะนำ + หน่วยเฉพาะเมื่อช่องอัตรายังว่าง · กรอกอัตราไว้แล้ว ไม่แตะทั้งตัวเลขและหน่วย
    (เดิมเปลี่ยนหน่วยเฉยๆ ทำให้ 2 กก. กลายเป็น 2 กรัม — ส่วนคำนวณรวมถังอ่านหน่วย กก./ลิตร ได้อยู่แล้ว) */
 function tmJobFill(l,p,j){const X=tmJobCtx(j),o=tmCalc(p,X);if(!o.ok)return;
@@ -5086,7 +5136,7 @@ function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad
  if(X.wxc&&X.wf<0.999&&M.nut.length){const M1=tmMix({...X,wf:1}),w1=Math.ceil(M1.needW*2)/2,bw=tmWxBest();
   const df=M.nut.map(o=>{const o1=M1.nut.find(x=>x.p.id===o.p.id);return o1&&o1.use>0&&o.use<o1.use*0.995?`${esc(pNm(o.p))} ${qf(o.use,o.u)}/ไร่ <span class="muted">(ช่วงอากาศดี ${qf(o1.use,o1.u)})</span>`:''}).filter(Boolean);
   R.push(`🌡️ ${esc(X.wxc.lab)}: เพดานลดเหลือ <b>×${fmt(X.wf,2)}</b> — ${X.wxc.why.map(esc).join(' · ')}${df.length?`<br>อัตราที่ลดเพราะอากาศ: ${df.join(', ')}`:'<br>ถังนี้ยังอยู่ในเพดานที่ลดแล้ว ไม่ต้องลดอัตรา'}<br>${bw?`ย้ายไปพ่น <b>${bw}</b>`:'เลื่อนไปเช้าตรู่หรือหลัง 17:00 น.'} ใช้เพดานมาตรฐาน${M1.needW>X.w*1.001?(w1<=WD.max?` — ใส่ครบตามฉลากต้องใช้น้ำ ≥ ${fmt(w1,1)} ล./ไร่`:' — อัตราเพิ่มขึ้นแต่ยังไม่ครบฉลาก (ข้อจำกัดของน้ำโดรน)'):' — ใส่ครบตามฉลากด้วยน้ำเท่าเดิม'}`)}
- if(cut.length){const rs=o=>[o.pctLab>o.cap*1.001?`ตามฉลากเข้ม ${pctf(o.pctLab)} เกินเพดานของตัวเอง ${fmt(o.cap,1)}%`:'',o.why2==='osm'?(o.tier!=null?(o.top?'ค่าเกลือรวมเต็ม ตัวนี้สำคัญที่สุดจึงได้ก่อน แต่ยังต้องแบ่ง':o.tier<=1?'ค่าเกลือรวมเต็ม ลดตัวนี้ก่อนเพราะพืชต้องการน้อยช่วงนี้':'ค่าเกลือรวมเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน'):'ค่าเกลือรวมเต็ม จึงลดตัวที่กินค่าเกลือมากสุด'):'',o.why2==='el'?`${MICRO_EL[o.p.el]||SEC_EL[o.p.el]||'ธาตุ'}ซ้ำกับตัวอื่น`:''].filter(Boolean).join(' และ');
+ if(cut.length){const rs=o=>[o.pctLab>o.cap*1.001?`ตามฉลากเข้ม ${pctf(o.pctLab)} เกินเพดานของตัวเอง ${fmt(o.cap,1)}%`:'',o.why2==='osm'?(o.tier!=null?(o.top?'ค่าเกลือรวมเต็ม ตัวนี้สำคัญที่สุดจึงได้ก่อน แต่ยังต้องแบ่ง':o.tier<=1?'ค่าเกลือรวมเต็ม ลดตัวนี้ก่อนเพราะพืชต้องการน้อยช่วงนี้':'ค่าเกลือรวมเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน'):'ค่าเกลือรวมเต็ม จึงลดตัวที่กินค่าเกลือมากสุด'):'',o.why2==='el'?`${MICRO_EL[o.p.el]||SEC_EL[o.p.el]||'ธาตุ'}ซ้ำกับตัวอื่น`:'',o.why2==='dem'?(o.demBind?'ค่าเกลือรวมเต็ม แบ่งให้สัดส่วนธาตุตรงความต้องการของพืช':'ปรับให้สัดส่วนธาตุตรงความต้องการของพืช (ธาตุที่ควรงดไม่เกินเกณฑ์)'):''].filter(Boolean).join(' และ');
   R.push(`แอปลดอัตราให้ไม่ไหม้ใบแล้ว: ${cut.map(o=>`${esc(pNm(o.p))} เหลือ ${qf(o.use,o.u)}/ไร่ = ${Math.round(fac(o)*100)}% ของฉลาก <span class="muted">(${rs(o)})</span>`).join(', ')} — ตัวเลขในรายการและปริมาณเทลงถังเป็นค่าที่ลดแล้ว`);
   const big=cut.filter(o=>o.pctLab>o.cap*1.001&&!o.byRai&&!o.drone);if(big.length&&X.mult&&X.w){const k=X.mult*20/X.w;R.push(`เหตุหลัก: อัตราข้างกล่อง “ต่อน้ำ 20 ลิตร” คิดสำหรับเครื่องพ่นน้ำมาก (×${X.mult} ≈ ${X.mult*20} ล./ไร่) พอใส่ปริมาณต่อไร่เท่าเดิมในน้ำโดรน ${fmt(X.w,1)} ล./ไร่ ความเข้มเพิ่ม ${fmt(k,k>=10?0:1)} เท่า — ไม่ได้เกิดจากการผสมหลายตัว`)}
   if(wN>X.w&&wN<=WD.max)R.push(`ถ้าจะใส่เต็มอัตราในถังเดียว ใช้น้ำ ≥ <b>${fmt(wN,1)} ล./ไร่</b> <button class="btn sm" data-act="tmUseW" data-w="${wN}">ใช้ค่านี้</button>`);
@@ -5523,9 +5573,92 @@ const NP_MAP={seedling:'estab',emerg:'estab',plant:'estab',young:'estab',cyoung:
 const NP_WHY={'mature|N':'ไนโตรเจนกระตุ้นใบอ่อน ทำให้ต้นไม่พร้อมออกดอก','setN0|N':'ไนโตรเจนเร่งใบอ่อนมาแย่งอาหารผล ทำให้ผลอ่อนร่วง','late|N':'ไนโตรเจนช่วงท้ายทำให้คุณภาพ/ความหวานลด ผลสุกช้า','late|B':'ช่วงนี้พืชแทบไม่ใช้โบรอนเพิ่ม'};
 const NP_LAB=['ไม่เน้น','เสริม','รอง','หลัก'];
 function nutPri(X){if(!X)return null;const A=UI.adv||{},raw=X.st||(A.crop===X.crop?A.stage:'')||'',sd=raw&&typeof stDef==='function'?stDef(X.crop,raw):null;
- const g=X.g||(sd&&sd.g)||(X.f&&X.f.stg)||'',key=NP_MAP[g];if(!key)return null;
+ const g=X.g||(sd&&sd.g)||(X.f&&X.f.stg)||'';let key=NP_MAP[g];if(!key)return null;
+ /* ต้นที่ยังไม่ให้ผล: ไม่มีการทำดอก/ผล ระยะใบแก่ไม่ต้องงด N — ใช้ระยะสร้างใบแทน (v108) */
+ const AI=X.AI!==undefined?X.AI:ageInfo(X.crop,X.age!==undefined?X.age:cropAge(X.crop));if(AI&&AI.young&&['mature','bloom','set','setN0','fill','late'].includes(key))key='half';
  const stN=sd&&sd.g===g?String(sd.n).split(' (')[0]:((typeof LEGACY_ST!=='undefined'&&LEGACY_ST[g])||g);
- return {g,key,W:NP_GRP[key],stN}}
+ return {g,key,W:NP_GRP[key],stN,...(demandOf(X.crop,key,AI)||{})}}
+/* ---------- ความต้องการธาตุหลักของพืช (v108) ----------
+   สัดส่วนโดยน้ำหนักธาตุ (ไม่ใช่ออกไซด์) N P K Ca Mg S — ถังพ่นทางใบควรให้ธาตุในสัดส่วนเดียวกับเนื้อเยื่อที่พืชกำลังสร้าง
+   (หลัก Ingestad: พืชโตเต็มศักยภาพเมื่อได้ธาตุในสัดส่วนเท่าที่มีในเนื้อพืช · กฎปัจจัยจำกัดของ Liebig: ธาตุที่ได้น้อยที่สุดเทียบความต้องการคุมการเติบโต)
+   ข้อมูลเฉพาะพืช > สัดส่วนทั่วไปของ Ingestad ปรับเน้นตามระยะ (ระดับ 0–3 → ×0 ×0.5 ×1 ×2)
+   AV = ธาตุที่ควรงดช่วงนี้: ยอมให้มากับสูตรผสมได้ไม่เกินค่านี้ (หน่วยเดียวกับ D) */
+const EL6=['N','P','K','Ca','Mg','S'],EL6_OX={N:['N',1],P:['P2O5',0.4364],K:['K2O',0.8301],Ca:['CaO',0.7147],Mg:['MgO',0.6030],S:['S',1]};
+const ING={N:100,P:13,K:65,Ca:7,Mg:8.5,S:9};
+const DEM={durian:{leaf:{N:100,P:9,K:85,Ca:74,Mg:13,S:6},fruit:{N:100,P:19,K:245,Ca:28,Mg:18,S:11}},
+ rubber:{leaf:{N:100,P:9,K:44,Ca:24,Mg:8,S:9},latex:{N:100,P:22,K:89,Ca:4,Mg:22,S:9}},
+ coconut:{palm:{N:100,P:12,K:210,Ca:35,Mg:29,S:9}}};
+const DEM_SRC={ing:'สัดส่วนธาตุในเนื้อพืชที่โตเต็มศักยภาพ (Ingestad: N 100 K 65 P 13 S 9 Mg 8.5 Ca 7) ปรับเน้นตามระยะ',
+ durLeaf:'ใบทุเรียนหมอนทอง (กรมวิชาการเกษตร): N 2.32 P 0.21 K 1.98 Ca 1.71 Mg 0.30 S 0.14%',
+ durFruit:'ผลทุเรียน 1 ตัน (กรมวิชาการเกษตร): N 2.19 P 0.42 K 5.37 Ca 0.62 Mg 0.40 S 0.24 กก.',
+ rubLeaf:'ใบยางที่เหมาะสม N 3.5 P 0.31 K 1.53 Ca 0.83 Mg 0.28% (Njukeng et al. 2013)',
+ rubLatex:'ธาตุที่ออกไปกับน้ำยาง ~N 9 P 2 K 8 Mg 2 กก. ต่อยางแห้ง 1.4 ตัน (Jessy, สถาบันวิจัยยางอินเดีย)',
+ rubYoung:'ยาง 2–41 เดือนใช้สูตรฟอสฟอรัสสูงกว่าช่วงหลัง ~2.5 เท่า (กรมวิชาการเกษตร 18-10-6 → 18-4-5)',
+ coco:'มะพร้าวให้ผล: N 117 P 14 K 245 Ca 40 Mg 34 กก./เฮกตาร์/ปี (สถาบันวิจัยมะพร้าวศรีลังกา)'};
+const EMP=[0,0.5,1,2];
+function demandOf(crop,key,AI){if(!key||key==='rest')return null;
+ const o=(v,noN,lab,src)=>{const D={},AV={};EL6.forEach(e=>D[e]=v[e]||0);if(noN){D.N=0;AV.N=25}return {D,AV,dlab:lab,dsrc:src}};
+ const blend=(a,b)=>Object.fromEntries(EL6.map(e=>[e,((a[e]||0)+(b[e]||0))/2]));
+ if(crop==='durian'){const L=DEM.durian.leaf,F=DEM.durian.fruit,sL=DEM_SRC.durLeaf,sF=DEM_SRC.durFruit;
+  if(['estab','veg','half'].includes(key))return o(L,0,'สร้างใบ — ตามธาตุในใบทุเรียน',sL);
+  if(key==='mature')return o(L,1,'สะสมอาหารก่อนทำดอก — ตามธาตุในใบ งดไนโตรเจน',sL);
+  if(key==='bloom')return o({...L,N:50},0,'ออกดอก — ตามธาตุในใบ ลดไนโตรเจนครึ่งหนึ่ง',sL);
+  if(key==='set')return o(blend(L,F),0,'ติดผล — เฉลี่ยธาตุในใบกับในผล',sL+' · '+sF);
+  if(key==='setN0')return o(F,1,'ผลอ่อนช่วงใบอ่อนแทรก — ตามธาตุในผล งดไนโตรเจน',sF);
+  if(key==='fill')return o(F,0,'ขยายผล — ตามธาตุที่ผลใช้',sF);
+  if(key==='late')return o(F,1,'ก่อนเก็บ — ตามธาตุในผล งดไนโตรเจน',sF)}
+ if(crop==='rubber'){const L=DEM.rubber.leaf;
+  if(key==='tap')return o(DEM.rubber.latex,0,'ช่วงกรีด — ตามธาตุที่ออกไปกับน้ำยาง',DEM_SRC.rubLatex);
+  if(key==='estab'){const y=AI&&!AI.mature&&AI.a<=3;return o(y?{...L,P:L.P*2.5}:L,0,y?'ยางเล็ก 1–3 ปี — ตามธาตุในใบ เพิ่มฟอสฟอรัสสร้างราก':'ยางก่อนเปิดกรีด — ตามธาตุในใบยาง',DEM_SRC.rubLeaf+(y?' · '+DEM_SRC.rubYoung:''))}
+  if(key==='veg'||key==='half')return o(L,0,'สร้างใบใหม่ — ตามธาตุในใบยาง',DEM_SRC.rubLeaf)}
+ if(crop==='coconut'&&['bloom','set','fill'].includes(key))return o(DEM.coconut.palm,0,'มะพร้าวให้ผล — ตามธาตุที่ต้นและผลใช้ต่อปี',DEM_SRC.coco);
+ const W=NP_GRP[key];if(!W)return null;const D={},AV={};EL6.forEach(e=>{const w=W[e];D[e]=ING[e]*EMP[w];if(w===0)AV[e]=ING[e]*0.25});
+ return {D,AV,dlab:'ตามสัดส่วนธาตุในเนื้อพืช ปรับเน้นตามระยะ',dsrc:DEM_SRC.ing}}
+/* ธาตุในสินค้าเป็นสัดส่วนน้ำหนักธาตุ (ไม่ใช่ออกไซด์): {N,P,K,Ca,Mg,S} ต่อ 1 หน่วยน้ำหนักสินค้า */
+function pElem(p){const n=typeof pNut==='function'?pNut(p):{},o={};EL6.forEach(e=>{const [ox,f]=EL6_OX[e];const v=num(n[ox]);if(v>0)o[e]=v*f/100});return o}
+const MAC_K=['flake','liq','sec','secE'];
+/* ---------- ตัวแก้โจทย์เชิงเส้น (simplex สองเฟส กฎของ Bland กันวนซ้ำ) ----------
+   max c·x  s.t.  A x ≤ b, x ≥ 0  → {x,v} · ไม่มีคำตอบ = null · ไม่จำกัด = {x:null} */
+function lpSolve(c,A,b){const m=A.length,n=c.length,E=1e-11;const art=[];for(let i=0;i<m;i++)if(b[i]<-E)art.push(i);
+ const k=art.length,N=n+m+k,T=[],B=new Int32Array(m),isB=new Uint8Array(N);
+ for(let i=0;i<m;i++){const r=new Float64Array(N+1),neg=b[i]<-E,sg=neg?-1:1,Ai=A[i];for(let j=0;j<n;j++)r[j]=sg*Ai[j];r[n+i]=sg;r[N]=sg*b[i];
+  if(neg){const a=n+m+art.indexOf(i);r[a]=1;B[i]=a}else B[i]=n+i;isB[B[i]]=1;T.push(r)}
+ let z;const piv=(r,col)=>{const pr=T[r],pv=pr[col];for(let j=0;j<=N;j++)pr[j]/=pv;for(let i=0;i<m;i++){if(i===r)continue;const ri=T[i],f=ri[col];if(f!==0)for(let j=0;j<=N;j++)ri[j]-=f*pr[j]}
+  const f=z[col];if(f!==0)for(let j=0;j<=N;j++)z[j]-=f*pr[j];isB[B[r]]=0;B[r]=col;isB[col]=1};
+ const run=(cost,lim)=>{z=new Float64Array(N+1);for(let j=0;j<N;j++)z[j]=cost[j]||0;for(let i=0;i<m;i++){const cb=cost[B[i]]||0;if(cb)for(let j=0;j<=N;j++)z[j]-=cb*T[i][j]}
+  for(let it=0;it<4000;it++){let e=-1;for(let j=0;j<lim;j++)if(!isB[j]&&z[j]>1e-10){e=j;break}if(e<0)return 1;
+   let r=-1,best=Infinity;for(let i=0;i<m;i++){const a=T[i][e];if(a>1e-12){const q=T[i][N]/a;if(q<best-1e-13||(q<=best+1e-13&&r>=0&&B[i]<B[r])){best=q;r=i}}}
+   if(r<0)return 0;piv(r,e)}return 1};
+ if(k){const c1=new Float64Array(N);for(let j=n+m;j<N;j++)c1[j]=-1;run(c1,N);let s=0;for(let i=0;i<m;i++)if(B[i]>=n+m)s+=T[i][N];if(s>1e-9)return null;
+  for(let i=0;i<m;i++)if(B[i]>=n+m){let col=-1;for(let j=0;j<n+m;j++)if(!isB[j]&&Math.abs(T[i][j])>1e-9){col=j;break}if(col>=0){z=new Float64Array(N+1);piv(i,col)}}}
+ const c2=new Float64Array(N);for(let j=0;j<n;j++)c2[j]=c[j];if(!run(c2,n+m))return {x:null};
+ const x=new Array(n).fill(0);for(let i=0;i<m;i++)if(B[i]<n)x[B[i]]=Math.max(0,T[i][N]);let v=0;for(let j=0;j<n;j++)v+=c[j]*x[j];return {x,v}}
+/* ---------- แบ่งปุ๋ยธาตุหลักตามความต้องการของพืช (v108) ----------
+   its: ปุ๋ยธาตุหลักที่ไม่ได้ตั้งเอง (u = ความเข้มสูงสุดที่ใส่ได้ = ตามฉลากหลังเพดานตัวเอง) · Rm = งบค่าเกลือของกลุ่มนี้ (สัดส่วนของเพดาน) · fx = ตัวที่ตั้งเอง (ให้ธาตุคงที่)
+   1) เติมแบบ max-min (กฎ Liebig): ยกระดับ t ให้ทุกธาตุที่พืชต้องการได้ ≥ t × ความต้องการ พร้อมกัน ธาตุไหนยกต่อไม่ได้ (ปุ๋ยที่ให้ธาตุนั้นเต็มฉลาก/งบหมด) ตรึงไว้ แล้วยกธาตุที่เหลือต่อ
+   2) ธาตุที่ควรงด ≤ AV × t (t ของรอบแรก)
+   3) ระดับที่ได้แล้ว ใช้ค่าเกลือน้อยที่สุด — งบที่เหลือคืนให้ตัวอื่นในถัง */
+function demLP(its,Rm,oc,DM,fx){const n=its.length;if(!n)return null;const u=its.map(x=>x.pctA),a=its.map((x,i)=>EL6.map(e=>((x.nv&&x.nv[e])||0)*u[i])),cst=its.map((x,i)=>x.w*u[i]/oc);
+ const f0=EL6.map(e=>(fx||[]).reduce((s,x)=>s+((x.nv&&x.nv[e])||0)*x.pctA,0));const tot=EL6.reduce((s,e)=>s+(DM.D[e]||0),0);if(!(tot>0))return null;
+ const sup=k=>a.some(r=>r[k]>1e-15),Dn=EL6.map(e=>(DM.D[e]||0)/tot),Xn=EL6.map(e=>((DM.AV&&DM.AV[e])||0)/tot);
+ const E=EL6.map((e,k)=>k).filter(k=>Dn[k]>0&&sup(k));if(!E.length)return null;let Av=EL6.map((e,k)=>k).filter(k=>Xn[k]>0&&sup(k));
+ const solve=useAv=>{const frz={};let act=E.slice(),avT=null,t1=0,guard=0;
+  const base=wt=>{const nv=n+(wt?1:0),A=[],b=[],row=()=>new Array(nv).fill(0);
+   for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1)}{const r=row();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
+   for(const k in frz){const r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];A.push(r);b.push(f0[k]-frz[k])}
+   if(useAv)for(const k of Av){const r=row();for(let i=0;i<n;i++)r[i]=a[i][k];if(avT==null){r[n]=-Xn[k];b.push(-f0[k])}else b.push(Xn[k]*avT-f0[k]);A.push(r)}
+   return {A,b}};
+  while(act.length&&guard++<10){const {A,b}=base(true);for(const k of act){const r=new Array(n+1).fill(0);for(let i=0;i<n;i++)r[i]=-a[i][k];r[n]=Dn[k];A.push(r);b.push(f0[k])}
+   const c=new Array(n+1).fill(0);c[n]=1;const res=lpSolve(c,A,b);if(!res||!res.x)return null;const ts=res.x[n];if(avT==null){avT=ts;t1=ts}
+   const nf=[];for(const k of act){const {A:A2,b:b2}=base(false);for(const j of act){if(j===k)continue;const r=new Array(n).fill(0);for(let i=0;i<n;i++)r[i]=-a[i][j];A2.push(r);b2.push(f0[j]-ts*Dn[j])}
+    const c2=a.map(r=>r[k]),r2=lpSolve(c2,A2,b2),mx=r2&&r2.x?f0[k]+r2.v:0;if(mx<=ts*Dn[k]*(1+1e-7)+1e-13)nf.push(k)}
+   if(!nf.length)nf.push(...act);nf.forEach(k=>{frz[k]=ts*Dn[k]});act=act.filter(k=>!nf.includes(k))}
+  const {A,b}=base(false),res=lpSolve(cst.map(v=>-v),A,b);if(!res||!res.x)return null;
+  const q=res.x.map(v=>Math.min(1,Math.max(0,v))),used=q.reduce((s,v,i)=>s+cst[i]*v,0);
+  const S=EL6.map((e,k)=>f0[k]+a.reduce((s,r,i)=>s+r[k]*q[i],0));
+  return {p:q.map((v,i)=>v*u[i]),q,t1,used,bind:used>=Rm*(1-1e-6)-1e-12,S,Dn,E}};
+ /* ตัวที่ตั้งเองมีธาตุที่ควรงดเกินเกณฑ์อยู่แล้ว → ไม่ตั้งเพดานธาตุงด (ไม่งั้นไม่มีคำตอบ) */
+ return solve(true)||solve(false)}
 /* ความสำคัญของสินค้า = (ค่าเฉลี่ยถ่วงตาม % ธาตุ + ธาตุที่สำคัญที่สุดในสินค้า) ÷ 2 · จุลธาตุถ่วง ×5 เพราะใช้ทีละน้อย · สารเสริมที่ไม่มีธาตุ = 1 (เสริม) */
 function pPri(p,PR){if(!PR)return 1;const n=typeof pNut==='function'?pNut(p):{};let s=0,t=0,mx=0;Object.entries(n).forEach(([e,v])=>{const k=NP_EL[e];if(!k||!(v>0))return;const vv=['Fe','Mn','Zn','Cu','B','Mo'].includes(k)?v*5:v;s+=vv*PR.W[k];t+=vv;mx=Math.max(mx,PR.W[k])});return t?(s/t+mx)/2:1}
 const NP_TH={N:'ไนโตรเจน',P:'ฟอสฟอรัส',K:'โพแทสเซียม',Ca:'แคลเซียม',Mg:'แมกนีเซียม',S:'กำมะถัน',Fe:'เหล็ก',Mn:'แมงกานีส',Zn:'สังกะสี',Cu:'ทองแดง',B:'โบรอน',Mo:'โมลิบดีนัม'};
@@ -5559,7 +5692,31 @@ function nutNeedHTML(M,X,N){const PR=M.PR;if(!PR)return '';const by=l=>NP_K.filt
  return `<h3>ธาตุที่พืชต้องการช่วงนี้ <small class="muted">${esc(X.cropN||'')} · ${esc(PR.stN)}</small></h3>
  <div class="np-g"><div><span>หลัก</span>${main.map(chip).join('')||'<i class="muted">—</i>'}</div><div><span>รอง</span>${sec.map(chip).join('')||'<i class="muted">—</i>'}</div>${no.length?`<div class="np-no"><span>ไม่เน้น</span>${no.map(chip).join('')}</div>`:''}</div>
  <div class="tiny muted">ตัวเลข = กรัม/ไร่ที่ถังนี้ให้ · ธาตุอื่นใช้แบบเสริม ใส่น้อยก็พอ${lowP.length?'':''}</div>
- ${L.length?`<ul class="ta-l">${L.join('')}</ul>`:''}`}
+ ${L.length?`<ul class="ta-l">${L.join('')}</ul>`:''}${demHTML(M,X,N)}`}
+/* สัดส่วนธาตุหลักที่ถังให้ เทียบความต้องการของพืช (v108)
+   ตรงความต้องการ % = ผลรวมของ min(สัดส่วนที่ต้องการ, สัดส่วนที่ได้) ทุกธาตุ (100% = สัดส่วนเท่ากันพอดี · ธาตุที่ควรงดได้มา = หักคะแนน)
+   ธาตุที่จำกัด = ได้น้อยที่สุดเมื่อเทียบความต้องการ (กฎ Liebig: เพิ่มธาตุอื่นต่อไม่ช่วย) */
+const DEM_SUG={N:'13-0-46 หรือ 25-5-5',P:'0-52-34 หรือ 12-61-0',K:'0-0-50 หรือ 13-0-46',Ca:'แคลเซียมไนเตรต หรือแคลเซียม EDTA',Mg:'ดีเกลือ (แมกนีเซียมซัลเฟต) หรือแมกนีเซียม EDTA',S:'ดีเกลือ หรือ 0-0-50 (มีกำมะถัน)'};
+function demStat(M,N){const PR=M.PR;if(!PR||!PR.D||!N)return null;const sup=EL6.map(e=>Math.max(0,N.el(e)||0)),need=EL6.map(e=>PR.D[e]||0),av=EL6.map(e=>((PR.AV||{})[e])||0);
+ const totD=need.reduce((a,b)=>a+b,0);if(!(totD>0))return null;const show=EL6.map((e,k)=>k).filter(k=>need[k]>0||sup[k]>0),totS=show.reduce((a,k)=>a+sup[k],0);
+ const tg=EL6.map((e,k)=>need[k]/totD),gt=EL6.map((e,k)=>totS>0?sup[k]/totS:0),fit=totS>0?show.reduce((a,k)=>a+Math.min(tg[k],gt[k]),0):0;
+ const rk=show.filter(k=>need[k]>0&&sup[k]>0).map(k=>[k,sup[k]/need[k]]),rMin=rk.length?Math.min(...rk.map(x=>x[1])):0,lim=rk.length>1?(rk.find(x=>x[1]===rMin)||[null])[0]:null;
+ const miss=show.filter(k=>need[k]>0&&!(sup[k]>0)&&need[k]/totD>=0.05),over=show.filter(k=>need[k]===0&&sup[k]>0);
+ return {sup,need,av,tg,gt,fit,lim,miss,over,show,totS}}
+function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
+ const inTank=new Set(M.ok.map(o=>o.p.id)),sug=k=>{const e=EL6[k],c=(S.products||[]).filter(p=>!inTank.has(p.id)&&MAC_K.includes(pkOf(p))).map(p=>[p,pElem(p)]).filter(([,v])=>(v[e]||0)>0)
+  .sort((a,b)=>(b[1][e]/EL6.reduce((s,x)=>s+(b[1][x]||0),0))-(a[1][e]/EL6.reduce((s,x)=>s+(a[1][x]||0),0))).slice(0,2).map(([p])=>pNm(p));return c.length?c.join(' หรือ ')+' (มีในคลังแล้ว)':DEM_SUG[e]};
+ const pc=v=>Math.round(v*100)+'%',row=k=>{const e=EL6[k],t=d.tg[k],g=d.gt[k],cls=d.need[k]===0?'av':g<t*0.67?'lo':g>t*1.5?'hi':'ok';
+  return `<div class="dm-r ${cls}"><b>${e}</b><div class="dm-b"><i class="t" style="width:${Math.min(100,t*100)}%"></i><i class="g" style="width:${Math.min(100,g*100)}%"></i></div><span>${pc(t)} → <b>${pc(g)}</b></span></div>`};
+ const L=[];d.miss.forEach(k=>L.push(`<li class="info">ℹ️ ยังขาด<b>${NP_TH[EL6[k]]}</b> (ต้องการ ${pc(d.tg[k])} ของธาตุหลัก) — เพิ่ม ${esc(sug(k))}</li>`));
+ if(d.lim!=null&&!d.miss.length)L.push(`<li class="info">ℹ️ ธาตุที่จำกัดตอนนี้: <b>${NP_TH[EL6[d.lim]]}</b> — ได้น้อยที่สุดเทียบความต้องการ ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
+ d.over.forEach(k=>{if(d.av[k]>0)L.push(`<li class="warn">⚠️ มี<b>${NP_TH[EL6[k]]}</b> ${pc(d.gt[k])} ของธาตุหลัก ซึ่งช่วงนี้ควรงด — แอปจำกัดไว้ไม่เกิน ${Math.round(d.av[k])} ส่วนต่อความต้องการรวม ${Math.round(d.need.reduce((a,b)=>a+b,0))} ส่วน</li>`)});
+ const dmCut=M.nut.some(o=>o.why2==='dem');
+ if(dmCut)L.push(`<li class="ok">✅ แอปแบ่งปริมาณปุ๋ยธาตุหลักให้สัดส่วนใกล้ความต้องการที่สุด${M.nut.some(o=>o.why2==='dem'&&o.demBind)?' ภายในค่าเกลือที่ใช้ได้':''} — ตัวที่ลดอยู่ในรายการ “ลดแล้ว”</li>`);
+ return `<div class="dm"><div class="dm-h"><b>สัดส่วนธาตุหลักเทียบความต้องการ</b><span class="dm-fit ${d.fit>=0.85?'ok':d.fit>=0.65?'mid':'lo'}">ตรง ${pc(d.fit)}</span></div>
+  <div class="tiny muted">${esc(PR.dlab||'')}${X.AI&&!X.AI.mature?` · ${esc(X.cropN)} อายุ ${X.AI.a} ปี`:''}</div>
+  <div class="dm-l">${d.show.map(row).join('')}</div><div class="dm-k tiny muted"><i class="t"></i>ที่พืชต้องการ <i class="g"></i>ที่ถังนี้ให้ · % ของน้ำหนักธาตุหลักรวม (N P K Ca Mg S)</div>
+  ${L.length?`<ul class="ta-l">${L.join('')}</ul>`:''}<div class="tiny muted dm-s">ที่มา: ${esc(PR.dsrc||'')}</div></div>`}
 /* ==== จบ: คลังยา/ปุ๋ยของฉัน + ถังผสม ==== */
 
 
@@ -6649,7 +6806,10 @@ const NOZ={cen:{n:'หัวเหวี่ยง 2 หัว',code:'LX09050DX',
 const NZ=()=>{try{return NOZ[localStorage.getItem('nozzle')]||NOZ.cen}catch(e){return NOZ.cen}};
 const FLOWMAX=()=>NZ().q;
 var TANK=50;function syncTank(){const t=num(S.settings&&S.settings.tank);TANK=t>0?Math.min(50,t):50;return TANK}
-function flyRange(crop,stg){const P=FLY[crop]||FLY.other;const h=(P.stageH&&stg&&P.stageH[stg])||P.h;return {...P,h,drop:h[0]>=6?'200–300':P.drop}}
+/* น้ำโดรนต่อไร่ตามอายุต้น: ∝ พื้นที่ทรงพุ่ม (Cr) ไม่ต่ำกว่า 3 ล./ไร่ (ค่าต่ำสุดที่ใช้กับข้าว/พืชไร่ในแอป) */
+const W_MIN=3;function flyWAge(w,I){return [Math.max(W_MIN,Math.round(w[0]*I.Cr*2)/2),Math.max(W_MIN+1,Math.round(w[1]*I.Cr*2)/2)]}
+function flyRange(crop,stg,ag){const P=FLY[crop]||FLY.other;const h=(P.stageH&&stg&&P.stageH[stg])||P.h;const I=ageInfo(crop,ag!==undefined?ag:cropAge(crop));
+ return {...P,h,w:I&&!I.mature?flyWAge(P.w,I):P.w,drop:h[0]>=6?'200–300':P.drop}}
 function flyPreset(crop,svc,can,stg){
  const P=flyRange(crop,stg),S_=FLY_SVC[svc]||FLY_SVC.spray,C=CANOPY[can]||CANOPY.m;
  const mid=(a,f=.5)=>a[0]+(a[1]-a[0])*f;
@@ -6786,7 +6946,9 @@ function flyModel(o){
  const P=flyRange(o.crop,o.stg);let T=tgtOf(o.crop,o.tgt,o.mob);
  /* ละอองใหญ่เพื่อกันปลิว (ยาเสี่ยงต่อพืชข้างเคียง): เป้าจำนวนจุดคิดเป็นพื้นที่เปียกเท่ากับละออง 250 µm — 1 จุดใหญ่เปียกกว้างกว่า */
  if(o.co)T=coarseT(T,num(o.d)||150);const L0=FLY_LAI[o.crop]||FLY_LAI.other;
- let lai=(o.stg&&L0[o.stg]!=null?L0[o.stg]:L0._)*(o.can==='s'?0.6:o.can==='d'?1.4:1);
+ const AIm=ageInfo(o.crop,o.age!==undefined?o.age:cropAge(o.crop)),yA=AIm&&!AIm.mature;
+ /* ต้นอายุน้อย: ใบต่อพื้นที่ทรงพุ่ม (LAI ในทรงพุ่ม) ∝ ความลึกทรงพุ่ม — ใช้ค่าต้นโตคูณ Hr แทนค่าระยะต้นเล็ก */
+ let lai=(o.stg&&L0[o.stg]!=null&&!(yA&&/young/.test(o.stg))?L0[o.stg]:L0._)*(o.can==='s'?0.6:o.can==='d'?1.4:1)*(yA?Math.max(0.3,AIm.Hr):1);
  /* ยาคุม (ก่อนงอก): วัชพืชยังไม่ขึ้น สิ่งที่บังดินคือพืชปลูกเท่านั้น — ระยะแรกพ่นช่วง 0–10 วันหลังปลูก ต้นยังเล็ก (LAI ≤0.3) · ยาหญ้าหลังงอก: ทรงพุ่มวัชพืช ~1.2 */
  if(o.tgt==='herbP'){const st0=Object.keys(L0)[0];if(!o.stg||o.stg===st0)lai=Math.min(lai,0.3)}else if(isH(o.tgt))lai=1.2;
  const depth=T.depth!=null?T.depth:(P.orchard?0.75:0.5);
@@ -7166,10 +7328,13 @@ function flyTabs(f){
 const flyFix=f=>{const o={};(f.lk||[]).forEach(k=>o[k]=f[k]);return o};
 function flyApply(keep){const f=UI.fly;if(!keep)f.lk=[];const V=wxVerdict(flyWx(),advCtx());const p=V.a||flyAdj(f.crop,f.svc,f.can,f.stg,flyWx(),f.tgt,flyFix(f),f.mob,{drift:driftTank()});f.manual=false;f.tgt=p.tgt||f.tgt;if(p.S.spread)return p;['h','sw','v','w','d'].forEach(k=>{if(!(f.lk||[]).includes(k)&&p[k]!=null)f[k]=p[k]});return p}
 Object.assign(ACT,{
- flyCrop:a=>{const A=UI.adv||(UI.adv=defaultAdv());if(A.plotId&&cropOf(plotById(A.plotId))!==a.dataset.c){toast('พืชกำหนดตามแปลงที่เลือก — ล้างช่องแปลงก่อนถ้าจะเปลี่ยนพืช');return}A.crop=a.dataset.c;A.stage='';A._stageTouched=false;A.aiText='';render()},
+ flyCrop:a=>{const A=UI.adv||(UI.adv=defaultAdv());if(A.plotId&&cropOf(plotById(A.plotId))!==a.dataset.c){toast('พืชกำหนดตามแปลงที่เลือก — ล้างช่องแปลงก่อนถ้าจะเปลี่ยนพืช');return}A.crop=a.dataset.c;A.stage='';A.age='';A._stageTouched=false;A.aiText='';render()},
  flyTgt:a=>{const f=flyState();f.tgt=a.dataset.t;flyApply(true);render()},
  flySvc:a=>{const f=flyState();f.svc=a.dataset.s;f.tgt=defTgt(f.svc);f.touched=true;flyApply();render()},
- flyStg:a=>{const A=UI.adv||(UI.adv=defaultAdv());let id=a.dataset.id;if(!id){const x=((CROPS[A.crop]||CROPS.other).stages||[]).find(q=>q.g===a.dataset.g);id=x?x.id:''}A.stage=A.stage===id?'':id;A._stageTouched=true;render()},
+ flyStg:a=>{const A=UI.adv||(UI.adv=defaultAdv());let id=a.dataset.id;if(!id){const x=((CROPS[A.crop]||CROPS.other).stages||[]).find(q=>q.g===a.dataset.g);id=x?x.id:''}A.stage=A.stage===id?'':id;A._stageTouched=true;
+  /* ระยะที่ต้องเป็นต้นเล็ก/ต้นโต → ปรับอายุให้เข้ากัน */if(A.stage&&AGE[A.crop]){const a0=cropAge(A.crop),a1=stDefAge(A.crop,A.stage,a0);if(String(a1)!==String(a0))A.age=a1}render()},
+ flyAge:a=>{const A=UI.adv||(UI.adv=defaultAdv());const v=a.dataset.a==='m'?'m':+a.dataset.a;A.age=v;
+  if(A.stage&&!stAllowed(A.crop,A.stage,v)){A.stage=ageDefSt(A.crop,v);A._stageTouched=!!A.stage}else if(!A.stage){const d=ageDefSt(A.crop,v);if(d){A.stage=d;A._stageTouched=true}}render()},
  flyCan:a=>{const f=flyState();f.can=a.dataset.k;f.touched=true;flyApply(true);render()},
  flyReset:()=>{flyApply();render()},
  flyCg:a=>{try{localStorage.setItem('covGoal',a.dataset.g)}catch(e){}flyApply(true);render()},
@@ -7866,6 +8031,9 @@ const MAT={
  c82424:{n:'8-24-24',k:'fert',d:3.0,rho:1650,bulk:1.0,cd:0.47,sl:1,crh:62,rpmMax:1200,npk:[8,24,24]},
  c15718:{n:'15-7-18',k:'fert',d:3.0,rho:1650,bulk:1.0,cd:0.47,sl:1,crh:62,rpmMax:1200,npk:[15,7,18]},
  c16814:{n:'16-8-14',k:'fert',d:3.0,rho:1650,bulk:1.0,cd:0.47,sl:1,crh:62,rpmMax:1200,npk:[16,8,14]},
+ c14419:{n:'14-4-19',k:'fert',d:3.0,rho:1650,bulk:1.0,cd:0.47,sl:1,crh:62,rpmMax:1200,npk:[14,4,19]},
+ c18106:{n:'18-10-6',k:'fert',d:3.0,rho:1650,bulk:1.0,cd:0.47,sl:1,crh:62,rpmMax:1200,npk:[18,10,6]},
+ c1845:{n:'18-4-5',k:'fert',d:3.0,rho:1650,bulk:1.0,cd:0.47,sl:1,crh:62,rpmMax:1200,npk:[18,4,5]},
  mop:{n:'0-0-60',k:'fert',d:2.5,rho:1980,bulk:1.05,cd:0.6,sl:0.95,crh:84,rpmMax:1200,npk:[0,0,60]},
  as:{n:'21-0-0 แอมโมเนียมซัลเฟต',k:'fert',d:1.2,rho:1770,bulk:0.98,cd:0.6,sl:0.9,crh:79,rpmMax:1100,npk:[21,0,0]},
  org:{n:'ปุ๋ยอินทรีย์อัดเม็ด',k:'fert',d:4.0,rho:1100,bulk:0.65,cd:0.6,sl:0.85,crh:95,rpmMax:900,npk:[2,2,2],note:'เม็ดเปราะ รอบสูงแตกเป็นผง'},
@@ -7945,7 +8113,7 @@ function spEdge(m,o){const {hN,rpmN,S,W,cH,P,hMin,rpmMin,thN}=o,fx=o.fx||{},eF=M
 const erf=x=>{const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);return s*(1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x))};
 /* ---------- แผนปุ๋ยตามระยะพืช (อ้างอิงกรมการข้าว/กรมวิชาการเกษตร — ปรับตามค่าวิเคราะห์ดินได้) ---------- */
 const TREE_H={durian:{_:10,post:9},rubber:{_:18,young:7},coconut:{_:12,cyoung:6}};
-const treeHdef=(c,g)=>{const T=TREE_H[c];return T?(T[g]??T._):0};
+const treeHdef=(c,g)=>{const T=TREE_H[c];if(!T)return 0;const I=ageInfo(c,cropAge(c));if(I&&!I.mature)return I.H;return T[g]??T._};
 const ORCH_ROW={durian:8,rubber:7,coconut:8.5},ORCH_TREES={durian:25,rubber:76,coconut:22};
 function fertProg(crop,o){o=o||{};const sens=o.rtype!=='non',clay=o.soil==='clay';
  const P={
@@ -7960,7 +8128,9 @@ function fertProg(crop,o){o=o||{};const sens=o.rtype!=='non',clay=o.soil==='clay
    {g:['mature'],t:'สะสมอาหาร เตรียมทำดอก',it:[['c82424',1.5]],tree:1},{g:['bud','flower'],t:'ดอก — งดปุ๋ยไนโตรเจน',it:[],tree:1},
    {g:['fruitset'],t:'ผลเล็ก',it:[['c151515',1]],tree:1},{g:['flushfruit'],t:'ใบอ่อนแทรก — งดปุ๋ย ลดแย่งอาหารผล',it:[],tree:1},
    {g:['fruit'],t:'ขยายผล',it:[['c131321',1.5]],tree:1},{g:['preharvest'],t:'ก่อนเก็บ ~30–45 วัน เพิ่มคุณภาพเนื้อ',it:[['mop',0.5]],tree:1}],
-  rubber:[{g:['young'],t:'ก่อนเปิดกรีด (ดินทราย) ปีละ 2 ครั้ง',it:[['c16814',0.3]],tree:1},{g:['winter'],t:'ผลัดใบ — งดปุ๋ย',it:[],tree:1},
+  rubber:[(()=>{/* ยางก่อนเปิดกรีดตามอายุ — ตารางกรมวิชาการเกษตร ภาคตะวันออกเฉียงเหนือ (กรัม/ต้น/ครั้ง): ดินทราย 16-8-14 → 14-4-19 (≥47 เดือน) · ดินร่วน 18-10-6 → 18-4-5 */
+    const I=ageInfo('rubber',cropAge('rubber')),a=I&&!I.mature?Math.min(6,I.a):4,i=a-1,g=clay?[70,113,135,135,190,190][i]:[150,250,300,300,400,400][i],m=clay?(a>=5?'c1845':'c18106'):(a>=5?'c14419':'c16814');
+    return {g:['young'],t:`ยางอายุ ${a} ปี ดิน${clay?'ร่วน':'ทราย'} ครั้งละ ${g} ก./ต้น ปี${a===1?'ละ 3 ครั้ง (1, 4, 11 เดือน)':'ละ 2 ครั้ง (ต้นฝน พ.ค. · ปลายฝน ต.ค.)'} — ตามตารางกรมวิชาการเกษตร`,it:[[m,g/1000]],tree:1}})(),{g:['winter'],t:'ผลัดใบ — งดปุ๋ย',it:[],tree:1},
    {g:['newleaf','half'],t:'ต้นฝน (พ.ค.–มิ.ย.)',it:[['c15718',0.5]],tree:1},{g:['tapping'],t:'ต้นฝน/ปลายฝน (ก.ย.–ต.ค.) ครั้งละ',it:[['c15718',0.5]],tree:1}],
   coconut:[{g:['cyoung'],t:'ก่อนให้ผล ปีละ 2 ครั้ง',it:[['c151515',1]],tree:1},{g:['cflower','cfruit'],t:'ให้ผล ปีละ 2 ครั้ง',it:[['c131321',1]],tree:1}],
   other:[{g:['early','vegg','flower','fruit'],t:'บำรุงทั่วไป',it:[['c151515',30]]}]};
@@ -8703,22 +8873,28 @@ function advSyncFly(){const A=UI.adv;if(!A)return;const f=flyState(),g=stageGrou
  if(f.forms==null&&typeof tmFlyTarget==='function'&&tmState().items.length&&tmFlyTarget())tmSyncFly();
  if(f.crop!==A.crop){f.crop=A.crop;f.stg=g;f.touched=true;f.lk=[];flyApply()}else if((f.stg||'')!==g){f.stg=g;f.touched=true;flyApply(true)}
  /* อากาศ/โหมดความทั่ว/หัวพ่นเปลี่ยน → คิดค่าบินใหม่ (ค่าที่ล็อกไว้คงเดิม) ให้ตัวเลขใต้ HUD และถังผสมใช้ชุดเดียวกับ HUD เสมอ */
- const wk=JSON.stringify([wxNow(),CG(),NZ().q]);if(f._wk!==wk){f._wk=wk;flyApply(true)}}
+ const wk=JSON.stringify([wxNow(),CG(),NZ().q,cropAge(A.crop)]);if(f._wk!==wk){f._wk=wk;flyApply(true)}}
 function advInfIds(crop,month,stage){if(stage)return [];return ((CROPS[crop]||CROPS.other).stages||[]).filter(s=>s.m&&s.m.includes(+month)).map(s=>s.id)}
 function advWxLine(A){const has=x=>x!==''&&x!=null&&!isNaN(parseFloat(x));if(!has(A.temp)&&!has(A.rh)&&!has(A.wind))return `<span>🌤️ ยังไม่ได้ใส่อากาศ — แตะเพื่อดึงอากาศตอนนี้</span>`;
  const V=wxVerdict(wxNow(),advCtx()),env=V.env,dt=env.dt,top=V.R.find(x=>x[0]===V.lv&&x[3]);
  const wv=x=>WU()==='kmh'?fmt(r1(x*3.6),1)+' กม./ชม.':fmt(r1(x),1)+' ม./วิ.';
  const wn=x=>WU()==='kmh'?fmt(r1(x*3.6),1):fmt(r1(x),1),wl=has(A.wind)&&env.wind!=null?`${env.atFly?'':wn(env.w10)+'</b> (10 ม.) → <b>'}${wv(env.windE)}</b> ที่โดรน${env.gust?' รวมกระโชก':''}<b>`:'–';
  return `<span>🌡️ <b>${has(A.temp)?fmt(num(A.temp),0)+'°':'–'}</b></span><span>💧 <b>${has(A.rh)?Math.round(num(A.rh))+'%':'–'}</b></span><span>💨 <b>${wl}</b></span>${(()=>{const wd=wdirOf(A.wdir);return wd!=null&&env.windE!=null&&env.windE>=0.5?`<span title="ลมพัดมาจากทิศ${dir8(wd)} (${Math.round(wd)}°)">🧭 <b>ลม${dir8(wd)}</b></span>`:''})()}${dt!=null?`<span>Delta T <b>${fmt(dt,1)}</b></span>`:''}<span class="wxg-${V.lv}">${VERD_IC[V.lv]} <b>${VERD_SHORT[V.mode][V.lv]}${(V.lv==='bad'||V.lv==='warn')&&top?' — '+top[3]:''}</b></span><span class="actx-edit">แก้ไข ›</span>`}
-function advCtxHTML(A,plot,crop){const C=CROPS[crop]||CROPS.other,inf=advInfIds(crop,A.month,A.stage);
- const stg=(C.stages||[]).map(s=>`<button type="button" class="${A.stage===s.id?'on':''} ${inf.includes(s.id)?'inf':''}" data-act="flyStg" data-id="${s.id}" data-g="${s.g}" title="${esc(s.n)}"><span>${esc(s.n.replace(/\s*\(.*?\)/,''))}</span></button>`).join('');
+/* แถวเลือกอายุต้น (ไม้ยืนต้น) — ทรงพุ่มตามอายุคุมปริมาณต่อไร่ น้ำ และธาตุที่ต้องการ */
+function ageRowHTML(A,plot,crop){const G=AGE[crop];if(!G)return '';const a=cropAge(crop),I=ageInfo(crop,a),fromPlot=(A.age==null||A.age==='')&&plot&&plot.plantDate&&cropOf(plot)===crop;
+ const b=v=>`<button type="button" class="${String(I.a)===String(v)?'on':''}" data-act="flyAge" data-a="${v}"><span>${v==='m'?'โตเต็มวัย':'ปีที่ '+v}</span></button>`;
+ const info=`${I.mature?'โตเต็มวัย':(I.young?G.youngN+` · ${G.bearN} ~ปีที่ ${G.bear}`:G.bearN+'แล้ว')} · ทรงพุ่ม ~${fmt(I.D,1)} ม. ${G.hN} ~${fmt(I.H,1)} ม.${fromPlot?' · จากวันปลูก':''}`;
+ return `<div class="stl-h age-h"><span>อายุต้น</span><em>${esc(info)}</em></div><div class="stl age">${[1,2,3,4,5,6,7,8].map(b).join('')}${b('m')}</div>`}
+function advCtxHTML(A,plot,crop){const C=CROPS[crop]||CROPS.other,ag=cropAge(crop),AI=ageInfo(crop,ag),inf=advInfIds(crop,A.month,A.stage).filter(id=>stAllowed(crop,id,ag));
+ const stg=(C.stages||[]).map(s=>`<button type="button" class="${A.stage===s.id?'on':''} ${inf.includes(s.id)?'inf':''}" data-act="flyStg" data-id="${s.id}" data-g="${s.g}" title="${esc(s.n)}"${stAllowed(crop,s.id,ag)?'':` disabled aria-disabled="true" title="${esc(AI&&AI.young?AI.G.youngN+' — ยังไม่มีระยะนี้':'ต้นโตแล้ว — เลือกอายุให้ตรงก่อน')}"`}><span>${esc(s.n.replace(/\s*\(.*?\)/,''))}</span></button>`).join('');
  const open=UI.advCtxOpen!=null?UI.advCtxOpen:!A.stage;
- const sum=`<button type="button" class="actx-sum" data-act="advCtx" aria-expanded="${open}"><i aria-hidden="true">${C.ic}</i><span class="actx-st"><b>${esc(C.n)}</b><span>${A.stage?esc(stageName(crop,A.stage)):'ยังไม่เลือกระยะพืช'}</span></span><em>${esc(MONTHS_FULL[A.month-1]||'')}${plot?' · '+esc(plot.name):''}</em><u>${open?'ซ่อน ▴':'เปลี่ยน ▾'}</u></button>`;
+ const sum=`<button type="button" class="actx-sum" data-act="advCtx" aria-expanded="${open}"><i aria-hidden="true">${C.ic}</i><span class="actx-st"><b>${esc(C.n)}${AI?` <small>${esc(ageLab(AI))}</small>`:''}</b><span>${A.stage?esc(stageName(crop,A.stage)):'ยังไม่เลือกระยะพืช'}</span></span><em>${esc(MONTHS_FULL[A.month-1]||'')}${plot?' · '+esc(plot.name):''}</em><u>${open?'ซ่อน ▴':'เปลี่ยน ▾'}</u></button>`;
  if(!open)return `<div class="card actx min">${sum}<div class="actx-wx" id="adv-wxl" data-act="advTab" data-t="wx" role="button" tabindex="0">${advWxLine(A)}</div></div>`;
  return `<div class="card actx">${A.stage?sum:''}
   <div class="actx-r"><div class="actx-plot">${cbHTML('advplot',plot?`${custById(plot.customerId)?.name||''} — ${plot.name}`:'','🔍 เลือกแปลงลูกค้า (ไม่บังคับ)','id="adv-plot"')}</div>
    <select id="adv-month" class="sel sm" data-chg="advMonth" aria-label="เดือน">${MONTHS_FULL.map((m,i)=>`<option value="${i+1}" ${+A.month===i+1?'selected':''}>${m}</option>`).join('')}</select></div>
   <div class="ctiles" role="radiogroup" aria-label="พืช">${Object.entries(CROPS).map(([k,v])=>`<button type="button" class="${crop===k?'on':''}" data-act="flyCrop" data-c="${k}" ${plot&&crop!==k?'disabled':''} aria-pressed="${crop===k}"><i>${v.ic}</i><span>${esc(v.n)}</span></button>`).join('')}</div>
+  ${ageRowHTML(A,plot,crop)}
   ${stg?`<div class="stl-h"><span>ระยะพืช</span><em>${A.stage?esc(stageName(crop,A.stage)):inf.length?'ยังไม่เลือก — วงประคือระยะที่น่าจะเป็นในเดือนนี้':'ยังไม่เลือก'}</em></div><div class="stl">${stg}</div>`:''}
   <div class="actx-wx" id="adv-wxl" data-act="advTab" data-t="wx" role="button" tabindex="0">${advWxLine(A)}</div></div>`}
 function advTabsHTML(tab,nHigh){const T=[['wx','🌤️','อากาศ',''],['fly','✈️','ตั้งค่าบิน',''],['mix','🧪','ผสมถัง',''],['eff','🌿','ผลต่อพืช',''],['chem','💊','ยาแนะนำ',nHigh||'']];
