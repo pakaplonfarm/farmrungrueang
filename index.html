@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v110';
+const APP_VER='v111';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4428,6 +4428,9 @@ function tmJobWx(j){const w=(j&&j.wx)||{},has=x=>x!==''&&x!=null&&!isNaN(parseFl
  let E=envOf(typeof jobWx==='function'?jobWx(j):{temp:w.temp,rh:w.rh,wind:w.wind,cond,hr:hr==null?undefined:hr});if(hr==null&&!sky&&!(w.rad!==''&&w.rad!=null))E={...E,TL:E.T};
  const F=burnCapF(E);if(!F)return null;return {...F,lab:`อากาศในงาน${m?' '+m[0]+' น.':''}`}}
 function tmSensAuto(f){const A=UI.adv||{};return /flush|flower|bud|tassel|seedling|seed|young|early|emerg|plant|newleaf|fruitset/.test(String(f.stg||''))||(typeof isFlowerStage==='function'&&A.stage?!!isFlowerStage(f.crop,A.stage):false)}
+/* บทบาทในการผสม (ใช้เรียงภายในกลุ่มสูตรเดียวกัน): 1 ปุ๋ยมีฟอสเฟต · 2 ปุ๋ย N/K อื่น · 3 ธาตุรองแบบเกลือ (ดีเกลือ) · 4 คีเลต/จุลธาตุ · 5 มีแคลเซียม · 6 สารเสริม */
+function mixRole(p){const k=pkOf(p),K=PK[k];if(!K||K.pest||K.adj)return 0;const n=pNut(p);if(k==='bio')return 6;if((n.CaO||0)>0)return 5;if(k==='micro'||k==='secE')return 4;if(k==='sec')return 3;if((n.P2O5||0)>0)return 1;return 2}
+const MIX_ROLE_T={1:'มีฟอสเฟต ละลายช้ากว่า ใส่ก่อน',3:'ใส่หลังปุ๋ย N-P-K',4:'คีเลต ใส่หลังปุ๋ยละลายหมด',5:'มีแคลเซียม ใส่ท้ายกลุ่มปุ๋ย (ห่างฟอสเฟต/ซัลเฟต)',6:'ใส่หลังปุ๋ย'};
 function tmCtx(){const f=flyState(),st=tmState(),P=FLY[f.crop]||FLY.other||{};
  /* ตัวคูณถังสะพายต่อไร่ ∝ ปริมาตรทรงพุ่ม: ต้นอายุน้อยคูณ Fv (ไม่ต่ำกว่า 1 ถัง) */
  const age=cropAge(f.crop),AI=ageInfo(f.crop,age),mult0=P.orchard?(MULT_CAN[f.can]||10):4,multA=AI&&!AI.mature?Math.max(1,Math.round(mult0*AI.Fv*2)/2):mult0;
@@ -4586,7 +4589,9 @@ function tmSyncFly(){const T=tmFlyTarget(),f=flyState(),ak0=f._ak||'[]';
 function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  const cond=items.filter(x=>x.o.K.adj&&!x.form);
  const noForm=items.filter(x=>!x.o.K.adj&&!x.form),oN=x=>x.form?(FORMS[x.form]?.ord??6.5):6.5;/* ไม่รู้สูตร = วางหลังผง/เม็ด/SC ก่อน SL และกลุ่มน้ำมัน (จุดที่ผิดน้อยสุดไม่ว่าจริงๆ เป็นสูตรไหน) */
- const main=items.filter(x=>x.form&&!NOTPROD(x.form)).concat(noForm).sort((a,b)=>oN(a)-oN(b));
+ /* v111: ในกลุ่มสูตรเดียวกัน เรียงตามเคมีของปุ๋ย (เดิมเรียงตามลำดับที่ใส่ลงถัง) — Haifa: ตัวที่ละลายยากใส่ก่อน (ฟอสเฟต → ไนเตรต → ซัลเฟต)
+    · ใส่คีเลตหลังปุ๋ยทุกตัวละลายหมด · แคลเซียมตกตะกอนกับฟอสเฟต/ซัลเฟต จึงใส่ท้ายกลุ่มปุ๋ย · สารเสริม (อะมิโน สาหร่าย) หลังปุ๋ย */
+ const main=items.filter(x=>x.form&&!NOTPROD(x.form)).concat(noForm).sort((a,b)=>oN(a)-oN(b)||mixRole(a.o.p)-mixRole(b.o.p));
  const last=items.filter(x=>x.form&&NOTPROD(x.form)).sort((a,b)=>(FORMS[a.form].ord)-(FORMS[b.form].ord));
  const amt=x=>`<b>${qf(x.o.tUse,x.o.u)}</b>`;
  const st=[`เติมน้ำ ${Math.round(X.tank*0.5)}–${Math.round(X.tank*0.75)} ล. แล้วเปิดกวน อย่าเทยาลงถังเปล่า`];
@@ -4597,7 +4602,7 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  st.push('กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง พ่นให้หมดภายใน 2–4 ชม.');
  /* ลำดับแบบเป็นกลุ่ม (บอกวิธีครั้งเดียวต่อกลุ่ม) + เลขลำดับของแต่ละสินค้า ใช้ทั้งรายการเทและตารางทั้งแปลง */
  const seq=[],rank={};let no=0;
- const sub=x=>x.o.K.pest?(x.form?fLab(x.form):''):x.o.K.n+(x.form&&!['FOL','FOLS','HUM'].includes(x.form)?' · '+fLab(x.form):'');
+ const sub=x=>x.o.K.pest?(x.form?fLab(x.form):''):x.o.K.n+(x.form&&!['FOL','FOLS','HUM'].includes(x.form)?' · '+fLab(x.form):'')+(MIX_ROLE_T[mixRole(x.o.p)]?' · '+MIX_ROLE_T[mixRole(x.o.p)]:'');
  const item=x=>{no++;rank[x.o.p.id]=no;seq.push({t:'item',no,id:x.o.p.id,name:pNm(x.o.p),amt:qf(x.o.tUse,x.o.u),sub:sub(x),warn:x.o.K.pest&&!x.form,ed:x.o.cap>0&&!x.o.K.pest&&!x.o.K.adj,fx:!!x.o.fixd,vol:X.tank})};
  no++;seq.push({t:'water',no,name:`เติมน้ำ ${Math.round(X.tank*0.5)}–${Math.round(X.tank*0.75)} ล.`,sub:'เปิดกวนไว้ อย่าเทยาลงถังเปล่า'});
  if(cond.length){seq.push({t:'group',name:'ปรับสภาพน้ำ',hint:'ใส่ก่อนยาทุกตัว'});cond.forEach(item)}
