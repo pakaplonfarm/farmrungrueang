@@ -1936,9 +1936,9 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .oc-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-bottom:10px}.oc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.oc-lg .z-low i{background:#94a3b8}.oc-lg .z-safe i{background:#86efac}.oc-lg .z-rec i{background:#16a34a}.oc-lg .z-risk i{background:#f59e0b}.oc-lg .z-bad i{background:#dc2626}
 .oc-zc{border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:2px;font-size:13px}.oc-zc b{font-size:15px}.oc-zc.z-low{background:#f1f5f9}.oc-zc.z-safe{background:#f0fdf4}.oc-zc.z-rec{background:#dcfce7}.oc-zc.z-risk{background:#fffbeb;color:#92400e}.oc-zc.z-bad{background:#fef2f2;color:#991b1b}
 .dm{margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:var(--bg2,#f4f6f8)}.dm-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.dm-fit{font-weight:700;border-radius:999px;padding:2px 10px;font-size:13px}.dm-fit.ok{background:#dcfce7;color:#166534}.dm-fit.mid{background:#fef3c7;color:#92400e}.dm-fit.lo{background:#fee2e2;color:#991b1b}
-.dm-l{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}.dm-r{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;font-size:13px}.dm-r>span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}.dm-r>span b{color:var(--ink)}
-.dm-b{position:relative;height:14px}.dm-b i{position:absolute;left:0;border-radius:3px}.dm-b i.t{top:0;height:6px;background:#94a3b8}.dm-b i.g{top:7px;height:7px;background:#16a34a}.dm-r.lo .dm-b i.g{background:#f59e0b}.dm-r.hi .dm-b i.g{background:#0ea5e9}.dm-r.av .dm-b i.g{background:#dc2626}
-.dm-k i{display:inline-block;width:10px;height:6px;border-radius:2px;margin:0 3px 0 8px;vertical-align:1px}.dm-k i.t{background:#94a3b8;margin-left:0}.dm-k i.g{background:#16a34a}.dm-s{margin-top:4px}
+.dm-l{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}.dm-r{display:grid;grid-template-columns:40px 1fr auto 44px;gap:8px;align-items:center;font-size:13px}.dm-r>em{font-style:normal;font-size:12px;font-weight:700;text-align:right;color:#15803d}.dm-r.lo>em,.dm-r.no>em{color:#b45309}.dm-r.hi>em{color:#0369a1}.dm-r.av>em{color:#b91c1c}.dm-r>span{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted)}.dm-r>span b{color:var(--ink)}
+.dm-b{position:relative;height:14px}.dm-b i{position:absolute;left:0;border-radius:3px}.dm-b i.t{top:0;height:6px;background:#94a3b8}.dm-b i.g{top:7px;height:7px;background:#16a34a}.dm-r.lo .dm-b i.g,.dm-r.no .dm-b i.g{background:#f59e0b}.dm-r.hi .dm-b i.g{background:#0ea5e9}.dm-r.av .dm-b i.g{background:#dc2626}
+.dm-k{display:flex;flex-direction:column;gap:2px;margin-top:4px;color:var(--ink)}.dm-k i{display:inline-block;width:12px;height:7px;border-radius:2px;margin:0 3px 0 6px;vertical-align:1px}.dm-k i.t{background:#94a3b8;margin-left:0}.dm-k i.k-ok{background:#16a34a}.dm-k i.k-lo{background:#f59e0b}.dm-k i.k-hi{background:#0ea5e9}.dm-k i.k-av{background:#dc2626}.dm-s{margin-top:4px}
 .mx-r.water{background:#EEF6FC}.mx-r.water .mx-n{border-color:#BBDCF2;color:#0369A1}
 .mx-r.end{background:none;padding:8px 12px 2px}.mx-r.end .mx-n{border-style:dashed}
 .tm-no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--brand-l);color:var(--brand-d);font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px;font-variant-numeric:tabular-nums}
@@ -2023,7 +2023,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v108';
+const APP_VER='v109';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -5633,30 +5633,36 @@ function lpSolve(c,A,b){const m=A.length,n=c.length,E=1e-11;const art=[];for(let
   for(let i=0;i<m;i++)if(B[i]>=n+m){let col=-1;for(let j=0;j<n+m;j++)if(!isB[j]&&Math.abs(T[i][j])>1e-9){col=j;break}if(col>=0){z=new Float64Array(N+1);piv(i,col)}}}
  const c2=new Float64Array(N);for(let j=0;j<n;j++)c2[j]=c[j];if(!run(c2,n+m))return {x:null};
  const x=new Array(n).fill(0);for(let i=0;i<m;i++)if(B[i]<n)x[B[i]]=Math.max(0,T[i][N]);let v=0;for(let j=0;j<n;j++)v+=c[j]*x[j];return {x,v}}
-/* ---------- แบ่งปุ๋ยธาตุหลักตามความต้องการของพืช (v108) ----------
-   its: ปุ๋ยธาตุหลักที่ไม่ได้ตั้งเอง (u = ความเข้มสูงสุดที่ใส่ได้ = ตามฉลากหลังเพดานตัวเอง) · Rm = งบค่าเกลือของกลุ่มนี้ (สัดส่วนของเพดาน) · fx = ตัวที่ตั้งเอง (ให้ธาตุคงที่)
-   1) เติมแบบ max-min (กฎ Liebig): ยกระดับ t ให้ทุกธาตุที่พืชต้องการได้ ≥ t × ความต้องการ พร้อมกัน ธาตุไหนยกต่อไม่ได้ (ปุ๋ยที่ให้ธาตุนั้นเต็มฉลาก/งบหมด) ตรึงไว้ แล้วยกธาตุที่เหลือต่อ
-   2) ธาตุที่ควรงด ≤ AV × t (t ของรอบแรก)
-   3) ระดับที่ได้แล้ว ใช้ค่าเกลือน้อยที่สุด — งบที่เหลือคืนให้ตัวอื่นในถัง */
-function demLP(its,Rm,oc,DM,fx){const n=its.length;if(!n)return null;const u=its.map(x=>x.pctA),a=its.map((x,i)=>EL6.map(e=>((x.nv&&x.nv[e])||0)*u[i])),cst=its.map((x,i)=>x.w*u[i]/oc);
- const f0=EL6.map(e=>(fx||[]).reduce((s,x)=>s+((x.nv&&x.nv[e])||0)*x.pctA,0));const tot=EL6.reduce((s,e)=>s+(DM.D[e]||0),0);if(!(tot>0))return null;
- const sup=k=>a.some(r=>r[k]>1e-15),Dn=EL6.map(e=>(DM.D[e]||0)/tot),Xn=EL6.map(e=>((DM.AV&&DM.AV[e])||0)/tot);
- const E=EL6.map((e,k)=>k).filter(k=>Dn[k]>0&&sup(k));if(!E.length)return null;let Av=EL6.map((e,k)=>k).filter(k=>Xn[k]>0&&sup(k));
- const solve=useAv=>{const frz={};let act=E.slice(),avT=null,t1=0,guard=0;
-  const base=wt=>{const nv=n+(wt?1:0),A=[],b=[],row=()=>new Array(nv).fill(0);
-   for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1)}{const r=row();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
-   for(const k in frz){const r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];A.push(r);b.push(f0[k]-frz[k])}
-   if(useAv)for(const k of Av){const r=row();for(let i=0;i<n;i++)r[i]=a[i][k];if(avT==null){r[n]=-Xn[k];b.push(-f0[k])}else b.push(Xn[k]*avT-f0[k]);A.push(r)}
-   return {A,b}};
-  while(act.length&&guard++<10){const {A,b}=base(true);for(const k of act){const r=new Array(n+1).fill(0);for(let i=0;i<n;i++)r[i]=-a[i][k];r[n]=Dn[k];A.push(r);b.push(f0[k])}
-   const c=new Array(n+1).fill(0);c[n]=1;const res=lpSolve(c,A,b);if(!res||!res.x)return null;const ts=res.x[n];if(avT==null){avT=ts;t1=ts}
-   const nf=[];for(const k of act){const {A:A2,b:b2}=base(false);for(const j of act){if(j===k)continue;const r=new Array(n).fill(0);for(let i=0;i<n;i++)r[i]=-a[i][j];A2.push(r);b2.push(f0[j]-ts*Dn[j])}
-    const c2=a.map(r=>r[k]),r2=lpSolve(c2,A2,b2),mx=r2&&r2.x?f0[k]+r2.v:0;if(mx<=ts*Dn[k]*(1+1e-7)+1e-13)nf.push(k)}
-   if(!nf.length)nf.push(...act);nf.forEach(k=>{frz[k]=ts*Dn[k]});act=act.filter(k=>!nf.includes(k))}
-  const {A,b}=base(false),res=lpSolve(cst.map(v=>-v),A,b);if(!res||!res.x)return null;
-  const q=res.x.map(v=>Math.min(1,Math.max(0,v))),used=q.reduce((s,v,i)=>s+cst[i]*v,0);
-  const S=EL6.map((e,k)=>f0[k]+a.reduce((s,r,i)=>s+r[k]*q[i],0));
-  return {p:q.map((v,i)=>v*u[i]),q,t1,used,bind:used>=Rm*(1-1e-6)-1e-12,S,Dn,E}};
+/* ---------- แบ่งปุ๋ยธาตุหลักตามความต้องการของพืช (v108.1) ----------
+   คิดเป็นหน่วยบนฉลาก N P₂O₅ K₂O CaO MgO S (ตัวเลขเดียวกับข้างถุง) · its = ปุ๋ยธาตุหลักที่ไม่ได้ตั้งเอง · u = ความเข้มสูงสุดตามฉลาก (หลังเพดานตัวเอง)
+   Rm = งบค่าเกลือของกลุ่ม · fx = ตัวที่ตั้งเอง (ให้ธาตุคงที่)
+   เป้าหมาย: “ธาตุที่ตรงสัดส่วน” มากที่สุด = Σ min(ธาตุที่ได้, สัดส่วนที่ต้องการ × ธาตุหลักรวม) — ส่วนที่เกินสัดส่วนไม่นับ (พืชไม่ได้ใช้เพิ่ม เปลืองค่าเกลือ)
+   ไม่ใช้กฎ Liebig แบบเคร่ง: ปุ๋ยทางใบเป็นตัวเสริม พืชได้ธาตุส่วนใหญ่จากดิน จึงไม่ควรเอาธาตุที่ถังให้ได้น้อย (เช่น P จาก 25-5-5) มาบังคับให้ใส่สูตรที่ทำให้ธาตุอื่นเกินมาก
+   ธาตุที่ควรงด ≤ AV ÷ ความต้องการรวม × ธาตุหลักรวม · ค่าเกลือไม่ติดเพดาน = ทุกตัวตามฉลาก (ยกเว้นตัวที่ทำให้ธาตุงดเกิน)
+   ได้ธาตุตรงสัดส่วนเท่ากันแล้ว → ใกล้ฉลากที่สุด (ใช้งบที่เหลือ) */
+function demLP(its,Rm,oc,DM,fx){const n=its.length;if(!n)return null;const ox=EL6.map(e=>EL6_OX[e][1]);
+ const u=its.map(x=>x.pctA),a=its.map((x,i)=>EL6.map((e,k)=>((x.nv&&x.nv[e])||0)*u[i]/ox[k])),cst=its.map((x,i)=>x.w*u[i]/oc);
+ const f0=EL6.map((e,k)=>(fx||[]).reduce((s,x)=>s+((x.nv&&x.nv[e])||0)*x.pctA,0)/ox[k]);
+ const Dx=EL6.map((e,k)=>(DM.D[e]||0)/ox[k]),Ax=EL6.map((e,k)=>((DM.AV&&DM.AV[e])||0)/ox[k]),tot=Dx.reduce((s,v)=>s+v,0);if(!(tot>0))return null;
+ const Dn=Dx.map(v=>v/tot),Xn=Ax.map(v=>v/tot),sup=k=>a.some(r=>r[k]>1e-15);
+ const TS=EL6.map((e,k)=>k).filter(k=>Dn[k]>0),E=TS.filter(sup);if(!E.length)return null;const Av=EL6.map((e,k)=>k).filter(k=>Xn[k]>0&&sup(k));
+ const F0T=TS.reduce((s,k)=>s+f0[k],0),aT=a.map(r=>TS.reduce((s,k)=>s+r[k],0));
+ const fin=(q,ok)=>{const S=EL6.map((e,k)=>f0[k]+a.reduce((s,r,i)=>s+r[k]*q[i],0)),T=TS.reduce((s,k)=>s+S[k],0),used=q.reduce((s,v,i)=>s+cst[i]*v,0);
+  return {p:q.map((v,i)=>v*u[i]),q,used,bind:used>=Rm*(1-1e-6)-1e-12,S,T,Dn,Xn,E,Y:E.reduce((s,k)=>s+Math.min(S[k],Dn[k]*T),0),avOK:ok}};
+ /* ไม่ติดงบและธาตุงดไม่เกิน → ตามฉลากทุกตัว */
+ const q1=its.map(()=>1),S1=EL6.map((e,k)=>f0[k]+a.reduce((s,r)=>s+r[k],0)),T1=TS.reduce((s,k)=>s+S1[k],0);
+ if(cst.reduce((s,v)=>s+v,0)<=Rm*(1+1e-9)+1e-12&&Av.every(k=>S1[k]<=Xn[k]*T1*(1+1e-9)+1e-12))return fin(q1,true);
+ /* ตัวแปร: q (n ตัว) + y (ธาตุที่ถังให้ได้ |E| ตัว) */
+ const solve=useAv=>{const m=E.length,nv=n+m,row=()=>new Array(nv).fill(0),A=[],b=[];
+  for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1)}
+  {const r=row();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
+  E.forEach((k,j)=>{let r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(f0[k]);
+   r=row();for(let i=0;i<n;i++)r[i]=-Dn[k]*aT[i];r[n+j]=1;A.push(r);b.push(Dn[k]*F0T)});
+  if(useAv)Av.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];A.push(r);b.push(Xn[k]*F0T-f0[k])});
+  const c=row();for(let j=0;j<m;j++)c[n+j]=1;const r1=lpSolve(c,A,b);if(!r1||!r1.x)return null;const Y=r1.v;
+  /* ขั้นสอง: ได้ธาตุตรงสัดส่วนเท่าเดิม แล้วให้ใกล้ฉลากที่สุด */
+  const r=row();for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Y*(1-1e-7));const c2=row();for(let i=0;i<n;i++)c2[i]=cst[i]+1e-6;
+  const r2=lpSolve(c2,A,b),x=r2&&r2.x?r2.x:r1.x;return fin(x.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),useAv)};
  /* ตัวที่ตั้งเองมีธาตุที่ควรงดเกินเกณฑ์อยู่แล้ว → ไม่ตั้งเพดานธาตุงด (ไม่งั้นไม่มีคำตอบ) */
  return solve(true)||solve(false)}
 /* ความสำคัญของสินค้า = (ค่าเฉลี่ยถ่วงตาม % ธาตุ + ธาตุที่สำคัญที่สุดในสินค้า) ÷ 2 · จุลธาตุถ่วง ×5 เพราะใช้ทีละน้อย · สารเสริมที่ไม่มีธาตุ = 1 (เสริม) */
@@ -5688,34 +5694,37 @@ function nutNeedHTML(M,X,N){const PR=M.PR;if(!PR)return '';const by=l=>NP_K.filt
  bad0.forEach(k=>{const src=M.nut.filter(o=>pPriEls(o.p,PR).some(([e])=>e===k)).map(o=>esc(pNm(o.p)));L.push(`<li class="warn">⚠️ <b>${NP_TH[k]}</b> ไม่ควรเน้นช่วงนี้ — ${esc(NP_WHY[PR.key+'|'+k]||'พืชแทบไม่ใช้ช่วงนี้')} <span class="muted">(มาจาก ${src.join(', ')} — เลือกสูตรที่ไม่มีธาตุนี้แทนได้)</span></li>`)});
  hog.forEach(o=>L.push(`<li class="warn">⚠️ ${esc(pNm(o.p))} พืชต้องการน้อยช่วงนี้ แต่กินค่าเกลือ ${Math.round(o.osm/tot*100)}% ของถัง — ลดหรือตัดออก เพื่อเหลือที่ให้ตัวที่สำคัญ</li>`));
  const cutT=M.nut.some(o=>o.why2==='osm'&&o.tier!=null);
- if(cutT)L.push(`<li class="ok">✅ ค่าเกลือเต็ม: แอปลด<b>ตัวที่พืชต้องการน้อยก่อน</b> (เหลืออย่างน้อย 15–50% ของฉลากตามระดับ) ตัวที่สำคัญช่วงนี้ได้อัตราก่อน</li>`);
+ if(cutT)L.push(`<li class="ok">✅ ค่าเกลือเต็ม: ${PR.D?'จุลธาตุและสารเสริม ':''}แอปลด<b>ตัวที่พืชต้องการน้อยก่อน</b> (เหลืออย่างน้อย 15–50% ของฉลากตามระดับ) ตัวที่สำคัญช่วงนี้ได้อัตราก่อน</li>`);
  return `<h3>ธาตุที่พืชต้องการช่วงนี้ <small class="muted">${esc(X.cropN||'')} · ${esc(PR.stN)}</small></h3>
  <div class="np-g"><div><span>หลัก</span>${main.map(chip).join('')||'<i class="muted">—</i>'}</div><div><span>รอง</span>${sec.map(chip).join('')||'<i class="muted">—</i>'}</div>${no.length?`<div class="np-no"><span>ไม่เน้น</span>${no.map(chip).join('')}</div>`:''}</div>
  <div class="tiny muted">ตัวเลข = กรัม/ไร่ที่ถังนี้ให้ · ธาตุอื่นใช้แบบเสริม ใส่น้อยก็พอ${lowP.length?'':''}</div>
  ${L.length?`<ul class="ta-l">${L.join('')}</ul>`:''}${demHTML(M,X,N)}`}
-/* สัดส่วนธาตุหลักที่ถังให้ เทียบความต้องการของพืช (v108)
-   ตรงความต้องการ % = ผลรวมของ min(สัดส่วนที่ต้องการ, สัดส่วนที่ได้) ทุกธาตุ (100% = สัดส่วนเท่ากันพอดี · ธาตุที่ควรงดได้มา = หักคะแนน)
-   ธาตุที่จำกัด = ได้น้อยที่สุดเมื่อเทียบความต้องการ (กฎ Liebig: เพิ่มธาตุอื่นต่อไม่ช่วย) */
+/* สัดส่วนธาตุหลักที่ถังให้ เทียบความต้องการของพืช (v108.1) — หน่วยเดียวกับฉลาก: N P₂O₅ K₂O CaO MgO S
+   ตรงสัดส่วน % = ผลรวมของ min(สัดส่วนที่ต้องการ, สัดส่วนที่ได้) ทุกธาตุ (100% = สัดส่วนเท่ากันพอดี · ธาตุที่ควรงดได้มา = หักคะแนน)
+   สถานะรายธาตุ: ได้ < 0.75 เท่าของสัดส่วน = ขาด · > 1.33 เท่า = เกิน · ธาตุที่ควรงดช่วงนี้แต่มีในถัง = ควรงด */
 const DEM_SUG={N:'13-0-46 หรือ 25-5-5',P:'0-52-34 หรือ 12-61-0',K:'0-0-50 หรือ 13-0-46',Ca:'แคลเซียมไนเตรต หรือแคลเซียม EDTA',Mg:'ดีเกลือ (แมกนีเซียมซัลเฟต) หรือแมกนีเซียม EDTA',S:'ดีเกลือ หรือ 0-0-50 (มีกำมะถัน)'};
-function demStat(M,N){const PR=M.PR;if(!PR||!PR.D||!N)return null;const sup=EL6.map(e=>Math.max(0,N.el(e)||0)),need=EL6.map(e=>PR.D[e]||0),av=EL6.map(e=>((PR.AV||{})[e])||0);
+const DEM_ST={ok:'พอดี',lo:'ขาด',hi:'เกิน',av:'ควรงด',no:'ไม่มี'};
+function demStat(M,N){const PR=M.PR;if(!PR||!PR.D||!N)return null;const OX=EL6.map(e=>EL6_OX[e]);
+ const sup=OX.map(([o])=>Math.max(0,(N.T[o]&&N.T[o].g)||0)),need=EL6.map((e,k)=>(PR.D[e]||0)/OX[k][1]),av=EL6.map((e,k)=>(((PR.AV||{})[e])||0)/OX[k][1]);
  const totD=need.reduce((a,b)=>a+b,0);if(!(totD>0))return null;const show=EL6.map((e,k)=>k).filter(k=>need[k]>0||sup[k]>0),totS=show.reduce((a,k)=>a+sup[k],0);
- const tg=EL6.map((e,k)=>need[k]/totD),gt=EL6.map((e,k)=>totS>0?sup[k]/totS:0),fit=totS>0?show.reduce((a,k)=>a+Math.min(tg[k],gt[k]),0):0;
- const rk=show.filter(k=>need[k]>0&&sup[k]>0).map(k=>[k,sup[k]/need[k]]),rMin=rk.length?Math.min(...rk.map(x=>x[1])):0,lim=rk.length>1?(rk.find(x=>x[1]===rMin)||[null])[0]:null;
- const miss=show.filter(k=>need[k]>0&&!(sup[k]>0)&&need[k]/totD>=0.05),over=show.filter(k=>need[k]===0&&sup[k]>0);
- return {sup,need,av,tg,gt,fit,lim,miss,over,show,totS}}
+ const tg=need.map(v=>v/totD),gt=sup.map(v=>totS>0?v/totS:0),fit=totS>0?show.reduce((a,k)=>a+Math.min(tg[k],gt[k]),0):0;
+ const st=EL6.map((e,k)=>need[k]===0?(sup[k]>0?(av[k]>0?'av':'hi'):''):!(sup[k]>0)?'no':gt[k]<tg[k]*0.75?'lo':gt[k]>tg[k]*1.33?'hi':'ok');
+ const rk=show.filter(k=>need[k]>0&&sup[k]>0).map(k=>[k,gt[k]/tg[k]]),rMin=rk.length?Math.min(...rk.map(x=>x[1])):0,lim=rk.length>1&&rMin<0.75?(rk.find(x=>x[1]===rMin)||[null])[0]:null;
+ const miss=show.filter(k=>need[k]>0&&!(sup[k]>0)&&tg[k]>=0.05),over=show.filter(k=>need[k]===0&&sup[k]>0);
+ return {sup,need,av,tg,gt,fit,st,lim,miss,over,show,totS,lab:OX.map(([o])=>NUT_LAB[o])}}
 function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
  const inTank=new Set(M.ok.map(o=>o.p.id)),sug=k=>{const e=EL6[k],c=(S.products||[]).filter(p=>!inTank.has(p.id)&&MAC_K.includes(pkOf(p))).map(p=>[p,pElem(p)]).filter(([,v])=>(v[e]||0)>0)
   .sort((a,b)=>(b[1][e]/EL6.reduce((s,x)=>s+(b[1][x]||0),0))-(a[1][e]/EL6.reduce((s,x)=>s+(a[1][x]||0),0))).slice(0,2).map(([p])=>pNm(p));return c.length?c.join(' หรือ ')+' (มีในคลังแล้ว)':DEM_SUG[e]};
- const pc=v=>Math.round(v*100)+'%',row=k=>{const e=EL6[k],t=d.tg[k],g=d.gt[k],cls=d.need[k]===0?'av':g<t*0.67?'lo':g>t*1.5?'hi':'ok';
-  return `<div class="dm-r ${cls}"><b>${e}</b><div class="dm-b"><i class="t" style="width:${Math.min(100,t*100)}%"></i><i class="g" style="width:${Math.min(100,g*100)}%"></i></div><span>${pc(t)} → <b>${pc(g)}</b></span></div>`};
- const L=[];d.miss.forEach(k=>L.push(`<li class="info">ℹ️ ยังขาด<b>${NP_TH[EL6[k]]}</b> (ต้องการ ${pc(d.tg[k])} ของธาตุหลัก) — เพิ่ม ${esc(sug(k))}</li>`));
- if(d.lim!=null&&!d.miss.length)L.push(`<li class="info">ℹ️ ธาตุที่จำกัดตอนนี้: <b>${NP_TH[EL6[d.lim]]}</b> — ได้น้อยที่สุดเทียบความต้องการ ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
- d.over.forEach(k=>{if(d.av[k]>0)L.push(`<li class="warn">⚠️ มี<b>${NP_TH[EL6[k]]}</b> ${pc(d.gt[k])} ของธาตุหลัก ซึ่งช่วงนี้ควรงด — แอปจำกัดไว้ไม่เกิน ${Math.round(d.av[k])} ส่วนต่อความต้องการรวม ${Math.round(d.need.reduce((a,b)=>a+b,0))} ส่วน</li>`)});
- const dmCut=M.nut.some(o=>o.why2==='dem');
- if(dmCut)L.push(`<li class="ok">✅ แอปแบ่งปริมาณปุ๋ยธาตุหลักให้สัดส่วนใกล้ความต้องการที่สุด${M.nut.some(o=>o.why2==='dem'&&o.demBind)?' ภายในค่าเกลือที่ใช้ได้':''} — ตัวที่ลดอยู่ในรายการ “ลดแล้ว”</li>`);
+ const pc=v=>Math.round(v*100)+'%',row=k=>{const t=d.tg[k],g=d.gt[k],c=d.st[k]||'ok';
+  return `<div class="dm-r ${c}"><b>${d.lab[k]}</b><div class="dm-b"><i class="t" style="width:${Math.min(100,t*100)}%"></i><i class="g" style="width:${Math.min(100,g*100)}%"></i></div><span>${pc(t)} → <b>${pc(g)}</b></span><em>${DEM_ST[c]||''}</em></div>`};
+ const L=[];d.miss.forEach(k=>L.push(`<li class="info">ℹ️ ยังไม่มี<b>${NP_TH[EL6[k]]}</b> (ต้องการ ${pc(d.tg[k])} ของธาตุหลัก) — ถ้าจะเพิ่ม ใช้ ${esc(sug(k))} · ถ้าใส่ทางดินแล้วไม่ต้องเพิ่ม</li>`));
+ if(d.lim!=null)L.push(`<li class="info">ℹ️ ขาดมากที่สุด: <b>${NP_TH[EL6[d.lim]]}</b> — ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
+ d.over.forEach(k=>{if(d.av[k]>0)L.push(`<li class="warn">⚠️ มี<b>${NP_TH[EL6[k]]}</b> ${pc(d.gt[k])} ของธาตุหลัก ซึ่งช่วงนี้ควรงด — แอปจำกัดไว้ไม่ให้เกินเกณฑ์</li>`)});
+ if(M.nut.some(o=>o.why2==='dem'))L.push(`<li class="ok">✅ แอปแบ่งปริมาณปุ๋ยธาตุหลักให้ได้ธาตุ<b>ตรงสัดส่วน</b>มากที่สุด${M.nut.some(o=>o.why2==='dem'&&o.demBind)?' ภายในค่าเกลือที่ใช้ได้':''} — ส่วนที่เกินสัดส่วนพืชไม่ได้ใช้เพิ่ม จึงไม่ใส่ให้เปลืองค่าเกลือ</li>`);
  return `<div class="dm"><div class="dm-h"><b>สัดส่วนธาตุหลักเทียบความต้องการ</b><span class="dm-fit ${d.fit>=0.85?'ok':d.fit>=0.65?'mid':'lo'}">ตรง ${pc(d.fit)}</span></div>
   <div class="tiny muted">${esc(PR.dlab||'')}${X.AI&&!X.AI.mature?` · ${esc(X.cropN)} อายุ ${X.AI.a} ปี`:''}</div>
-  <div class="dm-l">${d.show.map(row).join('')}</div><div class="dm-k tiny muted"><i class="t"></i>ที่พืชต้องการ <i class="g"></i>ที่ถังนี้ให้ · % ของน้ำหนักธาตุหลักรวม (N P K Ca Mg S)</div>
+  <div class="dm-l">${d.show.map(row).join('')}</div>
+  <div class="dm-k tiny"><div><i class="t"></i>แถบเทา (บน) = สัดส่วนที่พืชต้องการ</div><div>แถบสี (ล่าง) = ที่ถังนี้ให้: <i class="k-ok"></i>พอดี <i class="k-lo"></i>ขาด <i class="k-hi"></i>เกิน <i class="k-av"></i>ควรงดช่วงนี้</div><div class="muted">% = น้ำหนักธาตุนั้นต่อธาตุหลักทั้งหมด ในหน่วยเดียวกับฉลากปุ๋ย (N P₂O₅ K₂O CaO MgO S)</div></div>
   ${L.length?`<ul class="ta-l">${L.join('')}</ul>`:''}<div class="tiny muted dm-s">ที่มา: ${esc(PR.dsrc||'')}</div></div>`}
 /* ==== จบ: คลังยา/ปุ๋ยของฉัน + ถังผสม ==== */
 
