@@ -1929,6 +1929,11 @@ html.m-open,html.m-open body{overscroll-behavior:none}
 .mx-hint{margin:2px 0 8px}.tm-fx{margin:6px 0 4px;padding:8px 10px;border-radius:10px;background:rgba(229,166,46,.12);font-size:13px}
 .tma-c{display:flex;align-items:center;gap:8px}.tma-b{min-width:52px;min-height:48px;font-size:24px;justify-content:center}.tma-c input{flex:1;min-width:0;text-align:center;font-size:24px;font-weight:700;padding:8px}.tma-u{font-weight:600;color:var(--muted)}
 .tma-g{margin:6px 0 10px}.tma-g b.bad{color:#c0392b}.tma-l{display:flex;flex-direction:column;gap:6px}.tma-r{display:grid;grid-template-columns:1fr auto 16px;gap:8px;align-items:baseline;font-size:14px;padding:6px 8px;border-radius:8px;background:var(--bg2,#f4f6f8)}.tma-r.me{outline:2px solid rgba(229,166,46,.5)}.tma-r b{font-variant-numeric:tabular-nums;white-space:nowrap}.tma-r s{color:var(--muted);font-weight:500}.tma-r em{font-style:normal;font-size:11px}.tma-r em.up{color:#16a34a}.tma-r em.dn{color:#b7791f}
+.tm-oct{cursor:pointer;position:relative}.tm-oct .tm-ocb{display:inline-block;margin-top:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--brand,#16a34a);background:rgba(22,163,74,.08);border-radius:999px;padding:3px 10px}
+.oc-z{display:inline-block;border-radius:999px;padding:0 7px;font-weight:600}.oc-z.z-low{background:#e2e8f0;color:#334155}.oc-z.z-safe{background:#dcfce7;color:#166534}.oc-z.z-rec{background:#16a34a;color:#fff}.oc-z.z-risk{background:#fef3c7;color:#92400e}.oc-z.z-bad{background:#fee2e2;color:#991b1b}
+.oc-sl{margin:14px 0 4px}.oc-sl input{width:100%;margin:0;accent-color:#0f172a}.oc-bw{position:relative;margin:0 0 30px}.oc-bar{height:8px;border-radius:4px}.oc-mk{position:absolute;top:-5px;width:2px;height:18px;background:#0f172a;transform:translateX(-1px)}.oc-mk span{position:absolute;top:20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-style:normal;font-weight:700;color:#15803d}
+.oc-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--muted);margin-bottom:10px}.oc-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}.oc-lg .z-low i{background:#94a3b8}.oc-lg .z-safe i{background:#86efac}.oc-lg .z-rec i{background:#16a34a}.oc-lg .z-risk i{background:#f59e0b}.oc-lg .z-bad i{background:#dc2626}
+.oc-zc{border-radius:10px;padding:8px 10px;margin-bottom:10px;display:flex;flex-direction:column;gap:2px;font-size:13px}.oc-zc b{font-size:15px}.oc-zc.z-low{background:#f1f5f9}.oc-zc.z-safe{background:#f0fdf4}.oc-zc.z-rec{background:#dcfce7}.oc-zc.z-risk{background:#fffbeb;color:#92400e}.oc-zc.z-bad{background:#fef2f2;color:#991b1b}
 .mx-r.water{background:#EEF6FC}.mx-r.water .mx-n{border-color:#BBDCF2;color:#0369A1}
 .mx-r.end{background:none;padding:8px 12px 2px}.mx-r.end .mx-n{border-style:dashed}
 .tm-no{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:11px;background:var(--brand-l);color:var(--brand-d);font-size:12px;font-weight:700;margin-right:8px;vertical-align:1px;font-variant-numeric:tabular-nums}
@@ -2013,7 +2018,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v106';
+const APP_VER='v107';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4270,6 +4275,44 @@ function tmAmtPv(){const T=UI.tmA;if(!T)return '';const st=tmState(),it=st.items
   <div class="tma-l">${rows}</div>${me?`<div class="tiny muted" style="margin-top:6px">ตัวนี้: ${qf(me.use,me.u)}/ไร่ · ${lab>0?Math.round(me.use/lab*100)+'% ของฉลาก':''} · เข้ม ${pctf(me.pct)}</div>`:''}
   ${W.map(t=>`<div class="note warn small" style="margin-top:8px">${t}</div>`).join('')}`}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tma||!UI.tmA)return;const v=num(t.value);if(t.dataset.tma==='v'&&String(t.value).trim()==='')return;tmAmtSet(v,t.dataset.tma)});
+/* ---------- เพดานค่าเกลือรวม ตั้งเอง (v107) ----------
+ ค่าแนะนำ A = เพดานที่แอปคิดจากพืช/ระยะ (ปกติ 2% · ใบอ่อน ดอก ผลอ่อน 1%) × อากาศตอนพ่น
+ โซน (เทียบ A): ต่ำเกิน < 0.5A · ปลอดภัย 0.5–0.9A · แนะนำ 0.9–1A · เสี่ยง 1–1.5A · อันตราย > 1.5A
+ ที่มา: ปุ๋ยเกลือทางใบ 1–2% (Haifa) · ใบอ่อนและดอกทนเกลือน้อยกว่า · อากาศร้อนแห้งลดเพดาน (ดูที่มาท้ายผลวิเคราะห์) */
+const OC_Z={low:{n:'ต่ำเกิน',ic:'⬇️',t:'ปุ๋ยถูกลดมาก พ่นแล้วพืชได้ธาตุน้อย ไม่คุ้มค่าน้ำมันและค่าแรง'},
+ safe:{n:'ปลอดภัย',ic:'🟢',t:'ใบไม่ไหม้ แต่ปุ๋ยบางตัวอาจถูกลดลงจากฉลาก'},
+ rec:{n:'แนะนำ',ic:'✅',t:'ใส่ปุ๋ยได้มากที่สุดโดยใบยังปลอดภัย สำหรับพืชและอากาศตอนนี้'},
+ risk:{n:'เสี่ยง',ic:'🟠',t:'ใบอ่อน ดอก ผลอ่อนอาจไหม้เป็นจุดหรือขอบใบ โดยเฉพาะแดดแรงหรืออากาศแห้ง ลองพ่นจุดเล็กแล้วรอดู 1–2 วันก่อน'},
+ bad:{n:'อันตราย',ic:'⛔',t:'โอกาสใบไหม้สูง ไม่แนะนำ ถ้าต้องใส่ปุ๋ยเท่านี้ ให้เพิ่มน้ำต่อไร่หรือแบ่งพ่น 2 ถัง'}};
+function ocZone(v,A){if(!(A>0)||!(v>0))return 'rec';const r=v/A;return r<0.5-1e-9?'low':r<0.9-1e-9?'safe':r<=1.001?'rec':r<=1.5+1e-9?'risk':'bad'}
+function tmOcOpen(){const X=tmCtx(),M=tmMix(X);if(!M.nut.length){toast('ยังไม่มีปุ๋ยหรือสารเสริมในถัง');return}
+ const A=M.ocAuto,v0=M.ocU||A,mx=Math.max(4,Math.ceil(A*2.5*2)/2,Math.ceil(v0*2)/2);
+ UI.tmOC={v:v0,A,mx,before:M.nut.map(o=>({id:o.p.id,t:o.tUse,u:o.u})),s0:M.saltPct};
+ const pc=x=>Math.min(100,x/mx*100),st=[[0,'#94a3b8'],[0.5*A,'#86efac'],[0.9*A,'#16a34a'],[A,'#f59e0b'],[1.5*A,'#dc2626']];
+ const grad=st.map(([a,c],i)=>`${c} ${pc(a)}% ${pc(i<st.length-1?st[i+1][0]:mx)}%`).join(',');
+ const why=[X.sens?'ใบอ่อน ดอก หรือผลอ่อน (1%)':'ใบแก่ (2%)',X.wf<0.999?`อากาศตอนพ่น ×${fmt(X.wf,2)}`:''].filter(Boolean).join(' · ');
+ const zr=[['low',0,0.5*A],['safe',0.5*A,0.9*A],['rec',0.9*A,A],['risk',A,1.5*A],['bad',1.5*A,0]];
+ openModal(`<div class="sh-h"><b>เพดานค่าเกลือรวม</b><button class="btn ghost" data-act="close">✕</button></div><div class="sh-b">
+  <div class="tiny muted" style="margin-bottom:10px">ค่าเกลือคือความเข้มของปุ๋ยในน้ำ เทียบกับปุ๋ยเกลือ ยิ่งสูงยิ่งเสี่ยงใบไหม้ · แอปแนะนำ <b>${capf(A)}%</b> จาก ${esc(why)}</div>
+  <div class="tma-c"><button class="btn tma-b" data-act="tmOcStep" data-d="-1" aria-label="ลด">−</button><input id="toc-v" data-toc="v" inputmode="decimal" value="${fmt(v0,2).replace(/,/g,'')}" aria-label="เพดานค่าเกลือ"><span class="tma-u">%</span><button class="btn tma-b" data-act="tmOcStep" data-d="1" aria-label="เพิ่ม">+</button></div>
+  <div class="oc-sl"><input type="range" id="toc-s" data-toc="s" min="0.1" max="${mx}" step="0.05" value="${v0}" aria-label="เพดานค่าเกลือ"></div><div class="oc-bw"><div class="oc-bar" style="background:linear-gradient(90deg,${grad})"></div><i class="oc-mk" style="left:${pc(A)}%"><span>แนะนำ ${capf(A)}%</span></i></div>
+  <div class="oc-lg">${zr.map(([z,a,b])=>`<span class="z-${z}"><i></i>${OC_Z[z].n} ${z==='low'?'&lt; '+capf(b):z==='bad'?'&gt; '+capf(a):capf(a)+'–'+capf(b)}%</span>`).join('')}</div>
+  <div id="toc-pv">${tmOcPv()}</div></div>
+  <div class="sh-f">${M.ocU?'<button class="btn" data-act="tmOcAuto">ใช้ค่าแนะนำอัตโนมัติ</button>':''}<button class="btn primary" data-act="tmOcSave" style="flex:1;justify-content:center">ใช้เพดานนี้</button></div>`,true)}
+function tmOcSet(v,from){const T=UI.tmOC;if(!T)return;T.v=Math.max(0.1,Math.min(10,v));
+ const i=$('#toc-v');if(i&&from!=='v')i.value=fmt(T.v,2).replace(/,/g,'');const s=$('#toc-s');if(s&&from!=='s'){if(T.v>num(s.max))s.max=String(T.v);s.value=T.v}
+ const pv=$('#toc-pv');if(pv)pv.innerHTML=tmOcPv()}
+function tmOcPv(){const T=UI.tmOC;if(!T)return '';const X={...tmCtx(),oc:T.v},M=tmMix(X),z=ocZone(T.v,T.A),Z=OC_Z[z];
+ const B=Object.fromEntries(T.before.map(b=>[b.id,b]));
+ const rows=M.nut.map(o=>{const b=B[o.p.id],t0=b?b.t:0,d=o.tUse-t0,ch=Math.abs(d)>Math.max(0.5,t0*0.005),lab=o.dose==='max'?o.L2:o.L1,pl=lab>0?Math.round(o.use/lab*100):0;
+  const tag=o.fixd?'🔒 ':'',lim=!o.fixd&&o.why2==='own'?' <small class="muted">ติดเพดานของตัวเอง</small>':'';
+  return `<div class="tma-r"><span>${tag}${esc(pNm(o.p))}${lim}</span><b>${ch?`<s>${qf(t0,o.u)}</s> → `:''}${qf(o.tUse,o.u)}${pl?` <small class="muted">${pl}%</small>`:''}</b>${ch?`<em class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}</em>`:'<em></em>'}</div>`}).join('');
+ const sz=ocZone(M.saltPct,T.A),full=M.hiFull<=1.001;
+ return `<div class="oc-zc z-${z}"><b>${Z.ic} ${Z.n}</b><span>${Z.t}</span></div>
+  <div class="tma-g"><div class="row between"><span class="small">ค่าเกลือในถังจริง</span><b class="${sz==='bad'?'bad':''}">${Math.abs(M.saltPct-T.s0)>1e-4?`<s class="muted">${pctf(T.s0)}</s> → `:''}${pctf(M.saltPct)}</b></div>
+  <div class="tiny muted">${full?`ปุ๋ยทุกตัวใส่ได้ครบตามฉลากแล้ว (ตามฉลากรวม ${pctf(M.saltPct0)}) — เพิ่มเพดานต่อก็ไม่เปลี่ยน`:`ถ้าใส่ตามฉลากครบจะเป็น ${pctf(M.saltPct0)} · แอปลดให้พอดีเพดาน`}</div></div>
+  <div class="tiny muted" style="margin:2px 0 6px">ปริมาณต่อถัง ${fmt(X.tank,0)} ล. · % = เทียบฉลาก</div><div class="tma-l">${rows}</div>`}
+document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.toc||!UI.tmOC)return;if(t.dataset.toc==='v'&&String(t.value).trim()==='')return;const v=num(t.value);if(v>0)tmOcSet(v,t.dataset.toc)});
 /* ---------- สถานะถังผสม (เก็บในเครื่อง) ---------- */
 var TM=null;
 function tmState(){if(!TM){try{TM=JSON.parse(localStorage.getItem('tankMix')||'null')}catch(e){}if(!TM||!Array.isArray(TM.items))TM={items:[],mult:0,sens:null,area:'',water:'',mixV:0}}TM.items=TM.items.filter(it=>S.products.some(p=>p.id===it.id));return TM}
@@ -4350,7 +4393,7 @@ function tmCtx(){const f=flyState(),st=tmState(),P=FLY[f.crop]||FLY.other||{};co
  const A=UI.adv||{},pl=A.plotId?plotById(A.plotId):null;const areaA=pl?num(pl.area):0;
  const wxc=tmWxCtx();
  const mixV=num(st.mixV)>0?num(st.mixV):0;
- return {f,crop:f.crop,cropN:P.n||'พืช',w:num(f.w),tank:TANK,drone:TANK,mixV,mult:st.mult||multA,multA,multWhy,multAuto:!st.mult,orchard:!!P.orchard,sens:st.sens==null?sensA:!!st.sens,sensAuto:st.sens==null,area:st.area!==''&&st.area!=null?num(st.area):areaA,areaA,svc:f.svc,wxc,wf:wxc?wxc.f:1}}
+ return {oc:num(st.oc)>0?num(st.oc):0,f,crop:f.crop,cropN:P.n||'พืช',w:num(f.w),tank:TANK,drone:TANK,mixV,mult:st.mult||multA,multA,multWhy,multAuto:!st.mult,orchard:!!P.orchard,sens:st.sens==null?sensA:!!st.sens,sensAuto:st.sens==null,area:st.area!==''&&st.area!=null?num(st.area):areaA,areaA,svc:f.svc,wxc,wf:wxc?wxc.f:1}}
 /* ตกตะกอนในถัง (L = รายการที่มี .p): แคลเซียมกับซัลเฟต/ฟอสเฟต · แมกนีเซียมแบบเกลือกับฟอสเฟต · โลหะซัลเฟตกับฟอสเฟต */
 function precipPairs(L){const warn=[],bad=[],pairs=[],fl=L.map(o=>({o,f:pFlags(o.p)}));const pr=(lv,a,B)=>B.forEach(b=>pairs.push({lv,a:a.o.p.id,b:b.o.p.id,an:pNm(a.o.p),bn:pNm(b.o.p)}));const caI=fl.filter(x=>x.f.ca),soI=fl.filter(x=>x.f.so4||x.f.po4);
  caI.forEach(c=>{const other=soI.filter(x=>x.o!==c.o);if(other.length){pr(c.f.caChel?'warn':'bad',c,other);const ph=other.some(x=>x.f.po4),su=other.some(x=>x.f.so4);(c.f.caChel?warn:bad).push(`${pNm(c.o.p)} (แคลเซียม) กับ ${other.map(x=>pNm(x.o.p)).join(', ')} (${[su?'ซัลเฟต':'',ph?'ฟอสเฟต':''].filter(Boolean).join('/')}): ${c.f.caChel?'แคลเซียมคีเลตตกตะกอนยากกว่า แต่ถังโดรนเข้มข้น ควรลองในขวดก่อน':`ตกตะกอนเป็น${[su?'ยิปซัม':'',ph?'แคลเซียมฟอสเฟต':''].filter(Boolean).join('และ')} อุดหัวฉีด ให้แยกฉีดคนละรอบ`}`)}});
@@ -4397,12 +4440,13 @@ function wfillT(v,p){const t=p.map(priTier),r0=v.slice();r0.fs=1;if(v.reduce((a,
   if(need<=rem){ix.forEach((i,k)=>{r[i]+=ex[k]});rem-=need;return}const a=wfill(ex.map(x=>x/rem));ix.forEach((i,k)=>{r[i]+=a[k]*rem});rem=0});r.fs=fs;return r}
 function wfill(v){const s=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]);let B=1,T=Infinity;for(let k=0;k<s.length;k++){const r=s.length-k;if(s[k][0]*r<=B+1e-12)B-=s[k][0];else{T=B/r;break}}return v.map(x=>Math.min(x,T))}
 /* wf = ตัวคูณอากาศตอนพ่น (≤1) — x.cap ของแต่ละตัวคูณ wf มาแล้วจาก tmCalc/jobMixSum */
-function osmCapOf(L,sens,wf){const sl=L.filter(x=>x.salt);let c=(sens?1:2)*(wf>0?wf:1);if(sl.length===1&&sl[0].cap>c)c=sl[0].cap;return c}
+/* uc = เพดานที่ผู้ใช้ตั้งเอง (v107) ใช้ตามนั้นตรงๆ · ไม่ส่ง/0 = แอปคิดเอง (ผลเท่าเดิมทุกหลัก) */
+function osmCapOf(L,sens,wf,uc){if(uc>0)return uc;const sl=L.filter(x=>x.salt);let c=(sens?1:2)*(wf>0?wf:1);if(sl.length===1&&sl[0].cap>c)c=sl[0].cap;return c}
 function elGroups(L){const m={};L.forEach(x=>{if(x.cap&&x.els.length)(m[x.els[0]]=m[x.els[0]]||[]).push(x)});return Object.values(m)}
 /* L: [{cap,salt,w,els,pct}] pct = ความเข้มตามฉลากที่น้ำตอนนี้ → เติม pctA (ใส่ได้จริง) และ why (own · el · osm) */
 /* x.fix = ผู้ใช้ตั้งปริมาณเอง (v105): ใช้ตามที่ตั้ง ไม่ลด แล้วกันงบเพดานธาตุ/ค่าเกลือส่วนนั้นไว้ก่อน ตัวที่เหลือแบ่งงบที่เหลือด้วยกติกาเดิม
    ไม่มีตัวไหน fix = ผลเท่าเดิมทุกหลัก (งบที่เหลือ = 1) */
-function budAlloc(L,sens,wf){const oc=osmCapOf(L,sens,wf);
+function budAlloc(L,sens,wf,uc){const oc=osmCapOf(L,sens,wf,uc);
  L.forEach(x=>{x.pctA=x.fix?x.pct:(x.cap?Math.min(x.pct,x.cap):x.pct);x.why=!x.fix&&x.pctA<x.pct-1e-12?'own':''});
  const G=elGroups(L);G.forEach(g=>{if(g.length<2)return;const fr=g.filter(x=>!x.fix);if(!fr.length)return;const av=Math.max(0,1-g.filter(x=>x.fix).reduce((a,x)=>a+x.pctA/x.cap,0)),tu=fr.map(x=>x.pctA/x.cap);
   if(tu.reduce((a,b)=>a+b,0)>av+1e-9){const t=av>1e-12?wfill(tu.map(v=>v/av)).map(v=>v*av):tu.map(()=>0);fr.forEach((x,i)=>{const np=t[i]*x.cap;if(np<x.pctA-1e-12){x.pctA=np;x.why='el'}})}});
@@ -4413,7 +4457,7 @@ function budAlloc(L,sens,wf){const oc=osmCapOf(L,sens,wf);
   fr.forEach((x,i)=>{if(!x.w)return;const np=t[i]*oc/x.w;if(np<x.pctA-1e-12){x.pctA=np;x.why='osm'}})}
  return {oc,G,fo}}
 /* น้ำต่อไร่ที่ทำให้ทุกตัวในชุด L ใส่เต็มฉลากได้ (ความเข้มแปรผกผันกับน้ำต่อไร่) — L.pct คือความเข้มที่น้ำ w */
-function budNeedW(L,w,sens,wf){if(!L.length||!w)return 0;const oc=osmCapOf(L,sens,wf);let n=0;const fr=L.filter(x=>!x.fix);if(!fr.length)return 0;
+function budNeedW(L,w,sens,wf,uc){if(!L.length||!w)return 0;const oc=osmCapOf(L,sens,wf,uc);let n=0;const fr=L.filter(x=>!x.fix);if(!fr.length)return 0;
  fr.forEach(x=>{if(x.cap)n=Math.max(n,w*x.pct/x.cap)});
  elGroups(L).forEach(g=>{const fu=g.filter(x=>x.fix).reduce((a,x)=>a+x.pct/x.cap,0),sm=g.filter(x=>!x.fix).reduce((a,x)=>a+x.pct/x.cap,0);if(sm>0&&fu<1)n=Math.max(n,w*sm/(1-fu))});
  const Fo=L.filter(x=>x.fix).reduce((a,x)=>a+x.w*x.pct,0);
@@ -4453,13 +4497,18 @@ function tmMix(X){const st=tmState();let ppPairs=[];
  nut.forEach(o=>{o.fixd=o.fixC!=null;if(o.fixd){o.use=o.fixC*X.w;o.tUse=o.fixC*X.tank;o.pct=o.fixC*o.dens/10}});
  const PR=typeof nutPri==='function'?nutPri(X):null;
  const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri}});
- const B=budAlloc(L,X.sens,X.wf);
+ const B=budAlloc(L,X.sens,X.wf,X.oc);
  L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=x.fix?1:own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.plab});
  const saltCap=B.oc,saltPct=L.reduce((a,x)=>a+x.w*x.pctA,0),saltPct0=L.reduce((a,x)=>a+x.w*x.pct,0),hi=saltCap?saltPct/saltCap:0,hiFull=saltCap?saltPct0/saltCap:0;
  const groups=B.G.filter(g=>g.length>1).map(g=>({el:g[0].els[0],its:g.map(x=>x.o),use:g.reduce((a,x)=>a+x.pctA/x.cap,0),full:g.reduce((a,x)=>a+x.pct/x.cap,0)}));
- const needW=Math.max(0,budNeedW(L,X.w,X.sens,X.wf)),saltNeed=X.w*hiFull,hiNeed=Math.max(0,...groups.map(g=>X.w*g.full));
+ const needW=Math.max(0,budNeedW(L,X.w,X.sens,X.wf,X.oc)),saltNeed=X.w*hiFull,hiNeed=Math.max(0,...groups.map(g=>X.w*g.full));
  const pctNut=nut.reduce((a,o)=>a+o.pct,0),pctPest=ok.filter(o=>o.K.pest).reduce((a,o)=>a+o.pct,0),pctAdj=ok.filter(o=>o.K.adj).reduce((a,o)=>a+o.tUse*o.dens/(X.tank*10),0);
  const warn=[],bad=[];
+ /* เพดานค่าเกลือตั้งเอง (v107): เตือนตามค่าเกลือที่อยู่ในถังจริง เทียบค่าแนะนำของสภาพนี้ */
+ const ocAuto=L.length?osmCapOf(L,X.sens,X.wf):0,ocU=X.oc>0&&L.length?X.oc:0,ocZ=ocU?ocZone(saltPct,ocAuto):'';
+ if(ocU&&ocAuto){if(ocZ==='bad')warn.push(`ค่าเกลือในถัง ${pctf(saltPct)} เกิน 1.5 เท่าของค่าแนะนำ ${capf(ocAuto)}% (ตั้งเพดานเอง ${capf(ocU)}%) — โอกาสใบไหม้สูง ไม่แนะนำ`);
+  else if(ocZ==='risk')warn.push(`ค่าเกลือในถัง ${pctf(saltPct)} สูงกว่าค่าแนะนำ ${capf(ocAuto)}% (ตั้งเพดานเอง ${capf(ocU)}%) — ใบอ่อน ดอก ผลอ่อนอาจไหม้ ลองพ่นจุดเล็กแล้วรอดู 1–2 วันก่อน`);
+  else if(ocU<ocAuto*0.5&&saltPct0>ocU*1.001)warn.push(`ตั้งเพดานค่าเกลือเอง ${capf(ocU)}% ต่ำกว่าครึ่งของค่าแนะนำ ${capf(ocAuto)}% — ปุ๋ยถูกลดมาก พ่นแล้วพืชได้ธาตุน้อย`)}
  {const pp=precipPairs(ok);warn.push(...pp.warn);bad.push(...pp.bad);ppPairs=pp.pairs}
  const grp={};ok.filter(o=>o.K.pest&&o.p.g).forEach(o=>{const key=o.K.n+' กลุ่ม '+o.p.g;(grp[key]=grp[key]||[]).push(pNm(o.p))});
  Object.entries(grp).forEach(([g,ns])=>{if(ns.length>1)warn.push(`${ns.join(' กับ ')} เป็น${g} เดียวกัน ผสมกันไม่ช่วยและเร่งการดื้อยา เลือกตัวเดียว`)});
@@ -4467,7 +4516,7 @@ function tmMix(X){const st=tmState();let ppPairs=[];
  if(X.svc==='fert'||X.svc==='seed')warn.push('ตอนนี้ตั้งค่าบินเป็นงานหว่าน ตัวเลขนี้ใช้น้ำต่อไร่จากงานพ่น ให้เลือกงานพ่นในแท็บตั้งค่าบินก่อน');
  const wMax=wDrone(X.crop).hi*1.25;
  let cov=null;try{if(X.svc!=='fert'&&X.svc!=='seed'&&ok.some(o=>!o.K.adj)){const {md}=flyMd(X.f);cov={wNeed:md.wNeed,D:md.T.D,n:md.T.n,depth:md.depth,c:md.cov}}}catch(e){}
- return {PR,rows,ok,ppPairs,salts,saltCap,saltPct,saltPct0,needW,wMax,warn,bad,cov,nut,hi,hiFull,groups,hiNeed,saltNeed,pctNut,pctPest,pctAdj}}
+ return {ocAuto,ocU,ocZ,PR,rows,ok,ppPairs,salts,saltCap,saltPct,saltPct0,needW,wMax,warn,bad,cov,nut,hi,hiFull,groups,hiNeed,saltNeed,pctNut,pctPest,pctAdj}}
 /* ถังนี้ต้องการค่าบินแบบไหน: งาน เป้า การเคลื่อนที่ของสาร สูตร (ใช้ชุดเดียวกับแท็บตั้งค่าบิน) */
 function tmFlyTarget(){const st=tmState();const ps=st.items.map(it=>S.products.find(x=>x.id===it.id)).filter(Boolean);if(!ps.length)return null;
  const ks=ps.map(pkOf),has=k=>ks.includes(k);let svc,tgt,mob=null;
@@ -4690,6 +4739,10 @@ Object.assign(ACT,{
  tmNewFrom:a=>{const c=CHEMMAP[a.dataset.c];if(!c)return;openProd({id:uid(),name:'',cat:c.cat,kind:({ins:'ins',fun:'fun',her:'her',pgr:'bio',adj:'adj'})[c.cat]||'flake',activeId:c.id,active:c.th,g:c.g,note:''},{toMix:1,isNew:1})},
  tmDose:a=>{const st=tmState(),it=st.items.find(x=>x.id===a.dataset.id);if(it){it.dose=a.dataset.d;delete it.c;tmSave();tmRefresh()}},
  tmAmt:a=>tmAmtOpen(a.dataset.id,num(a.dataset.v)),
+ tmOc:()=>tmOcOpen(),
+ tmOcStep:a=>{const T=UI.tmOC;if(!T)return;const el=$('#toc-v');const v=Math.round((num(el&&el.value)+(+a.dataset.d)*0.1)*100)/100;tmOcSet(v)},
+ tmOcSave:()=>{const T=UI.tmOC;if(!T)return;const st=tmState(),auto=Math.abs(T.v-T.A)<0.005;if(auto)delete st.oc;else st.oc=Math.round(T.v*100)/100;tmSave();closeModal();UI.tmOC=null;tmRefresh(true);toast(auto?'ใช้ค่าแนะนำอัตโนมัติ — ปรับตามพืชและอากาศให้เอง':`ตั้งเพดานค่าเกลือ ${capf(st.oc)}% แล้ว · ${OC_Z[ocZone(st.oc,T.A)].n}`)},
+ tmOcAuto:()=>{const st=tmState();delete st.oc;tmSave();closeModal();UI.tmOC=null;tmRefresh(true);toast('กลับไปใช้ค่าแนะนำอัตโนมัติแล้ว')},
  tmAmtStep:a=>{const T=UI.tmA;if(!T)return;const el=$('#tma-v');const v=Math.max(0,Math.round((num(el&&el.value)+(+a.dataset.d)*T.step)/T.step)*T.step);tmAmtSet(v)},
  tmAmtSave:()=>{const T=UI.tmA;if(!T)return;const st=tmState(),it=st.items.find(x=>x.id===T.id);if(!it)return;it.c=T.v*T.f/T.vol;tmSave();closeModal();UI.tmA=null;tmRefresh(true);toast('ตั้งปริมาณแล้ว ปุ๋ยตัวอื่นปรับตามค่าเกลือให้แล้ว','ok')},
  tmAmtReset:a=>{const id=(a&&a.dataset&&a.dataset.id)||(UI.tmA&&UI.tmA.id);const st=tmState(),it=st.items.find(x=>x.id===id);if(it){delete it.c;tmSave()}if(UI.tmA){closeModal();UI.tmA=null}tmRefresh(true);toast('กลับเป็นค่าแนะนำแล้ว')},
@@ -4857,7 +4910,7 @@ function pNm(p){if(!p)return '';const nm=String(p.name||''),k=pfKey(nm);if(!(S.p
    เพราะความเข้มแปรผกผันกับน้ำต่อไร่ */
 function tmSplit2(M,X,labU){const its=M.nut.map(o=>({o,p:o.p,cap:o.cap,salt:!!o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:X.w?labU(o)*o.dens/(X.w*10):0,f:pFlags(o.p)})),n=its.length;if(n<2||n>12)return null;
  const one=(a,b)=>a.ca&&(b.so4||b.po4)?(a.caChel?1:2):a.mgS&&!a.ca&&b.po4?1:a.metS&&b.po4?2:0,cf=(x,y)=>Math.max(one(x.f,y.f),one(y.f,x.f));
- const need=g=>budNeedW(g,X.w,X.sens,X.wf);
+ const need=g=>budNeedW(g,X.w,X.sens,X.wf,X.oc);
  const cnt=(g,lv)=>{let c=0;for(let a=0;a<g.length;a++)for(let b=a+1;b<g.length;b++)if(cf(g[a],g[b])===lv)c++;return c};
  const lt=(a,b)=>{for(let k=0;k<a.length;k++){if(a[k]<b[k]-1e-9)return true;if(a[k]>b[k]+1e-9)return false}return false};
  let best=null;for(let m=1;m<(1<<(n-1));m++){const A=[],B=[];its.forEach((x,q)=>((m>>q)&1?A:B).push(x));
@@ -4999,7 +5052,7 @@ function tmSumHTML(X){X=X||tmCtx();const st=tmState(),n=S.products.length;if(!n)
  if(!st.items.length)return `<div class="tm-hint">👆 ถังยังว่าง — แตะชื่อยา/ปุ๋ยด้านบนเพื่อใส่ลงถัง ใส่ได้หลายตัว แล้ว <b>📊 ผลวิเคราะห์ถังผสม</b> (ค่าเกลือรวม ความเข้ากันได้ กลุ่มยา) จะขึ้นด้านล่าง${n>1?`<button type="button" class="btn primary" data-act="tmAll">ใส่ทั้ง ${n} รายการลงถัง</button>`:''}</div>`;
  const M=tmMix(X);if(!M.ok.length)return `<div class="tm-hint">ของในถังยังไม่มีอัตราข้างกล่อง — แตะ “แก้” ที่รายการด้านล่างแล้วใส่อัตรา ผลวิเคราะห์จะขึ้นทันที</div>`;
  const A=tmAnaStat(M,X,tmOrder(M,X));
- return `<button type="button" class="tm-jump ${A.st}" data-act="tmJump"><span>📊 ในถัง ${st.items.length} รายการ · ${A.stT}</span><small>${M.nut.length?`ค่าเกลือรวม ${pctf(M.saltPct)} (เพดาน ${capf(M.saltCap)}%${X.wf<0.999?` · อากาศ ×${fmt(X.wf,2)}`:''})`:'ไม่มีปุ๋ย'} — แตะดูผลวิเคราะห์ ↓</small></button>`}
+ return `<button type="button" class="tm-jump ${A.st}" data-act="tmJump"><span>📊 ในถัง ${st.items.length} รายการ · ${A.stT}</span><small>${M.nut.length?`ค่าเกลือรวม ${pctf(M.saltPct)} (เพดาน ${capf(M.saltCap)}%${M.ocU?' ตั้งเอง':X.wf<0.999?` · อากาศ ×${fmt(X.wf,2)}`:''})`:'ไม่มีปุ๋ย'} — แตะดูผลวิเคราะห์ ↓</small></button>`}
 /* แผงใหญ่ “ผลวิเคราะห์ถังผสม” */
 function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad,nWarn,over,sOver,labU,fac,cut,st,stT}=tmAnaStat(M,X,O);
  /* กลุ่มกลไกการออกฤทธิ์ของยา (IRAC แมลง · FRAC รา · HRAC หญ้า) */
@@ -5012,7 +5065,7 @@ function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad
  const g1=(M.groups||[]).slice().sort((a,b)=>b.use-a.use)[0],gN=g=>MICRO_EL[g.el]||SEC_EL[g.el]||g.el;
  const tot=`<div class="ta-g">
   <div><span>ปุ๋ย ธาตุอาหาร สารเสริม</span><b>${pctf(M.pctNut)}</b></div>
-  <div class="${hp>100.1?'bad':over||hp>85?'hi':''}"><span>ค่าเกลือรวม (เทียบปุ๋ยเกลือ)</span><b>${M.nut.length?pctf(M.saltPct):'0%'}</b><small>เพดาน ${capf(M.saltCap)}%${X.wf<0.999?` (${capf(M.saltCap/X.wf)}% × อากาศ ${fmt(X.wf,2)})`:''}${over?(hp<=100.1?` · ลดแล้ว (ถ้าใส่ตามฉลากครบจะเป็น ${pctf(M.saltPct0)})`:` · ตามฉลากครบ = ${pctf(M.saltPct0)}`):''}</small></div>
+  <div class="tm-oct ${hp>100.1||M.ocZ==='bad'?'bad':over||hp>85||M.ocZ==='risk'?'hi':''}" data-act="tmOc" role="button" tabindex="0"><span>ค่าเกลือรวม (เทียบปุ๋ยเกลือ)</span><b>${M.nut.length?pctf(M.saltPct):'0%'}</b><small>เพดาน ${capf(M.saltCap)}%${M.ocU?` <span class="oc-z z-${ocZone(M.ocU,M.ocAuto)}">ตั้งเอง · ${OC_Z[ocZone(M.ocU,M.ocAuto)].n}</span> แนะนำ ${capf(M.ocAuto)}%`:X.wf<0.999?` (${capf(M.saltCap/X.wf)}% × อากาศ ${fmt(X.wf,2)})`:''}${over?(hp<=100.1?` · ลดแล้ว (ถ้าใส่ตามฉลากครบจะเป็น ${pctf(M.saltPct0)})`:` · ตามฉลากครบ = ${pctf(M.saltPct0)}`):''}</small><em class="tm-ocb">⚙️ ปรับเพดาน</em></div>
   <div class="${g1&&g1.use>1.001?'bad':g1&&(g1.full>1.001||g1.use>0.85)?'hi':''}"><span>ธาตุเดียวกันจากหลายตัว</span><b>${g1?Math.round(g1.use*100)+'%':'ไม่มี'}</b><small>${g1?`${gN(g1)} ${g1.its.length} ตัว ของเพดาน${g1.full>1.001?` · ตามฉลากครบ = ${Math.round(g1.full*100)}%`:''}`:'ไม่มีธาตุซ้ำให้บวกกัน'}</small></div>
   <div><span>ทุกตัวในถังรวม</span><b>${pctf(all)}</b><small>${[M.pctPest?'ยา '+pctf(M.pctPest):'',M.pctAdj?'สารช่วย '+pctf(M.pctAdj):''].filter(Boolean).join(' · ')}</small></div></div>
   ${M.nut.length?`<div class="tm-hib" title="ค่าเกลือรวมเทียบเพดาน"><i class="${hp>100.1?'warn':over||hp>85?'hi':'ok'}" style="width:${Math.min(100,hp)}%"></i></div>`:''}`;
