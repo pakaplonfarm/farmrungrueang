@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v113';
+const APP_VER='v114';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -5730,7 +5730,7 @@ function demStat(M,N){const PR=M.PR;if(!PR||!PR.D||!N)return null;const OX=EL6.m
    หาว่าควรใส่ปุ๋ยธาตุหลักตัวไหน เท่าไร ให้สัดส่วนธาตุตรงความต้องการที่สุด แล้วได้ปริมาณมากที่สุดภายในฉลากและค่าเกลือ
    ตัวเลือก: ปุ๋ยธาตุหลักในถัง → ในคลัง → สินค้าสำเร็จรูปที่ยังไม่มีในคลัง (เลือกใช้เมื่อช่วยได้จริง)
    ขั้น 1 ไม่สนปริมาณ: หาสัดส่วนผสมที่ “ตรง %” สูงสุด (ธาตุหลักรวม = 1)
-   ขั้น 2 ปริมาณจริง: ตรง % ไม่ต่ำกว่าขั้น 1 เกิน 3 จุด · ไม่เกินฉลาก/เพดานตัวเอง/ธาตุเดียวกันหลายตัว/ค่าเกลือที่เหลือจากจุลธาตุและสารเสริม → ให้ได้ธาตุตรงสัดส่วนมากที่สุด
+   ขั้น 2 ปริมาณจริง: ตรง % ไม่ต่ำกว่าขั้น 1 เกินครึ่งจุด (v114: ความตรงมาก่อนปริมาณ) · ไม่เกินฉลาก/เพดานตัวเอง/ธาตุเดียวกันหลายตัว/ค่าเกลือที่เหลือจากจุลธาตุและสารเสริม → ให้ได้ธาตุตรงสัดส่วนมากที่สุด
    ตัวที่ได้น้อยมาก (<3% ของธาตุหลัก) ตัดทิ้ง · ตัวใหม่ไม่เกิน 3 ตัว */
 function demCands(M,X){const PR=M.PR,inT=new Map(M.nut.map(o=>[o.p.id,o])),L=[],seen=new Set(),vk=v=>EL6.map(e=>Math.round((v[e]||0)*1e5)).join(',');
  const add=(p,src)=>{if(!MAC_K.includes(pkOf(p)))return;const v=pElem(p);if(!EL6.some(e=>(v[e]||0)>0&&(PR.D[e]||0)>0))return;const k=vk(v);if(src==='pre'&&seen.has(k))return;
@@ -5755,7 +5755,7 @@ function demPlan(M,X,allowNew,Cx){const PR=M.PR;if(!PR||!PR.D||!(X.w>0)||!M.nut.
   let c=row();for(let i=0;i<n;i++)c[i]=-pen[i]*m[i];for(let j=0;j<ne;j++)c[n+j]=1;const r1=lpSolve(c,A,b);if(!r1||!r1.x)return null;
   const F=r1.x.slice(n).reduce((s,v)=>s+v,0);
   /* ขั้น 2 */A=[];b=[];core(A,b);Ek.forEach((k,j)=>{const r=row();for(let i=0;i<n;i++)r[i]=-Dn[k]*m[i];r[n+j]=1;A.push(r);b.push(0)});
-  {const r=row();for(let i=0;i<n;i++)r[i]=(F-0.03)*m[i];for(let j=0;j<ne;j++)r[n+j]=-1;A.push(r);b.push(0)}
+  {const r=row();for(let i=0;i<n;i++)r[i]=(F-0.005)*m[i];for(let j=0;j<ne;j++)r[n+j]=-1;A.push(r);b.push(0)}
   for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(Cs[i].u)}
   {const r=row();for(let i=0;i<n;i++)r[i]=Cs[i].w/oc;A.push(r);b.push(Rm)}
   AvK.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*m[i];A.push(r);b.push(0)});
