@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v114';
+const APP_VER='v115';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -5196,6 +5196,7 @@ const PRESET_DTWP=[
  {g:'flake',key:'mkp',name:'ดวงตะวันเพชร 0-52-34',kind:'flake',npk:'0-52-34',r1:'50',r2:'100',unit:'g',chem:'mkp'},
  {g:'flake',key:'map',name:'ดวงตะวันเพชร 12-61-0',kind:'flake',npk:'12-61-0',r1:'100',r2:'120',unit:'g',chem:'map'},
  {g:'flake',key:'sop',name:'ดวงตะวันเพชร 0-0-50+17S',kind:'flake',npk:'0-0-50',nut:{S:'17'},r1:'20',r2:'30',unit:'g',chem:'sop'},
+ {g:'flake',key:'urea',name:'ดวงตะวันเพชร 46-0-0 ยูเรีย',kind:'flake',npk:'46-0-0',r1:'100',r2:'200',unit:'g',chem:'urea',note:'ปุ๋ยเคมีมาตรฐาน ถุง 1 กก. · ไบยูเร็ตไม่เกิน 1% (เกรดทั่วไป ไม่ใช่เกรดฉีดใบไบยูเร็ตต่ำ ≤0.25%) · ฉีดโดรน 10 ล./ไร่ ยูเรียไม่ถึง 100 ก./ไร่ ไบยูเร็ตจึงต่ำกว่าระดับที่เคยทำให้ใบส้มเสียหายหลายสิบเท่า · ฉลากเป็นปุ๋ยใส่ดิน ไม่มีอัตราฉีดใบ: ตั้งไว้ 100–200 ก./น้ำ 20 ล. (0.5–1%) · ละลายแล้วน้ำเย็นลง กวนให้ใสก่อนใส่ตัวต่อไป'},
  {g:'flake',key:'can',name:'ดวงตะวันเพชร 15-0-0 แคลเซียมไนเตรท',kind:'sec',el:'Ca',nut:{N:'15',CaO:'26'},r1:'100',r2:'120',unit:'g',chem:'can'},
  {g:'flake',key:'mgn',name:'ดวงตะวันเพชร 10-0-0 แมกนีเซียมไนเตรท',kind:'sec',el:'Mg',nut:{N:'10',MgO:'15'},r1:'30',r2:'50',unit:'g',chem:'mgn',note:'ฉลากเขียน “แมกนีเซียม 15%” คือ MgO · เว็บบริษัท (ตารางรุ่นใหม่): ไม้ผล 30–50 ก. อ้อย/ข้าวโพด/มัน 30–40 ก. ข้าว/ผักใบ 20–30 ก. ต่อน้ำ 20 ล.'},
  {g:'flake',key:'mgs',name:'ดวงตะวันเพชร ดีเกลือ แมกนีเซียมซัลเฟต',kind:'sec',el:'Mg',nut:{MgO:'16',S:'12'},r1:'30',r2:'50',unit:'g',chem:'mgs'},
