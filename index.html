@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v119';
+const APP_VER='v121';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -5697,6 +5697,18 @@ function lpSolve0(c,A,b,safe){const m=A.length,n=c.length,E=1e-11,PT=safe?1e-7:1
    ไม่ใช้กฎ Liebig แบบเคร่ง: ปุ๋ยทางใบเป็นตัวเสริม พืชได้ธาตุส่วนใหญ่จากดิน จึงไม่ควรเอาธาตุที่ถังให้ได้น้อย (เช่น P จาก 25-5-5) มาบังคับให้ใส่สูตรที่ทำให้ธาตุอื่นเกินมาก
    ธาตุที่ควรงด ≤ AV ÷ ความต้องการรวม × ธาตุหลักรวม · ค่าเกลือไม่ติดเพดาน = ทุกตัวตามฉลาก (ยกเว้นตัวที่ทำให้ธาตุงดเกิน)
    ได้ธาตุตรงสัดส่วนเท่ากันแล้ว → ใกล้ฉลากที่สุด (ใช้งบที่เหลือ) */
+/* v121 ตัวแบ่งปุ๋ยธาตุหลักตามความต้องการของพืช — ลำดับความสำคัญ (ตรวจกับตัวแก้อิสระ scipy: tests/t41_ref.py)
+   1) ธาตุที่ควรงดช่วงนี้ไม่เกินเกณฑ์ (ปุ๋ยทุกตัวมีธาตุงด → ไม่ใส่ปุ๋ยธาตุหลักเลย · ตัวที่ล็อกเองเกินอยู่แล้วค่อยปล่อย)
+   2) "ตรง %" แบบที่แถบแสดงสูงสุด = Σ min(สัดส่วนที่ได้, สัดส่วนที่พืชต้องการ) ธาตุรวมนับทุกธาตุในถัง
+      เดิม (v117–v120) หารเป้าเฉพาะธาตุที่ถังให้ได้ เป้าพองเกินจริง เช่นมะพร้าวไม่มี Ca/Mg ในถัง เป้า K พองจาก 52% เป็น 65%
+      แอปเลยใส่ 0-0-50+17S จน S เกิน 10 เท่า ได้ตรง 67% ทั้งที่ผสมได้ 78% · ทุเรียนใบเพสลาด 57% ทั้งที่ได้ 63%
+   3) ตรง % เท่ากัน → ไม่ให้ธาตุใดเกินเส้น "มากไป" (1.3 เท่า · N ยางกรีด 1.1) ถ้าทำได้โดยไม่เสียความตรง
+      เดิมบังคับเส้นนี้ก่อนความตรง อ้อยแตกกอ 7-17-37 ถูกกดไว้กัน P เกิน จน K ขาด ได้ 80% ทั้งที่ผสมได้ 91%
+   4) ส่วนที่ต้องเกิน (ถังไม่มีบางธาตุ) กระจายตามสัดส่วนพืช ไม่กองที่ธาตุเดียว
+   5) สารเสริมที่มีธาตุ (อะมิโน) คงไว้ถึงครึ่งที่ขอ ถ้าไม่ทำให้ข้อ 1–4 แย่ลง
+   6) ได้ธาตุตรงสัดส่วนต่อไร่มากที่สุด (ใช้ค่าเกลือให้เต็ม) · 7) ใกล้ฉลากที่สุด
+   ธาตุที่มีแค่จากปุ๋ยที่ใส่เต็มฉลากแล้ว (เช่น Mg-EDTA ฉลากเล็ก) → N P K ใส่ได้เท่าที่สัดส่วนยังตรง (สัดส่วนมาก่อนปริมาณ)
+   แอปบอกเหตุและเสนอสูตรที่ได้ทั้งสัดส่วนและปริมาณในกล่องจัดสูตร */
 function demLP(its,Rm,oc,DM,fx,LB){const n=its.length;if(!n)return null;const lb=its.map((x,i)=>Math.max(0,Math.min(1,(LB&&LB[i])||0)));const ox=EL6.map(e=>EL6_OX[e][1]);
  const u=its.map(x=>x.pctA),a=its.map((x,i)=>EL6.map((e,k)=>((x.nv&&x.nv[e])||0)*u[i]/ox[k])),cst=its.map((x,i)=>x.w*u[i]/oc);
  const f0=EL6.map((e,k)=>(fx||[]).reduce((s,x)=>s+((x.nv&&x.nv[e])||0)*x.pctA,0)/ox[k]);
@@ -5704,80 +5716,63 @@ function demLP(its,Rm,oc,DM,fx,LB){const n=its.length;if(!n)return null;const lb
  const Dn=Dx.map(v=>v/tot),Xn=Ax.map(v=>v/tot),sup=k=>a.some(r=>r[k]>1e-15);
  const TS=EL6.map((e,k)=>k).filter(k=>Dn[k]>0),E=TS.filter(sup);if(!E.length)return null;const Av=EL6.map((e,k)=>k).filter(k=>Xn[k]>0&&sup(k));
  const F0T=TS.reduce((s,k)=>s+f0[k],0),aT=a.map(r=>TS.reduce((s,k)=>s+r[k],0));
+ /* เพดานสัดส่วนที่ระบุเฉพาะพืช/ระยะ (DM.HI เช่น N ยางกรีด ≤1.1 เท่า) = ข้อห้ามทางพืชแบบเดียวกับธาตุงด (บังคับ) · เส้น 1.3 เท่าทั่วไป = ใช้เมื่อไม่เสียความตรง */
+ const BH=EL6.map(e=>(DM.HI&&DM.HI[e])||1.3),HIk=EL6.map((e,k)=>k).filter(k=>DM.HI&&DM.HI[EL6[k]]>0&&Dn[k]>0),EPS=0.01;
+ /* ความตรงยอมให้ต่ำกว่าค่าสูงสุดได้ 1 จุด (แถบแสดงเป็นจำนวนเต็ม %) — ไม่งั้นแอปจะยอมลดปุ๋ยครึ่งหนึ่งเพื่อแลกความตรง 0.6 จุด
+    (ถังยางลูกค้า: 25-5-5 765 → 539 ก. เพื่อให้ตรง 83.7 → 84.3%) */
  const fin=(q,ok)=>{const S=EL6.map((e,k)=>f0[k]+a.reduce((s,r,i)=>s+r[k]*q[i],0)),T=TS.reduce((s,k)=>s+S[k],0),used=q.reduce((s,v,i)=>s+cst[i]*v,0);
-  return {p:q.map((v,i)=>v*u[i]),q,used,bind:used>=Rm*(1-1e-6)-1e-12,S,T,Dn,Xn,E,Y:E.reduce((s,k)=>s+Math.min(S[k],Dn[k]*T),0),avOK:ok}};
- /* v118: เดิมถ้าค่าเกลือไม่ติดเพดาน ใส่ตามฉลากทุกตัวไม่ดูสัดส่วน → พอค่าเกลือเริ่มติด (อากาศเย็นลง/น้ำน้อยลง) สัดส่วนเปลี่ยนทันที
-    และอากาศร้อนกลับใส่ได้มากกว่าอากาศเย็น — ตอนนี้จัดตามสัดส่วนที่พืชต้องการทุกกรณี ถ้าฉลากเดิมตรงสัดส่วนอยู่แล้ว ผลก็คือเต็มฉลากเหมือนเดิม */
- /* ตัวแปร: q (n ตัว) + y (ธาตุที่ถังให้ได้ |E| ตัว)
-    Mx = ธาตุที่ปุ๋ยทุกตัวที่ให้ธาตุนั้นใส่เต็มฉลากแล้ว (ไม่นับในสัดส่วน) · Fq = ปุ๋ยที่บังคับเต็มฉลาก */
- const BH=EL6.map(e=>(DM.HI&&DM.HI[e])||1.3);
+  const capE=E.filter(k=>a.every((rw,i)=>rw[k]<=1e-15||q[i]>=1-1e-6));
+  return {capE,p:q.map((v,i)=>v*u[i]),q,u,ids:its.map(x=>x.p&&x.p.id),lb,used,Rm,oc,bind:used>=Rm*(1-1e-6)-1e-12,S,T,Dn,Xn,E,Y:E.reduce((s,k)=>s+Math.min(S[k],Dn[k]*T),0),avOK:ok,maxed:[]}};
  const LBi=lb.map((v,i)=>i).filter(i=>lb[i]>0);
- const lbMax=(A,b,nv,Fq)=>{const J=LBi.filter(i=>!(Fq&&Fq.has(i)));if(!J.length)return null;const A2=A.map(r=>r.concat([0])),b2=b.slice();
-  J.forEach(i=>{const r=new Array(nv+1).fill(0);r[i]=-1;r[nv]=lb[i];A2.push(r);b2.push(0)});{const r=new Array(nv+1).fill(0);r[nv]=1;A2.push(r);b2.push(1)}
+ const lbMax=(A,b,nv)=>{if(!LBi.length)return null;const A2=A.map(r=>r.concat([0])),b2=b.slice();
+  LBi.forEach(i=>{const r=new Array(nv+1).fill(0);r[i]=-1;r[nv]=lb[i];A2.push(r);b2.push(0)});{const r=new Array(nv+1).fill(0);r[nv]=1;A2.push(r);b2.push(1)}
   const c=new Array(nv+1).fill(0);c[nv]=1;const R=lpSolve(c,A2,b2);if(!R||!R.x)return null;const tt=Math.max(0,Math.min(1,R.x[nv]));
-  if(tt>1e-9)J.forEach(i=>{const r=new Array(nv).fill(0);r[i]=-1;A.push(r);b.push(-tt*lb[i]*(1-1e-7))});return tt};
- /* สัดส่วนเป้าหมายคิดเฉพาะธาตุที่ปุ๋ยในถังให้ได้ (ไม่มีปุ๋ย Ca/Mg/S ในถัง → จับคู่ N:P:K ตามสัดส่วนที่พืชต้องการระหว่างกันเอง)
-    ไม่งั้นส่วนของธาตุที่ไม่มีแหล่งจะไปตกที่ธาตุไหนก็ได้ ผลแกว่ง (เช่นยาง 2 ปีที่ต้องการ P มากกลับได้ 12-61-0 น้อยกว่ายาง 5 ปี) */
- const core=(useAv,Mx,Fq,band,g0)=>{const Ex=TS.filter(k=>!Mx.has(k)&&sup(k));if(!Ex.length)return null;
-  const G0T=TS.reduce((s,k)=>s+g0[k],0),tX=Ex.reduce((s,k)=>s+Dx[k],0),Dq=EL6.map((e,k)=>Ex.includes(k)?Dx[k]/tX:0),F0x=Ex.reduce((s,k)=>s+g0[k],0),aTx=a.map(r=>Ex.reduce((s,k)=>s+r[k],0));
-  const m=Ex.length,nv=n+m,row=()=>new Array(nv).fill(0),A=[],b=[];
-  for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1);if(Fq.has(i)){const r2=row();r2[i]=-1;A.push(r2);b.push(-1)}}
+  if(tt>1e-9)LBi.forEach(i=>{const r=new Array(nv).fill(0);r[i]=-1;A.push(r);b.push(-tt*lb[i]*(1-1e-7))});return tt};
+ const core=(useAv,g0,mF)=>{
+  const shown=EL6.map((e,k)=>k).filter(k=>Dn[k]>0||sup(k)||g0[k]>1e-15),Ex=TS.filter(k=>sup(k)||g0[k]>1e-15),tX=Ex.reduce((s,k)=>s+Dn[k],0),Dq=EL6.map((e,k)=>Ex.includes(k)&&tX>0?Dn[k]/tX:0);
+  const aS=a.map(r=>shown.reduce((s,k)=>s+r[k],0)),F0S=shown.reduce((s,k)=>s+g0[k],0),G0T=TS.reduce((s,k)=>s+g0[k],0),K=TS,m=K.length;
+  /* ขั้นสัดส่วน (Charnes–Cooper: z=t·q · ธาตุรวมในถัง = 1) ตัวแปร z(n) t y(m) W */
+  const iT=n,iY=n+1,iW=n+1+m,nz=n+m+2,rz=()=>new Array(nz).fill(0),Az=[],bz=[],shareZ=k=>{const r=rz();for(let i=0;i<n;i++)r[i]=a[i][k];r[iT]=g0[k];return r};
+  for(let i=0;i<n;i++){const r=rz();r[i]=1;r[iT]=-1;Az.push(r);bz.push(0)}
+  {const r=rz();for(let i=0;i<n;i++)r[i]=cst[i];r[iT]=-Math.max(0,Rm);Az.push(r);bz.push(0)}
+  K.forEach((k,j)=>{const r=rz();for(let i=0;i<n;i++)r[i]=-a[i][k];r[iY+j]=1;r[iT]=-g0[k];Az.push(r);bz.push(0);const r2=rz();r2[iY+j]=1;Az.push(r2);bz.push(Dn[k])});
+  if(useAv)Av.forEach(k=>{const r=rz();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];r[iT]=-(Xn[k]*G0T-g0[k]);Az.push(r);bz.push(0)});
+  const HX=useAv?HIk.filter(k=>Ex.includes(k)):[];HX.forEach(k=>{Az.push(shareZ(k));bz.push(BH[k]*Dn[k])});
+  {const r=rz();for(let i=0;i<n;i++)r[i]=aS[i];r[iT]=F0S;Az.push(r);bz.push(1);Az.push(r.map(v=>-v));bz.push(-1)}
+  if(mF>0){const r=rz();for(let i=0;i<n;i++)r[i]=-aT[i];r[iT]=mF;Az.push(r);bz.push(0)}
+  const cF=rz();for(let j=0;j<m;j++)cF[iY+j]=1;const r0=lpSolve(cF,Az,bz);if(!r0||!r0.x)return null;const F1=Math.min(1,r0.v);if(!(F1>1e-6))return null;
+  {const r=rz();for(let j=0;j<m;j++)r[iY+j]=-1;Az.push(r);bz.push(-(F1-EPS))}
+  /* เส้น "มากไป" ใช้เมื่อไม่เสียความตรง */
+  const BX=Ex.filter(k=>!HX.includes(k));let band=false;{const R2=BX.map(shareZ),B2=BX.map(k=>BH[k]*Dn[k]),rb=lpSolve(cF,Az.concat(R2),bz.concat(B2));if(rb&&rb.x&&rb.v>=F1-EPS-1e-9){band=true;R2.forEach((r,ii)=>{Az.push(r);bz.push(B2[ii])})}}
+  /* ส่วนเกินกระจายตามสัดส่วนพืช: ทุกธาตุ ≤ W × เป้าที่หารเฉพาะธาตุที่มีในถัง · หา W ต่ำสุด */
+  let Wst=null;if(Ex.length>1){const R2=Ex.map(k=>{const r=shareZ(k);r[iW]=-Dq[k];return r}),cW=rz();cW[iW]=-1;const rw=lpSolve(cW,Az.concat(R2),bz.concat(R2.map(()=>0)));if(rw&&rw.x)Wst=rw.x[iW]}
+  /* ขั้นปริมาณ (ต่อความเข้มจริง) ตัวแปร q(n) y(m) — เงื่อนไขสัดส่วนเดิมทั้งหมด */
+  const nv=n+m,row=()=>new Array(nv).fill(0),A=[],b=[],shareQ=(k,f)=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-f*aS[i];A.push(r);b.push(f*F0S-g0[k])};
+  for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1)}
   {const r=row();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
-  Ex.forEach((k,j)=>{let r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(g0[k]);
-   r=row();for(let i=0;i<n;i++)r[i]=-Dq[k]*aTx[i];r[n+j]=1;A.push(r);b.push(Dq[k]*F0x)});
+  K.forEach((k,j)=>{let r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(g0[k]);r=row();for(let i=0;i<n;i++)r[i]=-Dn[k]*aS[i];r[n+j]=1;A.push(r);b.push(Dn[k]*F0S)});
   if(useAv)Av.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];A.push(r);b.push(Xn[k]*G0T-g0[k])});
-  /* v117: ทุกธาตุไม่เกินสัดส่วนที่ต้องการเกิน 1.3 เท่า (เส้น “มากไป” เทียบสัดส่วนเต็มแบบที่แถบแสดง) — กันเติมธาตุอื่นเป็นตัวเจือจางเพื่อไล่ธาตุที่ขาด */
-  if(band)Ex.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-BH[k]*Dn[k]*aTx[i];A.push(r);b.push(BH[k]*Dn[k]*F0x-g0[k])});
-  /* v117: สัดส่วนมาก่อนปริมาณ (เหมือนปุ่มจัดสูตร v114) — ขั้นศูนย์หาความตรงสูงสุดแบบไม่สนขนาด (Charnes–Cooper: z=t·q, ธาตุรวม=1)
-     แล้วขั้นหนึ่งให้ได้ธาตุตรงสัดส่วนมากที่สุดโดยความตรงไม่ต่ำกว่าค่านั้นเกิน 0.1 จุด (ครึ่งจุดยังพอให้ธาตุสัดส่วนเล็กอย่าง Ca ตกเป็น “น้อยไป”)
-     เดิมเอาปริมาณรวมเป็นหลัก ทำให้ตัดปุ๋ยที่กินค่าเกลือมากต่อธาตุ (เช่นแมกนีเซียมไนเตรท) ทิ้งทั้งตัว แม้ในถังจะผสมได้ตรง 100% */
-  {const nz=n+m+1,rz=()=>new Array(nz).fill(0),Az=[],bz=[],t=n+m;
-   for(let i=0;i<n;i++){const r=rz();r[i]=1;r[t]=-1;Az.push(r);bz.push(0);if(Fq.has(i)){const r2=rz();r2[i]=-1;r2[t]=1;Az.push(r2);bz.push(0)}}
-   {const r=rz();for(let i=0;i<n;i++)r[i]=cst[i];r[t]=-Math.max(0,Rm);Az.push(r);bz.push(0)}
-   Ex.forEach((k,j)=>{let r=rz();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;r[t]=-g0[k];Az.push(r);bz.push(0);
-    r=rz();for(let i=0;i<n;i++)r[i]=-Dq[k]*aTx[i];r[n+j]=1;r[t]=-Dq[k]*F0x;Az.push(r);bz.push(0)});
-   if(useAv)Av.forEach(k=>{const r=rz();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];r[t]=-(Xn[k]*G0T-g0[k]);Az.push(r);bz.push(0)});
-   if(band)Ex.forEach(k=>{const r=rz();for(let i=0;i<n;i++)r[i]=a[i][k]-BH[k]*Dn[k]*aTx[i];r[t]=-(BH[k]*Dn[k]*F0x-g0[k]);Az.push(r);bz.push(0)});
-   {const r=rz();for(let i=0;i<n;i++)r[i]=aTx[i];r[t]=F0x;Az.push(r);bz.push(1);Az.push(r.map(v=>-v));bz.push(-1)}
-   const cz=rz();for(let j=0;j<m;j++)cz[n+j]=1;const r0=lpSolve(cz,Az,bz);if(band&&!(r0&&r0.x&&r0.v>0.001))return null;
-   if(r0&&r0.x&&r0.v>0.001){const Fm=Math.min(1,r0.v)-0.001,r=row();for(let i=0;i<n;i++)r[i]=Fm*aTx[i];for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Fm*F0x)}}
-  /* v119: สารเสริมที่มีธาตุ (อะมิโน) — หลังได้สัดส่วนดีที่สุดแล้ว ให้คงไว้มากที่สุดถึงครึ่งของที่ขอ โดยสัดส่วนไม่แย่ลง
-     (ไม่ใช่ขั้นต่ำตายตัว: ถ้าธาตุของมันทำให้สัดส่วนเสีย เช่นถังมี N ล้นอยู่แล้วและไม่มีปุ๋ยอื่นลด N ได้ ก็ลดลงเท่าที่จำเป็น ค่อยๆ ไม่กระโดด) */
-  const tS=lbMax(A,b,nv,Fq);
+  HX.forEach(k=>shareQ(k,BH[k]*Dn[k]));
+  {const Fm=F1-EPS,r=row();for(let i=0;i<n;i++)r[i]=Fm*aS[i];for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Fm*F0S)}
+  if(mF>0){const r=row();for(let i=0;i<n;i++)r[i]=-aT[i];A.push(r);b.push(-mF*(1-1e-7))}
+  if(band)BX.forEach(k=>shareQ(k,BH[k]*Dn[k]));
+  if(Wst!=null){const Wm=Wst*(1+1e-6)+1e-9;Ex.forEach(k=>shareQ(k,Wm*Dq[k]))}
+  const tS=lbMax(A,b,nv);
   const c=row();for(let j=0;j<m;j++)c[n+j]=1;const r1=lpSolve(c,A,b);if(!r1||!r1.x)return null;const Y=r1.v;
-  /* ขั้นสอง: ได้ธาตุตรงสัดส่วนเท่าเดิม แล้วให้ใกล้ฉลากที่สุด */
-  const r=row();for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Y*(1-1e-7));const c2=row();for(let i=0;i<n;i++)c2[i]=cst[i]+1e-6;
-  const r2=lpSolve(c2,A,b),x=r2&&r2.x?r2.x:r1.x;const o=fin(x.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),useAv);o.maxed=[...Mx];o.band=!!band;o.lbT=tS;return o};
- /* v117: งบค่าเกลือเหลือ แต่ปุ๋ยที่ให้ธาตุหนึ่งใส่เต็มฉลากแล้ว → ธาตุนั้นได้เท่าที่ฉลากให้ ไม่ต้องลดปุ๋ยตัวอื่นตามสัดส่วน
-    (ไม่งั้น Mg-EDTA ที่ฉลากจำกัด จะลาก N P K ลงตามจนพืชได้ธาตุน้อยลงโดยไม่ได้ Mg เพิ่ม) */
- const solve=(useAv,band,g0)=>{let Mx=new Set(),Fq=new Set(),r=core(useAv,Mx,Fq,band,g0);
-  for(let it=0;it<3&&r;it++){if(r.used>=Rm*(1-1e-6)-1e-12)break;const cap=i=>r.q[i]>=1-1e-6;
-   const nm=TS.filter(k=>!Mx.has(k)&&sup(k)&&a.every((rw,i)=>rw[k]<=1e-15||cap(i)));if(!nm.length)break;
-   if(!TS.some(k=>!Mx.has(k)&&!nm.includes(k)&&sup(k)))break;
-   const Mx2=new Set([...Mx,...nm]),Fq2=new Set(Fq);a.forEach((rw,i)=>{if(nm.some(k=>rw[k]>1e-15))Fq2.add(i)});
-   const r2=core(useAv,Mx2,Fq2,band,g0);if(!r2||!(r2.Y>r.Y*(1+1e-9)))break;Mx=Mx2;Fq=Fq2;r=r2}
-  return r};
- /* ตัวที่ตั้งเองมีธาตุที่ควรงดเกินเกณฑ์อยู่แล้ว → ไม่ตั้งเพดานธาตุงด (ไม่งั้นไม่มีคำตอบ) */
- /* ไม่มีทางผสมให้ทุกธาตุอยู่ในแถบได้ (เช่นมีแต่ 25-5-5) → ปล่อยแถบ แล้วจัดตามสัดส่วนที่ทำได้ */
- const run=g0=>solve(true,true,g0)||solve(true,false,g0)||solve(false,true,g0)||solve(false,false,g0);
+  {const r=row();for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Y*(1-1e-7))}const c2=row();for(let i=0;i<n;i++)c2[i]=cst[i]+1e-6;
+  const r2=lpSolve(c2,A,b),x=r2&&r2.x?r2.x:r1.x;const o=fin(x.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),useAv);o.band=band;o.lbT=tS;o.F1=F1;return o};
+ /* ธาตุงดทำไม่ได้: ถ้าไม่ใส่ปุ๋ยธาตุหลักเลยแล้วผ่าน (ตัวที่ล็อกไม่ได้เกินอยู่แล้ว) → ไม่ใส่ · ไม่งั้นปล่อยธาตุงด */
+ const zeroOK=g0=>Av.every(k=>g0[k]<=Xn[k]*TS.reduce((s,kk)=>s+g0[kk],0)+1e-12);
+ const run=g0=>core(true,g0)||(Av.length&&zeroOK(g0)?fin(a.map(()=>0),true):null)||core(false,g0);
  if(!(F0T>1e-12))return run(f0);
- /* v118: มีธาตุจากตัวที่ปรับไม่ได้ (ตั้งเอง / อะมิโน / MIX) — ถ้าเอาไปคิดสัดส่วนตรงๆ ความตรงสูงสุดอาจอยู่ที่ใส่ปุ๋ยนิดเดียว
-    (ธาตุจากตัวคงที่เติมส่วนที่ขาดพอดีตอนปริมาณน้อย) → ปุ๋ยทั้งถังถูกลดเหลือเศษ
-    ขั้น ก: จัดสัดส่วนปุ๋ยที่ปรับได้เหมือนไม่มีตัวคงที่ → ได้ขนาดตะกร้าธาตุ (ธาตุรวม + ธาตุจากตัวคงที่)
-    ขั้น ข: เติมตะกร้าที่สัดส่วนตามพืชให้เต็มที่สุด นับธาตุจากตัวคงที่ด้วย (ตัวคงที่ให้ N แล้ว ปุ๋ย N ก็ลดลง) แล้วใช้ปุ๋ยน้อยที่สุดที่ได้เท่ากัน */
+ /* มีธาตุจากตัวที่ปรับไม่ได้ (ตัวเสริม/จุลธาตุ เช่น Mg ใน MIX, N ในอะมิโนที่ล็อก, ตัวที่ตั้งเอง)
+    ถ้าให้หาสัดส่วนตรงที่สุดตรงๆ คำตอบอาจเป็น "หดปุ๋ยลงเหลือนิดเดียว" ให้ธาตุจากตัวเสริมพอดีสัดส่วน (เช่น MIX ให้ Mg 2 ก. → N P K เหลือ 1 ใน 10)
+    v121: ขั้น ก จัดปุ๋ยที่ปรับได้อย่างเดียวให้ตรงที่สุดก่อน (ได้ปริมาณธาตุรวม TA) · ขั้น ข นับธาตุจากตัวคงที่ด้วย แล้วหาสัดส่วนตรงที่สุดแบบเดียวกันทุกขั้น
+    โดยปุ๋ยที่ปรับได้ให้ธาตุรวมไม่น้อยกว่า TA (ตัวเสริมช่วยให้สัดส่วนดีขึ้นได้ แต่ไม่ทำให้ปุ๋ยหลักหด)
+    เดิม v118–v120 ขั้น ข "เติมตะกร้า" ไม่นับส่วนที่ล้น ถังยางลูกค้าที่มี MIX: 25-5-5 ถูกเติมเพื่อไล่ P จน N ล้น 58–68% */
  const Z=EL6.map(()=>0),rA=run(Z);if(!rA)return run(f0);
- const TA=TS.reduce((s,k)=>s+a.reduce((t,r,i)=>t+r[k]*rA.q[i],0),0),Tref=TA+F0T,G=Dn.map(v=>v*Tref),EB=TS.filter(sup),mB=EB.length,nB=n+mB,rowB=()=>new Array(nB).fill(0),A=[],b=[];
- for(let i=0;i<n;i++){const r=rowB();r[i]=1;A.push(r);b.push(1)}
- {const r=rowB();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
- EB.forEach((k,j)=>{let r=rowB();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(f0[k]);r=rowB();r[n+j]=1;A.push(r);b.push(G[k])});
- /* แถบ “มากไป” และธาตุงด คิดเป็นสัดส่วนของธาตุรวมจริง (แบบเดียวกับแถบที่แสดง) — ใช้เมื่อขั้น ก ทำได้โดยไม่พึ่งตัวคงที่ จึงไม่บีบให้ใส่น้อย */
- const nb=A.length,shareRows=(K,f)=>K.forEach(k=>{const r=rowB();for(let i=0;i<n;i++)r[i]=a[i][k]-f(k)*aT[i];A.push(r);b.push(f(k)*F0T-f0[k])});
- if(rA.band)shareRows(EB,k=>BH[k]*Dn[k]);if(rA.avOK)shareRows(Av,k=>Xn[k]);
- const cB=rowB();for(let j=0;j<mB;j++)cB[n+j]=1;let rB=lpSolve(cB,A,b);if(!rB||!rB.x){A.length=nb;b.length=nb;rB=lpSolve(cB,A,b)}if(!rB||!rB.x)return rA;
- {const r=rowB();for(let j=0;j<mB;j++)r[n+j]=-1;A.push(r);b.push(-rB.v*(1-1e-7))}
- const tB=lbMax(A,b,nB,null);
- const cC=rowB();for(let i=0;i<n;i++)cC[i]=-(cst[i]+1e-6);const rC=lpSolve(cC,A,b),xB=rC&&rC.x?rC.x:rB.x;
- const o=fin(xB.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),rA.avOK);o.maxed=rA.maxed;o.band=rA.band;o.basket=Tref;o.lbT=tB;return o}
+ const TA=TS.reduce((s,k)=>s+a.reduce((t,r,i)=>t+r[k]*rA.q[i],0),0);
+ const rB=(rA.avOK?core(true,f0,TA):null)||core(false,f0,TA);if(!rB)return rA;rB.basket=TA+F0T;rB.rA={q:rA.q,F1:rA.F1,TA,avOK:rA.avOK};return rB}
 function pPri(p,PR){if(!PR)return 1;const n=typeof pNut==='function'?pNut(p):{};let s=0,t=0,mx=0;Object.entries(n).forEach(([e,v])=>{const k=NP_EL[e];if(!k||!(v>0))return;const vv=['Fe','Mn','Zn','Cu','B','Mo'].includes(k)?v*5:v;s+=vv*PR.W[k];t+=vv;mx=Math.max(mx,PR.W[k])});return t?(s/t+mx)/2:1}
 const NP_TH={N:'ไนโตรเจน',P:'ฟอสฟอรัส',K:'โพแทสเซียม',Ca:'แคลเซียม',Mg:'แมกนีเซียม',S:'กำมะถัน',Fe:'เหล็ก',Mn:'แมงกานีส',Zn:'สังกะสี',Cu:'ทองแดง',B:'โบรอน',Mo:'โมลิบดีนัม'};
 const NP_INV=Object.fromEntries(Object.entries(NP_EL).map(([a,b])=>[b,a]));
@@ -5862,17 +5857,28 @@ function demPlan(M,X,allowNew,Cx){const PR=M.PR;if(!PR||!PR.D||!(X.w>0)||!M.nut.
   const Sx=EL6.map((e,k)=>a.reduce((s,r,i)=>s+r[k]*p[i],0)),T=TS.reduce((s,k)=>s+Sx[k],0);return {p,Sx,T,m,F}};
  let R=null;for(let it=0;it<8;it++){R=run(C);if(!R)return null;const sh=C.map((x,i)=>R.T>0?R.m[i]*R.p[i]/R.T:0);
   /* ตัดเฉพาะตัวใหม่ที่ได้น้อยมาก (ของในถังไม่ตัด — อาจเป็นตัวเดียวที่ให้ธาตุนั้น เช่น Ca) · ตัวใหม่จากคลัง ≤3 · สินค้าที่ยังไม่มีในคลัง ≤2 */
-  let drop=C.map((x,i)=>i).filter(i=>C[i].src!=='tank'&&R.p[i]>0&&sh[i]<0.03);const used=src=>C.map((x,i)=>i).filter(i=>C[i].src===src&&R.p[i]>1e-12&&!drop.includes(i)).sort((i,j)=>sh[i]-sh[j]);
-  const nl=used('lib');if(nl.length>3)drop.push(...nl.slice(0,nl.length-3));if(!drop.length)break;C=C.filter((x,i)=>!drop.includes(i));R=null}
+  /* v121: ตัวใหม่ที่ได้น้อยแต่เป็นแหล่งเดียวของธาตุที่พืชต้องการ (เช่น Ca-EDTA ให้ Ca 2%) ไม่ตัด — ตัดแล้วธาตุนั้นหายทั้งตัว สัดส่วนไม่ครบ
+     คลังใช้ได้ถึง 5 ตัว (สูตรครบทุกธาตุของยางช่วงกรีดต้องใช้ 0-52-34 13-0-46 ยูเรีย 0-0-50+17S แมกนีเซียมไนเตรท Ca-EDTA) */
+  const uniq=i=>EL6.some((e,k)=>Dn[k]>=0.01&&(C[i].v[e]||0)>0&&!C.some((c,j)=>j!==i&&R.p[j]>1e-12&&(c.v[e]||0)>0));
+  let drop=C.map((x,i)=>i).filter(i=>C[i].src!=='tank'&&R.p[i]>0&&sh[i]<0.03&&!uniq(i));const used=src=>C.map((x,i)=>i).filter(i=>C[i].src===src&&R.p[i]>1e-12&&!drop.includes(i)).sort((i,j)=>sh[i]-sh[j]);
+  const nl=used('lib');if(nl.length>5)drop.push(...nl.slice(0,nl.length-5));if(!drop.length)break;C=C.filter((x,i)=>!drop.includes(i));R=null}
  if(!R)R=run(C);
  if(!R||!(R.T>0))return null;
  /* v113: ห้ามสูตรที่มีคู่ตกตะกอน — แคลเซียม/แมกนีเซียมแบบเกลือกับฟอสเฟต/ซัลเฟต · โลหะซัลเฟตกับฟอสเฟต (คีเลตยอมได้ แอปให้ลองในขวด)
     เจอคู่ไหน ลองตัดทีละข้าง เก็บแบบที่ตรงสัดส่วนกว่า */
  const fitOf=Rx=>{const S_=EL6.map((e,k)=>Rx.Sx[k]+fNM[k]),sh_=EL6.map((e,k)=>k).filter(k=>Dn[k]>0||S_[k]>0),t_=sh_.reduce((s,k)=>s+S_[k],0);return t_>0?sh_.reduce((s,k)=>s+Math.min(Dn[k],S_[k]/t_),0):0};
+ /* v121: คู่ "ระวัง" ที่ใช้ได้: แคลเซียมคีเลต และแมกนีเซียมแบบเกลือ (แมกนีเซียมไนเตรท/ดีเกลือ) กับฟอสเฟต — ถังที่มี 0-52-34/MAP เป็นกรด pH ~4.5–5
+    แมกนีเซียมฟอสเฟต (MgHPO₄) ละลายได้ที่ pH นี้ ถังปุ๋ยไฮโดรโปนิกส์ใส่ MgSO₄ กับ KH₂PO₄ ในถัง B เข้มกว่าถังโดรนมากเป็นปกติ
+    (แยกถัง A/B เพราะแคลเซียม ไม่ใช่แมกนีเซียม) · หน้าถังยังเตือนให้ลองในขวดเหมือนเดิม · คู่ "ห้าม" ยังห้าม */
+ const pBad=q=>{if(q.lv==='bad')return true;if(q.lv!=='warn')return false;const fa=pFlags(((C0.find(x=>x.p.id===q.a))||nm.find(o=>o.p.id===q.a)||{}).p||{});return !(fa.caChel||fa.mgS)};
  const conf=(Cs,Rx)=>{const on=Cs.map((x,i)=>({p:x.p,i})).filter(x=>Rx.p[x.i]>1e-12),pp=precipPairs(on.concat(nm.map(o=>({p:o.p,i:-1})))).pairs;
   const ix=id=>{const h=on.find(x=>x.p.id===id);return h?h.i:-1};
-  return pp.filter(q=>q.lv==='bad'||(q.lv==='warn'&&!pFlags((on.find(x=>x.p.id===q.a)||nm.find(o=>o.p.id===q.a)||{}).p||{}).caChel)).map(q=>[ix(q.a),ix(q.b)]).filter(([a,b])=>a>=0||b>=0)};
- for(let g=0;g<6;g++){const cf=conf(C,R);if(!cf.length)break;const [i,j]=cf[0],opts=[i,j].filter(x=>x>=0).map(x=>{const Cn=C.filter((c,k)=>k!==x),Rn=run(Cn);return Rn&&Rn.T>0?{Cn,Rn,f:fitOf(Rn)}:null}).filter(Boolean);
+  return pp.filter(pBad).map(q=>[ix(q.a),ix(q.b)]).filter(([a,b])=>a>=0||b>=0)};
+ /* แก้คู่ชน: ตัดทั้งกลุ่มที่ชนกับอีกข้าง (ไม่ใช่ทีละตัว — คลังมีฟอสเฟตหลายตัว ตัดทีละตัวแอปจะหยิบตัวใหม่มาชนอีกจนหมดรอบ แล้วบอกผิดว่า "ใกล้ที่สุดแล้ว")
+    ของในถังที่ชนกับตัวเสริม/จุลธาตุในถัง (ตัดไม่ได้) → ตัดฝั่งปุ๋ยธาตุหลัก */
+ const clash=(c,o)=>precipPairs([{p:c.p},{p:o.p}]).pairs.some(pBad);
+ for(let g=0;g<6;g++){const cf=conf(C,R);if(!cf.length)break;const [i,j]=cf[0],side=x=>{const o=C[x];return C.map((c,k)=>k).filter(k=>k===x||(k!==(x===i?j:i)&&clash(C[k],x===i?C[j]:C[i])&&C[k].src!=='tank'))};
+  const opts=[i,j].filter(x=>x>=0).map(x=>{const rm=x===i&&j>=0?side(i):x===j&&i>=0?side(j):[x],Cn=C.filter((c,k)=>!rm.includes(k)),Rn=Cn.length?run(Cn):null;return Rn&&Rn.T>0?{Cn,Rn,f:fitOf(Rn)}:null}).filter(Boolean);
   if(!opts.length)return null;const bst=opts.sort((a,b)=>b.f-a.f)[0];C=bst.Cn;R=bst.Rn}
  if(conf(C,R).length)return null;
  /* v118: เลือก “ตัวไหน” ด้วยโจทย์ข้างบน แต่ “เท่าไร” คิดด้วยตัวแบ่งปุ๋ยตัวเดียวกับถัง (tmMix) — กดใช้แล้วได้ตัวเลขเท่าที่บอกทุกตัว
@@ -5905,7 +5911,7 @@ function demPlanHTML(M,X,d){const {A,B}=demPlans(M,X),pc=v=>Math.round(v*100)+'%
  if(okA)H+=box(A,0,'🎯 จัดสูตรให้พอดี (ใช้ปุ๋ยที่มีอยู่)','ใช้สูตรนี้');
  if(okB)H+=box(B,1,okA?'🛒 ถ้ามีปุ๋ยเพิ่ม จะตรงกว่านี้':'🛒 ปุ๋ยที่มีจัดได้เท่านี้ — ถ้ามีปุ๋ยเพิ่ม','เพิ่มลงคลังและใช้สูตรนี้');
  if(H)return H+`<div class="tiny muted dm-pn">ต่อถัง ${fmt(X.tank,0)} ล. · ไม่เกินฉลาก ไม่เกินค่าเกลือ · คิดด้วยตัวแบ่งปุ๋ยเดียวกับถัง กดใช้แล้วได้ตามนี้ทุกตัว · ปุ๋ยที่จัดให้เป็นค่าแนะนำ เปลี่ยนน้ำ อากาศ หรือระยะพืช ปริมาณจะปรับตามให้เอง</div>`;
- return d.fit<0.9?`<div class="dm-plan none">🎯 จากปุ๋ยในถังและในคลังตอนนี้ สัดส่วนนี้ใกล้ที่สุดแล้ว${d.miss.length?` — ยังไม่มีปุ๋ยที่ให้${d.miss.map(k=>NP_TH[EL6[k]]).join(' ')}`:''}</div>`:''}
+ return d.fit<0.9?`<div class="dm-plan none">🎯 ${A?'จากปุ๋ยในถังและในคลังตอนนี้ สัดส่วนนี้ใกล้ที่สุดแล้ว':'ยังหาสูตรที่ตรงกว่านี้จากปุ๋ยในคลังไม่ได้'}${d.miss.length?` — ยังไม่มีปุ๋ยที่ให้${d.miss.map(k=>NP_TH[EL6[k]]).join(' ')}`:''}</div>`:''}
 function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
  const inTank=new Set(M.ok.map(o=>o.p.id)),sug=k=>{const e=EL6[k],c=(S.products||[]).filter(p=>!inTank.has(p.id)&&MAC_K.includes(pkOf(p))).map(p=>[p,pElem(p)]).filter(([,v])=>(v[e]||0)>0)
   .sort((a,b)=>(b[1][e]/EL6.reduce((s,x)=>s+(b[1][x]||0),0))-(a[1][e]/EL6.reduce((s,x)=>s+(a[1][x]||0),0))).slice(0,2).map(([p])=>pNm(p));return c.length?c.join(' หรือ ')+' (มีในคลังแล้ว)':DEM_SUG[e]};
@@ -5914,7 +5920,14 @@ function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
  const L=[];d.miss.forEach(k=>L.push(`<li class="info">ℹ️ ยังไม่มี<b>${NP_TH[EL6[k]]}</b> (ต้องการ ${pc(d.tg[k])} ของธาตุหลัก) — ถ้าจะเพิ่ม ใช้ ${esc(sug(k))} · ถ้าใส่ทางดินแล้วไม่ต้องเพิ่ม</li>`));
  {const hiK=d.show.filter(k=>d.need[k]>0&&d.gt[k]>d.tg[k]*1.33).sort((a,b)=>(d.gt[b]-d.tg[b])-(d.gt[a]-d.tg[a]))[0];
   if(hiK!=null&&d.gt[hiK]-d.tg[hiK]>=0.1){const lo=d.show.filter(k=>d.st[k]==='lo').map(k=>d.lab[k]);const src=M.nut.filter(o=>MAC_K.includes(pkOf(o.p))&&(pElem(o.p)[EL6[hiK]]||0)>0).sort((a,b)=>b.pct*(pElem(b.p)[EL6[hiK]]||0)-a.pct*(pElem(a.p)[EL6[hiK]]||0))[0];
-   L.push(`<li class="info">ℹ️ <b>${d.lab[hiK]} มากไป</b> (${pc(d.gt[hiK])} แทน ${pc(d.tg[hiK])}) ทำให้ ${lo.length?lo.join(' '):'ธาตุอื่น'} ดูน้อยลงตามสัดส่วน — ลด ${src?esc(pNm(src.p)):'ตัวที่ให้ '+d.lab[hiK]} ก่อน แล้วค่อยดูว่ายังน้อยจริงไหม</li>`)}}
+   /* v121: แอปจัดสัดส่วนดีที่สุดแล้ว (ตรวจกับตัวแก้อิสระ) — ธาตุที่ยังเกินคือมากับปุ๋ยที่ให้ธาตุที่ขาดด้วย ลดตัวนั้นแล้วไม่ตรงขึ้น
+      บอกให้ลดเฉพาะเมื่อตัวที่ให้ธาตุนั้นเป็นตัวที่ผู้ใช้ล็อกปริมาณเอง */
+   if(src&&!src.fixd&&M.dm)L.push(`<li class="info">ℹ️ <b>${d.lab[hiK]} มากไป</b> (${pc(d.gt[hiK])} แทน ${pc(d.tg[hiK])}) — มากับ ${esc(pNm(src.p))}${lo.length?` ซึ่งเป็นตัวที่ให้ ${lo.join(' ')} ด้วย`:''} · จากปุ๋ยในถังตอนนี้ แอปผสมให้ตรงที่สุดแล้ว ลดตัวไหนก็ไม่ตรงขึ้น — ดูกล่องจัดสูตรว่าควรเพิ่มหรือเปลี่ยนตัวไหน</li>`);
+   else L.push(`<li class="info">ℹ️ <b>${d.lab[hiK]} มากไป</b> (${pc(d.gt[hiK])} แทน ${pc(d.tg[hiK])}) ทำให้ ${lo.length?lo.join(' '):'ธาตุอื่น'} ดูน้อยลงตามสัดส่วน — ลด ${src?esc(pNm(src.p)):'ตัวที่ให้ '+d.lab[hiK]} ก่อน แล้วค่อยดูว่ายังน้อยจริงไหม</li>`)}}
+ /* v121: สัดส่วนมาก่อน → ถ้าธาตุหนึ่งมีแค่จากปุ๋ยที่ใส่เต็มฉลากแล้ว N P K ใส่เพิ่มไม่ได้ (สัดส่วนจะเพี้ยน) ค่าเกลือที่เหลือไปตกที่ตัวเสริม — บอกเหตุและทางแก้ */
+ {const dm=M.dm;if(dm&&!dm.bind&&dm.q&&dm.q.some(v=>v<1-1e-6)&&dm.capE){const ce=dm.capE.filter(k=>d.need[k]>0&&d.st[k]!=='hi');
+  if(ce.length){const by=k=>M.nut.filter(o=>MAC_K.includes(pkOf(o.p))&&!o.fixd&&(pElem(o.p)[EL6[k]]||0)>0).map(o=>esc(pNm(o.p))).join(', ')||'ตัวที่ใส่';
+   L.push(`<li class="info">ℹ️ <b>ปุ๋ยธาตุหลักใส่ได้แค่นี้ ทั้งที่ค่าเกลือยังเหลือ</b> — ${ce.map(k=>`${d.lab[k]} มีแค่จาก ${by(k)} ซึ่งใส่เต็มฉลากแล้ว`).join(' · ')} ใส่ N P K มากกว่านี้ ${ce.map(k=>d.lab[k]).join(' ')} จะต่ำกว่าสัดส่วนที่พืชต้องการ ค่าเกลือที่เหลือจึงไปที่ตัวเสริม · อยากได้ปุ๋ยมากขึ้นโดยสัดส่วนยังตรง เพิ่มปุ๋ยที่มี${ce.map(k=>NP_TH[EL6[k]]).join('/')} (ดูกล่องจัดสูตร) หรือเช็กอัตราบนฉลากว่าตั้งไว้ถูก</li>`)}}}
  if(d.lim!=null)L.push(`<li class="info">ℹ️ สัดส่วนน้อยที่สุด: <b>${NP_TH[EL6[d.lim]]}</b> — ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
  d.over.forEach(k=>{if(d.av[k]>0)L.push(`<li class="warn">⚠️ มี<b>${NP_TH[EL6[k]]}</b> ${pc(d.gt[k])} ของธาตุหลัก ซึ่งช่วงนี้ควรงด — แอปจำกัดไว้ไม่ให้เกินเกณฑ์</li>`)});
  if(M.nut.some(o=>o.why2==='dem'))L.push(`<li class="ok">✅ แอปแบ่งปริมาณปุ๋ยธาตุหลักให้ได้ธาตุ<b>ตรงสัดส่วน</b>มากที่สุด${M.nut.some(o=>o.why2==='dem'&&o.demBind)?' ภายในค่าเกลือที่ใช้ได้':''} — ส่วนที่เกินสัดส่วนพืชไม่ได้ใช้เพิ่ม จึงไม่ใส่ให้เปลืองค่าเกลือ</li>`);
