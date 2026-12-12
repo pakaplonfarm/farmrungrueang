@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v116';
+const APP_VER='v118';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4502,11 +4502,16 @@ function budAlloc(L,sens,wf,uc,DM){const oc=osmCapOf(L,sens,wf,uc);
   const mt=Math.max(...pw.map(priTier));fr.forEach((x,i)=>{x.tier=priTier(pw[i]);x.top=x.tier===mt})}
  /* v108: ปุ๋ยธาตุหลัก (เกล็ด/น้ำ/ธาตุรอง) แบ่งงบของกลุ่มตามสัดส่วนที่พืชต้องการ — จุลธาตุและสารเสริมได้งบตามระดับความสำคัญเหมือนเดิม */
  let dm=null;const mi=DM&&DM.D?fr.map((x,i)=>i).filter(i=>fr[i].mac&&fr[i].pctA>0&&fr[i].w>0&&fr[i].nv&&EL6.some(e=>(fr[i].nv[e]||0)>0&&((DM.D[e]||0)>0||((DM.AV||{})[e]||0)>0))):[];
- if(mi.length){const Rm=mi.reduce((a,i)=>a+t[i],0),its=mi.map(i=>fr[i]);dm=demLP(its,Rm,oc,DM,L.filter(x=>x.fix));
-  if(dm){mi.forEach((i,k)=>{t[i]=fr[i].w*dm.p[k]/oc});
-   /* งบที่กลุ่มธาตุหลักใช้ไม่หมด (ตรงสัดส่วนแล้ว/ธาตุงด) คืนให้ตัวอื่นที่ยังได้ไม่ครบ */
-   if(over){const oi=fr.map((x,i)=>i).filter(i=>!mi.includes(i)),left=Rm-mi.reduce((a,i)=>a+t[i],0);if(left>1e-12&&oi.length){const want=oi.map(i=>Math.max(0,os[i]-t[i])),sw=want.reduce((a,b)=>a+b,0);
-    if(sw>1e-12){const g=sw<=left?want:wfill(want.map(v=>v/left)).map(v=>v*left);oi.forEach((i,k)=>{t[i]+=g[k]})}}}}}
+ /* v118: ธาตุหลักจากตัวที่ไม่ได้อยู่ในกลุ่มนี้ (Mg ใน MIX EDTA, N ในอะมิโน, ตัวที่ตั้งเอง) นับเป็นธาตุที่มีอยู่แล้วตอนจัดสัดส่วน
+    เดิมนับเฉพาะตัวที่ตั้งเอง — สัดส่วนที่จัดกับที่แถบแสดงจึงไม่ตรงกันเมื่อมีอะมิโน/MIX ในถัง */
+ if(mi.length){const t0=t.slice(),oi=fr.map((x,i)=>i).filter(i=>!mi.includes(i)),Rm=mi.reduce((a,i)=>a+t0[i],0),its=mi.map(i=>fr[i]),fixU=L.filter(x=>x.fix),
+   nvI=oi.filter(i=>fr[i].nv&&EL6.some(e=>(fr[i].nv[e]||0)>0)),fxOf=tn=>fixU.concat(nvI.map(i=>({nv:fr[i].nv,pctA:over&&fr[i].w?Math.min(fr[i].pctA,tn[i]*oc/fr[i].w):fr[i].pctA})));
+  /* งบที่กลุ่มธาตุหลักใช้ไม่หมด (ตรงสัดส่วนแล้ว/ธาตุงด) คืนให้ตัวอื่นที่ยังได้ไม่ครบ — ถ้าตัวที่ได้คืนมีธาตุหลัก (อะมิโน/MIX) สัดส่วนเปลี่ยน
+     จึงคิดซ้ำจนนิ่ง (ไม่เกิน 4 รอบ) ให้สัดส่วนที่จัดกับที่แสดงตรงกัน */
+  let tn=t0;for(let it=0;it<4;it++){const d2=demLP(its,Rm,oc,DM,fxOf(tn));if(!d2)break;dm=d2;const tt=t0.slice();mi.forEach((i,k)=>{tt[i]=fr[i].w*dm.p[k]/oc});
+   if(over){const left=Rm-mi.reduce((a,i)=>a+tt[i],0);if(left>1e-12&&oi.length){const want=oi.map(i=>Math.max(0,os[i]-t0[i])),sw=want.reduce((a,b)=>a+b,0);
+    if(sw>1e-12){const g=sw<=left?want:wfill(want.map(v=>v/left)).map(v=>v*left);oi.forEach((i,k)=>{tt[i]=t0[i]+g[k]})}}}
+   const ch=nvI.some(i=>Math.abs(tt[i]-tn[i])>1e-9*Math.max(1e-6,tn[i]));t=tt;tn=tt;if(!ch)break}}
  const inM=new Set(dm?mi:[]);
  if(over||dm)fr.forEach((x,i)=>{if(inM.has(i)){x.tier=null;x.top=false;const np=dm.p[mi.indexOf(i)];if(np<x.pctA-1e-12){x.pctA=np;x.why='dem';x.demBind=dm.bind}return}
   if(!over||!x.w)return;const np=t[i]*oc/x.w;if(np<x.pctA-1e-12){x.pctA=np;x.why='osm'}});
@@ -4543,15 +4548,18 @@ function tmWNote(M,X){const cW=M.cov&&M.cov.wNeed>X.w*1.1&&M.cov.wNeed<=60?M.cov
  return `<div class="note warn tm-w tm-w2"><div><b>ไม่ต้องเพิ่มน้ำเป็น ${fmt(wSet,1)} ล./ไร่</b> — ตัวเลขนี้คือน้ำที่ต้องใช้ถ้าจะใส่ปุ๋ยครบอัตราฉลาก ซึ่งมากเกินสำหรับโดรน (${rng} · ที่ ${fmt(wSet,0)} ล./ไร่ ถัง ${X.tank} ล. พ่นได้แค่ ${fmt(X.tank/wSet,1)} ไร่/เที่ยว)${wxT}${cT&&cW>X.w*1.001?' · '+cT:''}
   <div style="margin-top:6px">✅ แอปลดอัตราปุ๋ยให้พอดีน้ำ ${fmt(X.w,1)} ล./ไร่แล้ว — ผสมตามช่อง “แนะนำ” ได้เลย${pr?` (ได้ปุ๋ย${pr})`:''}</div>
   <div class="tiny" style="margin-top:6px">ทำไมไม่ครบฉลาก: ฉลาก “ต่อน้ำ 20 ลิตร” คิดจากเครื่องพ่นน้ำมาก (×${X.mult} ≈ ${X.mult*20} ล./ไร่) ถ้าอัดปริมาณเท่านั้นลงน้ำโดรน ความเข้มสูงจนใบไหม้ · ปุ๋ยทางใบให้ธาตุหลักได้ทีละน้อยอยู่แล้ว จึงเป็นตัวเสริม — N P K ส่วนใหญ่ให้ทางดิน ถ้าต้องการทางใบมากขึ้นให้พ่นซ้ำเป็นรอบ ๆ ด้วยอัตรานี้</div></div>${up}</div>`}
-function tmMix(X){const st=tmState();let ppPairs=[];
- const rows=st.items.map(it=>{const p=S.products.find(x=>x.id===it.id);if(!p)return null;const o=tmCalc(p,X);o.dose=it.dose==='max'?'max':'rec';o.fixC=it.c!=null&&isFinite(+it.c)&&+it.c>=0?+it.c:null;o.use=o.ok?(o.dose==='max'?o.max:o.rec):0;o.tUse=o.use*o.rpt;o.pct=X.w&&!o.K.adj?o.use*o.dens/X.w/10:0;o.pct0=o.pct;return o}).filter(Boolean);
+function tmMix(X,ovr){const st=tmState();let ppPairs=[];
+ /* ovr = ลองชุดอื่นโดยไม่แตะถังจริง (ตัวจัดสูตรใช้คิดปริมาณด้วยตัวแบ่งตัวเดียวกับถัง) */
+ const ITEMS=ovr&&ovr.items?ovr.items:st.items,prodOf=id=>(ovr&&ovr.prods&&ovr.prods.find(p=>p.id===id))||S.products.find(x=>x.id===id);
+ const rows=ITEMS.map(it=>{const p=prodOf(it.id);if(!p)return null;const o=tmCalc(p,X);o.dose=it.dose==='max'?'max':'rec';o.fixC=it.c!=null&&isFinite(+it.c)&&+it.c>=0?+it.c:null;o.use=o.ok?(o.dose==='max'?o.max:o.rec):0;o.tUse=o.use*o.rpt;o.pct=X.w&&!o.K.adj?o.use*o.dens/X.w/10:0;o.pct0=o.pct;return o}).filter(Boolean);
  const ok=rows.filter(o=>o.ok);const salts=ok.filter(o=>o.salt);
  /* งบความเข้มแยกตามกลไกที่ทำให้ใบไหม้ (ดู budAlloc): ไม่บวกข้ามกลไก — ใส่จุลธาตุคีเลตเพิ่ม ไม่ทำให้ปุ๋ยหลักถูกลดครึ่ง */
  const nut=ok.filter(o=>o.cap>0&&!o.K.pest&&!o.K.adj);
  /* ตั้งปริมาณเอง: ความเข้มคงที่ตามที่ตั้ง (ต่อลิตรน้ำผสม) ไม่ว่าถังใหญ่เล็ก */
  nut.forEach(o=>{o.fixd=o.fixC!=null;if(o.fixd){o.use=o.fixC*X.w;o.tUse=o.fixC*X.tank;o.pct=o.fixC*o.dens/10}});
  const PR=typeof nutPri==='function'?nutPri(X):null;
- const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri,nv:pElem(o.p),mac:MAC_K.includes(pkOf(o.p))}});
+ const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri,nv:pElem(o.p),mac:MAC_K.includes(pkOf(o.p))||(pkOf(o.p)==='bio'&&EL6.some(e=>(pElem(o.p)[e]||0)>0))}});
+ /* v118: สารเสริมที่มีธาตุหลัก (อะมิโน N 13% · เมไทโอนีน N+S) เข้ากลุ่มจัดสัดส่วนด้วย — N จากอะมิโนก็คือ N ช่วงงด N จึงลดได้ ไม่ใช่ไปตัดปุ๋ยตัวอื่นแทน */
  const B=budAlloc(L,X.sens,X.wf,X.oc,PR&&PR.D?PR:null);
  L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=x.fix?1:own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.demBind=x.demBind;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.plab});
  const saltCap=B.oc,saltPct=L.reduce((a,x)=>a+x.w*x.pctA,0),saltPct0=L.reduce((a,x)=>a+x.w*x.pct,0),hi=saltCap?saltPct/saltCap:0,hiFull=saltCap?saltPct0/saltCap:0;
@@ -4602,7 +4610,9 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  st.push('กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง พ่นให้หมดภายใน 2–4 ชม.');
  /* ลำดับแบบเป็นกลุ่ม (บอกวิธีครั้งเดียวต่อกลุ่ม) + เลขลำดับของแต่ละสินค้า ใช้ทั้งรายการเทและตารางทั้งแปลง */
  const seq=[],rank={};let no=0;
- const sub=x=>x.o.K.pest?(x.form?fLab(x.form):''):x.o.K.n+(x.form&&!['FOL','FOLS','HUM'].includes(x.form)?' · '+fLab(x.form):'')+(MIX_ROLE_T[mixRole(x.o.p)]?' · '+MIX_ROLE_T[mixRole(x.o.p)]:'');
+ /* v118: บอกสารเคมีจริงของแม่ปุ๋ย (KNO₃, KH₂PO₄, Mg(NO₃)₂·6H₂O …) ให้รู้ว่ากำลังเทอะไร */
+ const chf=p=>{const c=typeof osmChem==='function'?osmChem(p):null;return c&&OSM_CHEM[c]?' · '+OSM_CHEM[c][2]:''};
+ const sub=x=>x.o.K.pest?(x.form?fLab(x.form):''):x.o.K.n+chf(x.o.p)+(x.form&&!['FOL','FOLS','HUM'].includes(x.form)?' · '+fLab(x.form):'')+(MIX_ROLE_T[mixRole(x.o.p)]?' · '+MIX_ROLE_T[mixRole(x.o.p)]:'');
  const item=x=>{no++;rank[x.o.p.id]=no;seq.push({t:'item',no,id:x.o.p.id,name:pNm(x.o.p),amt:qf(x.o.tUse,x.o.u),sub:sub(x),warn:x.o.K.pest&&!x.form,ed:x.o.cap>0&&!x.o.K.pest&&!x.o.K.adj,fx:!!x.o.fixd,vol:X.tank})};
  no++;seq.push({t:'water',no,name:`เติมน้ำ ${Math.round(X.tank*0.5)}–${Math.round(X.tank*0.75)} ล.`,sub:'เปิดกวนไว้ อย่าเทยาลงถังเปล่า'});
  if(cond.length){seq.push({t:'group',name:'ปรับสภาพน้ำ',hint:'ใส่ก่อนยาทุกตัว'});cond.forEach(item)}
@@ -4683,7 +4693,7 @@ function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const mb=pMob(p);const st=K.pest?`<div class="tiny muted">ยาไม่เช็ก % ห้ามใส่เกินฉลาก${mb&&MOB[mb].D?` · ${MOB[mb].n} ต้องการละออง ≥${MOB[mb].D} จุด/ตร.ซม. ค่าบินคิดน้ำให้แล้ว`:''}</div>`:K.adj?'':'';
  /* อัตราที่ลดแล้ว: บอกเป็นขั้นจากฉลาก → เพดานของตัวเอง → แบ่งค่าเกลือ/ธาตุกับตัวอื่น ใช้ “% ของฉลาก” แบบเดียวกับผลวิเคราะห์ */
  const lab_=o.dose==='max'?o.L2:o.L1,capR=o.capRai!=null&&isFinite(o.capRai)?o.capRai:Infinity,st1=o.dose==='max'?o.max:o.rec;/* อัตราหลังเพดานของตัวเอง ก่อนแบ่งกับตัวอื่น */
- const scl=fx<1?`<div class="tiny tm-scl">✓ <b>ลดแล้ว</b> — ใช้ ${qf(o.use,u)}/ไร่ (${Math.round(o.use/lab_*100)}% ของฉลาก): ฉลาก ${qf(lab_,u)}${st1<lab_*0.995?` → เข้มได้ไม่เกิน ${capf(o.cap)}% ที่น้ำ ${fmt(X.w,1)} ล. = ${qf(st1,u)}`:''} → ${o.why2==='dem'?(o.demBind?`ค่าเกลือเต็ม แบ่งปุ๋ยธาตุหลักตามสัดส่วนที่${esc(X.cropN||'พืช')}ต้องการช่วงนี้`:`ปรับตามสัดส่วนธาตุที่${esc(X.cropN||'พืช')}ต้องการ (ธาตุที่ควรงดไม่เกินเกณฑ์)`):o.why2==='el'?`${MICRO_EL[p.el]||SEC_EL[p.el]||'ธาตุ'}ซ้ำกับตัวอื่นในถัง แบ่งเพดานกัน`:(o.tier!=null?(o.top?`ค่าเกลือเต็ม ตัวนี้สำคัญที่สุดในถังช่วงนี้ ได้ก่อนแต่ยังต้องแบ่ง`:o.tier<=1?`ค่าเกลือเต็ม พืชต้องการตัวนี้น้อยช่วงนี้ จึงลดก่อน`:`ค่าเกลือเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน`):`แบ่งค่าเกลือกับตัวอื่นในถัง`)} เหลือ ${qf(o.use,u)} · ${o.why2==='el'?'ธาตุนี้รวมกัน':'ค่าเกลือรวมทั้งถัง'}${o.why2==='dem'&&!o.demBind?'ไม่เกินเพดาน':'พอดีเพดาน ไม่เกิน'}</div>`:'';
+ const scl=fx<1?`<div class="tiny tm-scl">✓ <b>ลดแล้ว</b> — ใช้ ${qf(o.use,u)}/ไร่ (${Math.round(o.use/lab_*100)}% ของฉลาก): ฉลาก ${qf(lab_,u)}${st1<lab_*0.995?` → เข้มได้ไม่เกิน ${capf(o.cap)}% ที่น้ำ ${fmt(X.w,1)} ล. = ${qf(st1,u)}`:''} → ${o.why2==='dem'?(o.demBind?`ค่าเกลือเต็ม แบ่งปุ๋ยธาตุหลักตามสัดส่วนที่${esc(X.cropN||'พืช')}ต้องการช่วงนี้`:`ลดให้สัดส่วนธาตุตรงกับที่${esc(X.cropN||'พืช')}ต้องการช่วงนี้ — ใส่เต็มฉลากแล้วธาตุบางตัวเกินสัดส่วน (ค่าเกลือยังไม่เต็ม)`):o.why2==='el'?`${MICRO_EL[p.el]||SEC_EL[p.el]||'ธาตุ'}ซ้ำกับตัวอื่นในถัง แบ่งเพดานกัน`:(o.tier!=null?(o.top?`ค่าเกลือเต็ม ตัวนี้สำคัญที่สุดในถังช่วงนี้ ได้ก่อนแต่ยังต้องแบ่ง`:o.tier<=1?`ค่าเกลือเต็ม พืชต้องการตัวนี้น้อยช่วงนี้ จึงลดก่อน`:`ค่าเกลือเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน`):`แบ่งค่าเกลือกับตัวอื่นในถัง`)} เหลือ ${qf(o.use,u)} · ${o.why2==='el'?'ธาตุนี้รวมกัน':'ค่าเกลือรวมทั้งถัง'}${o.why2==='dem'&&!o.demBind?'ไม่เกินเพดาน':'พอดีเพดาน ไม่เกิน'}</div>`:'';
  const shortN=!scl&&o.short?`<div class="note warn small">ใส่ตามฉลากต่ำสุด ${qf(o.L1,u)}/ไร่ ต้องใช้น้ำ <b>${fmt(Math.ceil(o.needW*2)/2,1)} ล./ไร่</b> ขึ้นไป${o.needW>wDrone(X.crop).max?' (เกินที่โดรนพ่นได้ — ใช้อัตราที่ลดแล้ว)':''} ตอนนี้ใส่ได้ไม่เกิน ${qf(o.capRai,u)}/ไร่${X.wf<0.999?` <span class="muted">(รวมผลอากาศ ×${fmt(X.wf,2)})</span>`:''}</div>`:'';
  const kh=pKindHint(p)?`<div class="note warn small">${esc(pKindHint(p))} <button class="lnk" data-act="editProd" data-id="${p.id}">แก้ประเภท</button></div>`:'';
  const fxL=o.fixd?`<div class="tm-fx">🔒 ตั้งเอง <b>${qf(o.tUse,u)}</b>/ถัง ${fmt(X.tank,0)} ล. (${qf(o.use,u)}/ไร่ · ${Math.round(o.use/(o.dose==='max'?o.L2:o.L1)*100)}% ของฉลาก) <button class="lnk" data-act="tmAmt" data-id="${p.id}" data-v="${X.tank}">ปรับ</button> <button class="lnk" data-act="tmAmtReset" data-id="${p.id}">คืนค่าแนะนำ</button></div>`:'';
@@ -4798,9 +4808,9 @@ Object.assign(ACT,{
  tmAmt:a=>tmAmtOpen(a.dataset.id,num(a.dataset.v)),
  tmOc:()=>tmOcOpen(),
  dmPlan:async a=>{const X=tmCtx(),M=tmMix(X),PP=demPlans(M,X),P=a&&a.dataset&&a.dataset.new==='1'?PP.B:PP.A;if(!P||!P.items.length){toast('ยังไม่มีสูตรที่ดีกว่านี้');return}
-  for(const it of P.items){if(it.src!=='pre')continue;const x=PRESET_DTWP.find(y=>'pre:'+y.key===it.id);if(!x)continue;const doc=preDoc(x);if(!await save('products',doc))return;if(!S.products.some(q=>q.id===doc.id))S.products.push(doc);it.id=doc.id}
-  const st=tmState();P.items.forEach(it=>{let r=st.items.find(q=>q.id===it.id);if(!r){r={id:it.id,dose:'rec'};st.items.push(r)}r.c=it.c});
-  const dr=new Set(P.drop.map(p=>p.id));st.items=st.items.filter(q=>!dr.has(q.id));tmSave();tmRefresh(true);
+  const idM={};for(const it of P.items){if(it.src!=='pre')continue;const x=PRESET_DTWP.find(y=>'pre:'+y.key===it.id);if(!x)continue;const doc=preDoc(x);if(!await save('products',doc))return;if(!S.products.some(q=>q.id===doc.id))S.products.push(doc);idM[it.id]=doc.id}
+  /* v118: ใส่ชุดเดียวกับที่ตัวจัดสูตรคิดไว้ (ค่าแนะนำ ไม่ล็อก) → ตัวเลขในถังตรงกับที่กล่องบอกทุกตัว */
+  const st=tmState();st.items=P.ov.map(it=>({...it,id:idM[it.id]||it.id}));_dmPC=null;tmSave();tmRefresh(true);
   const nX=tmCtx(),nM=tmMix(nX),nd=demStat(nM,tmNut(nM,nX));toast(`จัดสูตรแล้ว — ตรงสัดส่วน ${nd?Math.round(nd.fit*100):Math.round(P.fit*100)}%${P.items.some(x=>x.src==='pre')?' · เพิ่มสินค้าใหม่ลงคลังให้แล้ว':''}`)},
  tmOcStep:a=>{const T=UI.tmOC;if(!T)return;const el=$('#toc-v');const v=Math.round((num(el&&el.value)+(+a.dataset.d)*0.1)*100)/100;tmOcSet(v)},
  tmOcSave:()=>{const T=UI.tmOC;if(!T)return;const st=tmState(),auto=Math.abs(T.v-T.A)<0.005;if(auto)delete st.oc;else st.oc=Math.round(T.v*100)/100;tmSave();closeModal();UI.tmOC=null;tmRefresh(true);toast(auto?'ใช้ค่าแนะนำอัตโนมัติ — ปรับตามพืชและอากาศให้เอง':`ตั้งเพดานค่าเกลือ ${capf(st.oc)}% แล้ว · ${OC_Z[ocZone(st.oc,T.A)].n}`)},
@@ -5150,7 +5160,7 @@ function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad
  if(X.wxc&&X.wf<0.999&&M.nut.length){const M1=tmMix({...X,wf:1}),w1=Math.ceil(M1.needW*2)/2,bw=tmWxBest();
   const df=M.nut.map(o=>{const o1=M1.nut.find(x=>x.p.id===o.p.id);return o1&&o1.use>0&&o.use<o1.use*0.995?`${esc(pNm(o.p))} ${qf(o.use,o.u)}/ไร่ <span class="muted">(ช่วงอากาศดี ${qf(o1.use,o1.u)})</span>`:''}).filter(Boolean);
   R.push(`🌡️ ${esc(X.wxc.lab)}: เพดานลดเหลือ <b>×${fmt(X.wf,2)}</b> — ${X.wxc.why.map(esc).join(' · ')}${df.length?`<br>อัตราที่ลดเพราะอากาศ: ${df.join(', ')}`:'<br>ถังนี้ยังอยู่ในเพดานที่ลดแล้ว ไม่ต้องลดอัตรา'}<br>${bw?`ย้ายไปพ่น <b>${bw}</b>`:'เลื่อนไปเช้าตรู่หรือหลัง 17:00 น.'} ใช้เพดานมาตรฐาน${M1.needW>X.w*1.001?(w1<=WD.max?` — ใส่ครบตามฉลากต้องใช้น้ำ ≥ ${fmt(w1,1)} ล./ไร่`:' — อัตราเพิ่มขึ้นแต่ยังไม่ครบฉลาก (ข้อจำกัดของน้ำโดรน)'):' — ใส่ครบตามฉลากด้วยน้ำเท่าเดิม'}`)}
- if(cut.length){const rs=o=>[o.pctLab>o.cap*1.001?`ตามฉลากเข้ม ${pctf(o.pctLab)} เกินเพดานของตัวเอง ${fmt(o.cap,1)}%`:'',o.why2==='osm'?(o.tier!=null?(o.top?'ค่าเกลือรวมเต็ม ตัวนี้สำคัญที่สุดจึงได้ก่อน แต่ยังต้องแบ่ง':o.tier<=1?'ค่าเกลือรวมเต็ม ลดตัวนี้ก่อนเพราะพืชต้องการน้อยช่วงนี้':'ค่าเกลือรวมเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน'):'ค่าเกลือรวมเต็ม จึงลดตัวที่กินค่าเกลือมากสุด'):'',o.why2==='el'?`${MICRO_EL[o.p.el]||SEC_EL[o.p.el]||'ธาตุ'}ซ้ำกับตัวอื่น`:'',o.why2==='dem'?(o.demBind?'ค่าเกลือรวมเต็ม แบ่งให้สัดส่วนธาตุตรงความต้องการของพืช':'ปรับให้สัดส่วนธาตุตรงความต้องการของพืช (ธาตุที่ควรงดไม่เกินเกณฑ์)'):''].filter(Boolean).join(' และ');
+ if(cut.length){const rs=o=>[o.pctLab>o.cap*1.001?`ตามฉลากเข้ม ${pctf(o.pctLab)} เกินเพดานของตัวเอง ${fmt(o.cap,1)}%`:'',o.why2==='osm'?(o.tier!=null?(o.top?'ค่าเกลือรวมเต็ม ตัวนี้สำคัญที่สุดจึงได้ก่อน แต่ยังต้องแบ่ง':o.tier<=1?'ค่าเกลือรวมเต็ม ลดตัวนี้ก่อนเพราะพืชต้องการน้อยช่วงนี้':'ค่าเกลือรวมเต็ม ลดเพื่อให้ตัวที่สำคัญกว่าได้ก่อน'):'ค่าเกลือรวมเต็ม จึงลดตัวที่กินค่าเกลือมากสุด'):'',o.why2==='el'?`${MICRO_EL[o.p.el]||SEC_EL[o.p.el]||'ธาตุ'}ซ้ำกับตัวอื่น`:'',o.why2==='dem'?(o.demBind?'ค่าเกลือรวมเต็ม แบ่งให้สัดส่วนธาตุตรงความต้องการของพืช':'ลดให้สัดส่วนธาตุตรงความต้องการของพืช (ใส่เต็มฉลากแล้วธาตุบางตัวเกินสัดส่วน)'):''].filter(Boolean).join(' และ');
   R.push(`แอปลดอัตราให้ไม่ไหม้ใบแล้ว: ${cut.map(o=>`${esc(pNm(o.p))} เหลือ ${qf(o.use,o.u)}/ไร่ = ${Math.round(fac(o)*100)}% ของฉลาก <span class="muted">(${rs(o)})</span>`).join(', ')} — ตัวเลขในรายการและปริมาณเทลงถังเป็นค่าที่ลดแล้ว`);
   const big=cut.filter(o=>o.pctLab>o.cap*1.001&&!o.byRai&&!o.drone);if(big.length&&X.mult&&X.w){const k=X.mult*20/X.w;R.push(`เหตุหลัก: อัตราข้างกล่อง “ต่อน้ำ 20 ลิตร” คิดสำหรับเครื่องพ่นน้ำมาก (×${X.mult} ≈ ${X.mult*20} ล./ไร่) พอใส่ปริมาณต่อไร่เท่าเดิมในน้ำโดรน ${fmt(X.w,1)} ล./ไร่ ความเข้มเพิ่ม ${fmt(k,k>=10?0:1)} เท่า — ไม่ได้เกิดจากการผสมหลายตัว`)}
   if(wN>X.w&&wN<=WD.max)R.push(`ถ้าจะใส่เต็มอัตราในถังเดียว ใช้น้ำ ≥ <b>${fmt(wN,1)} ล./ไร่</b> <button class="btn sm" data-act="tmUseW" data-w="${wN}">ใช้ค่านี้</button>`);
@@ -5196,7 +5206,7 @@ const PRESET_DTWP=[
  {g:'flake',key:'mkp',name:'ดวงตะวันเพชร 0-52-34',kind:'flake',npk:'0-52-34',r1:'50',r2:'100',unit:'g',chem:'mkp'},
  {g:'flake',key:'map',name:'ดวงตะวันเพชร 12-61-0',kind:'flake',npk:'12-61-0',r1:'100',r2:'120',unit:'g',chem:'map'},
  {g:'flake',key:'sop',name:'ดวงตะวันเพชร 0-0-50+17S',kind:'flake',npk:'0-0-50',nut:{S:'17'},r1:'20',r2:'30',unit:'g',chem:'sop'},
- {g:'flake',key:'urea',name:'ดวงตะวันเพชร 46-0-0 ยูเรีย',kind:'flake',npk:'46-0-0',r1:'100',r2:'200',unit:'g',chem:'urea',note:'ปุ๋ยเคมีมาตรฐาน ถุง 1 กก. · ไบยูเร็ตไม่เกิน 1% (เกรดทั่วไป ไม่ใช่เกรดฉีดใบไบยูเร็ตต่ำ ≤0.25%) · ฉีดโดรน 10 ล./ไร่ ยูเรียไม่ถึง 100 ก./ไร่ ไบยูเร็ตจึงต่ำกว่าระดับที่เคยทำให้ใบส้มเสียหายหลายสิบเท่า · ฉลากเป็นปุ๋ยใส่ดิน ไม่มีอัตราฉีดใบ: ตั้งไว้ 100–200 ก./น้ำ 20 ล. (0.5–1%) · ละลายแล้วน้ำเย็นลง กวนให้ใสก่อนใส่ตัวต่อไป'},
+ {g:'flake',key:'urea',name:'ดวงตะวันเพชร 46-0-0 ยูเรีย',kind:'flake',npk:'46-0-0',r1:'100',r2:'200',unit:'g',chem:'urea',note:'ปุ๋ยเคมีมาตรฐาน ถุง 1 กก. · ไบยูเร็ตไม่เกิน 1% (เกรดทั่วไป ไม่ใช่เกรดฉีดใบไบยูเร็ตต่ำ ≤0.25%) · ฉีดโดรน 10 ล./ไร่ ยูเรียไม่ถึง 100 ก./ไร่ ไบยูเร็ตจึงต่ำกว่าระดับที่เคยทำให้ใบส้มเสียหายหลายสิบเท่า · ฉลากเป็นปุ๋ยใส่ดิน ไม่มีอัตราฉีดใบ: ตั้งไว้ 100–200 ก./น้ำ 20 ล. (0.5–1%) · ละลายแบบดูดความร้อน แต่ที่ความเข้มถังโดรน (ไม่เกิน 1%) น้ำเย็นลงไม่ถึง 1°C — กวนให้ใสก่อนใส่ตัวต่อไปก็พอ'},
  {g:'flake',key:'can',name:'ดวงตะวันเพชร 15-0-0 แคลเซียมไนเตรท',kind:'sec',el:'Ca',nut:{N:'15',CaO:'26'},r1:'100',r2:'120',unit:'g',chem:'can'},
  {g:'flake',key:'mgn',name:'ดวงตะวันเพชร 10-0-0 แมกนีเซียมไนเตรท',kind:'sec',el:'Mg',nut:{N:'10',MgO:'15'},r1:'30',r2:'50',unit:'g',chem:'mgn',note:'ถุง G-grade 1 กก. “10-0-0+15 MgO” · กับปุ๋ยฟอสเฟตในถังเดียวกัน ต้องให้น้ำ pH ไม่เกิน 5 (Haifa) · เว็บบริษัท (ตารางรุ่นใหม่): ไม้ผล 30–50 ก. อ้อย/ข้าวโพด/มัน 30–40 ก. ข้าว/ผักใบ 20–30 ก. ต่อน้ำ 20 ล.'},
  {g:'flake',key:'mgs',name:'ดวงตะวันเพชร ดีเกลือ แมกนีเซียมซัลเฟต',kind:'sec',el:'Mg',nut:{MgO:'9',S:'12'},nutEl:true,r1:'30',r2:'50',unit:'g',chem:'mgs',note:'ถุง G-grade 1 กก. “แมกนีเซียมซัลเฟต ดีเกลือฝรั่ง Mg 9 S 12” (เฮปตะไฮเดรต) · ฉลากเขียน Mg เป็นธาตุ = MgO 14.9% · เมืองเกษตร: 30–50 ก./น้ำ 20 ล. · กับปุ๋ยฟอสเฟตในถังเดียวกัน ต้องให้น้ำ pH ไม่เกิน 5 (Haifa) ไม่งั้นตกตะกอน'},
@@ -5231,8 +5241,8 @@ const PRESET_DTWP=[
  {g:'bio',key:'pms',name:'ดวงตะวันเพชร พลังมันส์',kind:'bio',bio:'amino',r1:'20',r2:'40',unit:'cc',note:'เว็บบริษัท: กรดอะมิโน 5,000 ppm + สารเร่งลงหัว (Tuber stimulant/PGR) 6,000 ppm · 20–40 ซีซี/น้ำ 20 ล. มันสำปะหลังอายุ 80 วันขึ้นไป · ไม่ใช่ธาตุอาหาร'},
  {g:'bio',key:'sbt',name:'ดวงตะวันเพชร ซูก้าร์บีท',kind:'bio',bio:'sugar',r1:'10',r2:'20',unit:'cc',note:'น้ำตาลซอร์บิทอล (น้ำตาลทางด่วน) · 10–20 ซีซี/น้ำ 20 ล. ทุกระยะ · ไม่ใช่ธาตุอาหาร'},
  {g:'bio',key:'pro',name:'ดวงตะวันเพชร โปรชีวิต พลัส',kind:'bio',bio:'sea',r1:'10',r2:'20',unit:'cc',note:'เว็บบริษัทใช้ชื่อ “โปรซีวีดพลัส”: กรดอะมิโนอิสระ 5% · สารสกัดสไปรูลินา 20% · สารสกัดสาหร่าย Ascophyllum nodosum 10% · 10–20 ซีซี/น้ำ 20 ล. · ไม่ใช่ธาตุอาหาร'},
- {g:'bio',key:'amino80',name:'ไฮโดรเมท อะมิโน 80',kind:'bio',bio:'amino',r1:'10',r2:'20',unit:'g',note:'กรดอะมิโน 80% (ย่อยด้วยเอนไซม์) ใช้ในน้ำ pH 5–6.5 · อัตรา 10–20 ก./น้ำ 20 ล. ตามผงอะมิโน 80% ในตลาด (100–200 ก./น้ำ 200 ล.) — ฉลากไฮโดรเมทยังไม่พบ'},
- {g:'bio',key:'lmet',name:'ไฮโดรเมท แอล-เมไทโอนีน',kind:'bio',bio:'amino',r1:'1',r2:'2',unit:'g',note:'กรดอะมิโนแอล-เมไทโอนีน pH 7 · อัตรา 1–2 ก./น้ำ 20 ล. = 50–100 มก./ล. ตามงานวิจัยพ่นทางใบ (หอมหัวใหญ่ Khater 2024 · อินทผลัม 2026) — ไม่พบฉลากขายในไทย'},
+ {g:'bio',key:'amino80',name:'ไฮโดรเมท อะมิโน 80',kind:'bio',bio:'amino',nut:{N:'13'},r1:'10',r2:'20',unit:'g',note:'N 13% (ค่าต่ำสุดที่พบบ่อยของผงอะมิโน 80% ซึ่งมี N รวม 12–16% — กรดอะมิโนทุกตัวมีไนโตรเจน แอปจึงนับเข้า N ของถัง ถ้าฉลากบอก N ให้แก้ตามฉลาก) · กรดอะมิโน 80% (ย่อยด้วยเอนไซม์) ใช้ในน้ำ pH 5–6.5 · อัตรา 10–20 ก./น้ำ 20 ล. ตามผงอะมิโน 80% ในตลาด (100–200 ก./น้ำ 200 ล.) — ฉลากไฮโดรเมทยังไม่พบ'},
+ {g:'bio',key:'lmet',name:'ไฮโดรเมท แอล-เมไทโอนีน',kind:'bio',bio:'amino',nut:{N:'9.39',S:'21.49'},r1:'1',r2:'2',unit:'g',note:'สูตรเคมี C₅H₁₁NO₂S (149.21 ก./โมล): N 9.39% · S 21.49% แอปนับเข้า N และ S ของถัง · กรดอะมิโนแอล-เมไทโอนีน pH 7 · อัตรา 1–2 ก./น้ำ 20 ล. = 50–100 มก./ล. ตามงานวิจัยพ่นทางใบ (หอมหัวใหญ่ Khater 2024 · อินทผลัม 2026) — ไม่พบฉลากขายในไทย'},
  {g:'bio',key:'seaweed',name:'ไฮโดรเมท ซีวีด',kind:'bio',bio:'sea',r1:'3',r2:'5',unit:'g',note:'สาหร่ายทะเลสกัดเย็น ใช้ในน้ำ pH 5–7 · อัตรา 3–5 ก./น้ำ 20 ล. ตามผงสาหร่ายสกัดในตลาด (เร่งแตกตาใช้ได้ถึง 10–15 ก.) — ฉลากไฮโดรเมทยังไม่พบ'},
  {g:'bio',key:'fulvic90',name:'ไฮโดรเมท ฟูลวิก HQ 90',kind:'bio',bio:'humic',form:'HUM',r1:'5',r2:'5',unit:'g',note:'ฉลากหลังกล่อง: กรดฟูลวิก (Fulvic acid) 90% · pH 5–7 · OMRI Listed · 10 ซอง × 50 ก. · อัตรา: ฉีดพ่นทางใบ 5 ก./น้ำ 20 ล. ทุก 7–14 วัน · ฉีดพ่นลงดิน 300–500 ก./ไร่ · น้ำหยด 300 ก./ไร่ หรือ 100 ก./น้ำ 200 ล. · สรรพคุณตามกล่อง: ปรับโครงสร้างดิน เสริมระบบราก เพิ่มการดูดซึมธาตุอาหาร ลดพิษโลหะหนัก ช่วยพืชฟื้นตัว ตอบสนองต่อปุ๋ยและยาดีขึ้น ลดความเครียดจากแล้ง · ละลายได้ทุก pH ไม่ตกตะกอนกับปุ๋ยที่เป็นกรด · ลำดับผสม: ละลายผงในถังเล็กก่อน แล้วเทท้ายสุดหลังยาและปุ๋ยน้ำ'},
  {g:'bio',key:'surf',name:'ดวงตะวันเพชร ซุปเปอร์เซอร์เฟส',kind:'adj',adj:'stick',r1:'2',r2:'3',unit:'cc',note:'สารจับใบ ใส่หลังสุด · 2–3 ซีซี ต่อน้ำที่ผสมยาแล้ว 20 ล.'},
@@ -5607,10 +5617,10 @@ const DEM={durian:{leaf:{N:100,P:9,K:85,Ca:74,Mg:13,S:6},fruit:{N:100,P:19,K:245
 const DEM_SRC={ing:'สัดส่วนธาตุในเนื้อพืชที่โตเต็มศักยภาพ (Ingestad: N 100 K 65 P 13 S 9 Mg 8.5 Ca 7) ปรับเน้นตามระยะ',
  durLeaf:'ใบทุเรียนหมอนทอง (กรมวิชาการเกษตร): N 2.32 P 0.21 K 1.98 Ca 1.71 Mg 0.30 S 0.14%',
  durFruit:'ผลทุเรียน 1 ตัน (กรมวิชาการเกษตร): N 2.19 P 0.42 K 5.37 Ca 0.62 Mg 0.40 S 0.24 กก.',
- rubLeaf:'ใบยางที่เหมาะสม N 3.5 P 0.31 K 1.53 Ca 0.83 Mg 0.28% (Njukeng et al. 2013)',
- rubLatex:'ธาตุที่ออกไปกับน้ำยาง ~N 9 P 2 K 8 Mg 2 กก. ต่อยางแห้ง 1.4 ตัน (Jessy, สถาบันวิจัยยางอินเดีย)',
+ rubLeaf:'ใบยางที่เหมาะสม N 3.5 P 0.31 K 1.53 Ca 0.83 Mg 0.28% (Njukeng et al. 2013) · S ไม่มีในงานนี้ ใช้สัดส่วนทั่วไป 9 ต่อ N 100',
+ rubLatex:'ธาตุที่ออกไปกับน้ำยาง ~N 9 P 2 K 8 Mg 2 กก. ต่อยางแห้ง 1.4 ตัน (Jessy, สถาบันวิจัยยางอินเดีย) · Ca กับ S ไม่มีในข้อมูลนี้ — Ca ในน้ำยางมีน้อยมาก ใช้ 4 · S ใช้สัดส่วนทั่วไป 9 ต่อ N 100',
  rubYoung:'ยาง 2–41 เดือนใช้สูตรฟอสฟอรัสสูงกว่าช่วงหลัง ~2.5 เท่า (กรมวิชาการเกษตร 18-10-6 → 18-4-5)',
- coco:'มะพร้าวให้ผล: N 117 P 14 K 245 Ca 40 Mg 34 กก./เฮกตาร์/ปี (สถาบันวิจัยมะพร้าวศรีลังกา)'};
+ coco:'มะพร้าวให้ผล: N 117 P 14 K 245 Ca 40 Mg 34 กก./เฮกตาร์/ปี (สถาบันวิจัยมะพร้าวศรีลังกา) · S ไม่มีในข้อมูลนี้ ใช้สัดส่วนทั่วไป 9 ต่อ N 100'};
 const EMP=[0,0.5,1,2];
 function demandOf(crop,key,AI){if(!key||key==='rest')return null;
  const o=(v,noN,lab,src)=>{const D={},AV={};EL6.forEach(e=>D[e]=v[e]||0);if(noN){D.N=0;AV.N=25}return {D,AV,dlab:lab,dsrc:src}};
@@ -5624,7 +5634,8 @@ function demandOf(crop,key,AI){if(!key||key==='rest')return null;
   if(key==='fill')return o(F,0,'ขยายผล — ตามธาตุที่ผลใช้',sF);
   if(key==='late')return o(F,1,'ก่อนเก็บ — ตามธาตุในผล งดไนโตรเจน',sF)}
  if(crop==='rubber'){const L=DEM.rubber.leaf;
-  if(key==='tap')return o(DEM.rubber.latex,0,'ช่วงกรีด — ตามธาตุที่ออกไปกับน้ำยาง',DEM_SRC.rubLatex);
+  /* v117: ช่วงกรีดให้ N เกินสัดส่วนที่ต้องการได้ไม่เกิน 1.1 เท่า (ธาตุอื่น 1.3 เท่า) — N เกินเร่งยอด/ใบแทนน้ำยาง ถ้าฟอสฟอรัสมีแต่ใน 25-5-5 จะไม่ไล่ P จน N ล้น */
+  if(key==='tap'){const r=o(DEM.rubber.latex,0,'ช่วงกรีด — ตามธาตุที่ออกไปกับน้ำยาง',DEM_SRC.rubLatex);r.HI={N:1.1};return r}
   if(key==='estab'){const y=AI&&!AI.mature&&AI.a<=3;return o(y?{...L,P:L.P*2.5}:L,0,y?'ยางเล็ก 1–3 ปี — ตามธาตุในใบ เพิ่มฟอสฟอรัสสร้างราก':'ยางก่อนเปิดกรีด — ตามธาตุในใบยาง',DEM_SRC.rubLeaf+(y?' · '+DEM_SRC.rubYoung:''))}
   if(key==='veg'||key==='half')return o(L,0,'สร้างใบใหม่ — ตามธาตุในใบยาง',DEM_SRC.rubLeaf)}
  if(crop==='coconut'&&['bloom','set','fill'].includes(key))return o(DEM.coconut.palm,0,'มะพร้าวให้ผล — ตามธาตุที่ต้นและผลใช้ต่อปี',DEM_SRC.coco);
@@ -5665,23 +5676,69 @@ function demLP(its,Rm,oc,DM,fx){const n=its.length;if(!n)return null;const ox=EL
  const F0T=TS.reduce((s,k)=>s+f0[k],0),aT=a.map(r=>TS.reduce((s,k)=>s+r[k],0));
  const fin=(q,ok)=>{const S=EL6.map((e,k)=>f0[k]+a.reduce((s,r,i)=>s+r[k]*q[i],0)),T=TS.reduce((s,k)=>s+S[k],0),used=q.reduce((s,v,i)=>s+cst[i]*v,0);
   return {p:q.map((v,i)=>v*u[i]),q,used,bind:used>=Rm*(1-1e-6)-1e-12,S,T,Dn,Xn,E,Y:E.reduce((s,k)=>s+Math.min(S[k],Dn[k]*T),0),avOK:ok}};
- /* ไม่ติดงบและธาตุงดไม่เกิน → ตามฉลากทุกตัว */
- const q1=its.map(()=>1),S1=EL6.map((e,k)=>f0[k]+a.reduce((s,r)=>s+r[k],0)),T1=TS.reduce((s,k)=>s+S1[k],0);
- if(cst.reduce((s,v)=>s+v,0)<=Rm*(1+1e-9)+1e-12&&Av.every(k=>S1[k]<=Xn[k]*T1*(1+1e-9)+1e-12))return fin(q1,true);
- /* ตัวแปร: q (n ตัว) + y (ธาตุที่ถังให้ได้ |E| ตัว) */
- const solve=useAv=>{const m=E.length,nv=n+m,row=()=>new Array(nv).fill(0),A=[],b=[];
-  for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1)}
+ /* v118: เดิมถ้าค่าเกลือไม่ติดเพดาน ใส่ตามฉลากทุกตัวไม่ดูสัดส่วน → พอค่าเกลือเริ่มติด (อากาศเย็นลง/น้ำน้อยลง) สัดส่วนเปลี่ยนทันที
+    และอากาศร้อนกลับใส่ได้มากกว่าอากาศเย็น — ตอนนี้จัดตามสัดส่วนที่พืชต้องการทุกกรณี ถ้าฉลากเดิมตรงสัดส่วนอยู่แล้ว ผลก็คือเต็มฉลากเหมือนเดิม */
+ /* ตัวแปร: q (n ตัว) + y (ธาตุที่ถังให้ได้ |E| ตัว)
+    Mx = ธาตุที่ปุ๋ยทุกตัวที่ให้ธาตุนั้นใส่เต็มฉลากแล้ว (ไม่นับในสัดส่วน) · Fq = ปุ๋ยที่บังคับเต็มฉลาก */
+ const BH=EL6.map(e=>(DM.HI&&DM.HI[e])||1.3);
+ /* สัดส่วนเป้าหมายคิดเฉพาะธาตุที่ปุ๋ยในถังให้ได้ (ไม่มีปุ๋ย Ca/Mg/S ในถัง → จับคู่ N:P:K ตามสัดส่วนที่พืชต้องการระหว่างกันเอง)
+    ไม่งั้นส่วนของธาตุที่ไม่มีแหล่งจะไปตกที่ธาตุไหนก็ได้ ผลแกว่ง (เช่นยาง 2 ปีที่ต้องการ P มากกลับได้ 12-61-0 น้อยกว่ายาง 5 ปี) */
+ const core=(useAv,Mx,Fq,band,g0)=>{const Ex=TS.filter(k=>!Mx.has(k)&&sup(k));if(!Ex.length)return null;
+  const G0T=TS.reduce((s,k)=>s+g0[k],0),tX=Ex.reduce((s,k)=>s+Dx[k],0),Dq=EL6.map((e,k)=>Ex.includes(k)?Dx[k]/tX:0),F0x=Ex.reduce((s,k)=>s+g0[k],0),aTx=a.map(r=>Ex.reduce((s,k)=>s+r[k],0));
+  const m=Ex.length,nv=n+m,row=()=>new Array(nv).fill(0),A=[],b=[];
+  for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(1);if(Fq.has(i)){const r2=row();r2[i]=-1;A.push(r2);b.push(-1)}}
   {const r=row();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
-  E.forEach((k,j)=>{let r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(f0[k]);
-   r=row();for(let i=0;i<n;i++)r[i]=-Dn[k]*aT[i];r[n+j]=1;A.push(r);b.push(Dn[k]*F0T)});
-  if(useAv)Av.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];A.push(r);b.push(Xn[k]*F0T-f0[k])});
+  Ex.forEach((k,j)=>{let r=row();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(g0[k]);
+   r=row();for(let i=0;i<n;i++)r[i]=-Dq[k]*aTx[i];r[n+j]=1;A.push(r);b.push(Dq[k]*F0x)});
+  if(useAv)Av.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];A.push(r);b.push(Xn[k]*G0T-g0[k])});
+  /* v117: ทุกธาตุไม่เกินสัดส่วนที่ต้องการเกิน 1.3 เท่า (เส้น “มากไป” เทียบสัดส่วนเต็มแบบที่แถบแสดง) — กันเติมธาตุอื่นเป็นตัวเจือจางเพื่อไล่ธาตุที่ขาด */
+  if(band)Ex.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-BH[k]*Dn[k]*aTx[i];A.push(r);b.push(BH[k]*Dn[k]*F0x-g0[k])});
+  /* v117: สัดส่วนมาก่อนปริมาณ (เหมือนปุ่มจัดสูตร v114) — ขั้นศูนย์หาความตรงสูงสุดแบบไม่สนขนาด (Charnes–Cooper: z=t·q, ธาตุรวม=1)
+     แล้วขั้นหนึ่งให้ได้ธาตุตรงสัดส่วนมากที่สุดโดยความตรงไม่ต่ำกว่าค่านั้นเกิน 0.1 จุด (ครึ่งจุดยังพอให้ธาตุสัดส่วนเล็กอย่าง Ca ตกเป็น “น้อยไป”)
+     เดิมเอาปริมาณรวมเป็นหลัก ทำให้ตัดปุ๋ยที่กินค่าเกลือมากต่อธาตุ (เช่นแมกนีเซียมไนเตรท) ทิ้งทั้งตัว แม้ในถังจะผสมได้ตรง 100% */
+  {const nz=n+m+1,rz=()=>new Array(nz).fill(0),Az=[],bz=[],t=n+m;
+   for(let i=0;i<n;i++){const r=rz();r[i]=1;r[t]=-1;Az.push(r);bz.push(0);if(Fq.has(i)){const r2=rz();r2[i]=-1;r2[t]=1;Az.push(r2);bz.push(0)}}
+   {const r=rz();for(let i=0;i<n;i++)r[i]=cst[i];r[t]=-Math.max(0,Rm);Az.push(r);bz.push(0)}
+   Ex.forEach((k,j)=>{let r=rz();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;r[t]=-g0[k];Az.push(r);bz.push(0);
+    r=rz();for(let i=0;i<n;i++)r[i]=-Dq[k]*aTx[i];r[n+j]=1;r[t]=-Dq[k]*F0x;Az.push(r);bz.push(0)});
+   if(useAv)Av.forEach(k=>{const r=rz();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*aT[i];r[t]=-(Xn[k]*G0T-g0[k]);Az.push(r);bz.push(0)});
+   if(band)Ex.forEach(k=>{const r=rz();for(let i=0;i<n;i++)r[i]=a[i][k]-BH[k]*Dn[k]*aTx[i];r[t]=-(BH[k]*Dn[k]*F0x-g0[k]);Az.push(r);bz.push(0)});
+   {const r=rz();for(let i=0;i<n;i++)r[i]=aTx[i];r[t]=F0x;Az.push(r);bz.push(1);Az.push(r.map(v=>-v));bz.push(-1)}
+   const cz=rz();for(let j=0;j<m;j++)cz[n+j]=1;const r0=lpSolve(cz,Az,bz);if(band&&!(r0&&r0.x&&r0.v>0.001))return null;
+   if(r0&&r0.x&&r0.v>0.001){const Fm=Math.min(1,r0.v)-0.001,r=row();for(let i=0;i<n;i++)r[i]=Fm*aTx[i];for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Fm*F0x)}}
   const c=row();for(let j=0;j<m;j++)c[n+j]=1;const r1=lpSolve(c,A,b);if(!r1||!r1.x)return null;const Y=r1.v;
   /* ขั้นสอง: ได้ธาตุตรงสัดส่วนเท่าเดิม แล้วให้ใกล้ฉลากที่สุด */
   const r=row();for(let j=0;j<m;j++)r[n+j]=-1;A.push(r);b.push(-Y*(1-1e-7));const c2=row();for(let i=0;i<n;i++)c2[i]=cst[i]+1e-6;
-  const r2=lpSolve(c2,A,b),x=r2&&r2.x?r2.x:r1.x;return fin(x.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),useAv)};
+  const r2=lpSolve(c2,A,b),x=r2&&r2.x?r2.x:r1.x;const o=fin(x.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),useAv);o.maxed=[...Mx];o.band=!!band;return o};
+ /* v117: งบค่าเกลือเหลือ แต่ปุ๋ยที่ให้ธาตุหนึ่งใส่เต็มฉลากแล้ว → ธาตุนั้นได้เท่าที่ฉลากให้ ไม่ต้องลดปุ๋ยตัวอื่นตามสัดส่วน
+    (ไม่งั้น Mg-EDTA ที่ฉลากจำกัด จะลาก N P K ลงตามจนพืชได้ธาตุน้อยลงโดยไม่ได้ Mg เพิ่ม) */
+ const solve=(useAv,band,g0)=>{let Mx=new Set(),Fq=new Set(),r=core(useAv,Mx,Fq,band,g0);
+  for(let it=0;it<3&&r;it++){if(r.used>=Rm*(1-1e-6)-1e-12)break;const cap=i=>r.q[i]>=1-1e-6;
+   const nm=TS.filter(k=>!Mx.has(k)&&sup(k)&&a.every((rw,i)=>rw[k]<=1e-15||cap(i)));if(!nm.length)break;
+   if(!TS.some(k=>!Mx.has(k)&&!nm.includes(k)&&sup(k)))break;
+   const Mx2=new Set([...Mx,...nm]),Fq2=new Set(Fq);a.forEach((rw,i)=>{if(nm.some(k=>rw[k]>1e-15))Fq2.add(i)});
+   const r2=core(useAv,Mx2,Fq2,band,g0);if(!r2||!(r2.Y>r.Y*(1+1e-9)))break;Mx=Mx2;Fq=Fq2;r=r2}
+  return r};
  /* ตัวที่ตั้งเองมีธาตุที่ควรงดเกินเกณฑ์อยู่แล้ว → ไม่ตั้งเพดานธาตุงด (ไม่งั้นไม่มีคำตอบ) */
- return solve(true)||solve(false)}
-/* ความสำคัญของสินค้า = (ค่าเฉลี่ยถ่วงตาม % ธาตุ + ธาตุที่สำคัญที่สุดในสินค้า) ÷ 2 · จุลธาตุถ่วง ×5 เพราะใช้ทีละน้อย · สารเสริมที่ไม่มีธาตุ = 1 (เสริม) */
+ /* ไม่มีทางผสมให้ทุกธาตุอยู่ในแถบได้ (เช่นมีแต่ 25-5-5) → ปล่อยแถบ แล้วจัดตามสัดส่วนที่ทำได้ */
+ const run=g0=>solve(true,true,g0)||solve(true,false,g0)||solve(false,true,g0)||solve(false,false,g0);
+ if(!(F0T>1e-12))return run(f0);
+ /* v118: มีธาตุจากตัวที่ปรับไม่ได้ (ตั้งเอง / อะมิโน / MIX) — ถ้าเอาไปคิดสัดส่วนตรงๆ ความตรงสูงสุดอาจอยู่ที่ใส่ปุ๋ยนิดเดียว
+    (ธาตุจากตัวคงที่เติมส่วนที่ขาดพอดีตอนปริมาณน้อย) → ปุ๋ยทั้งถังถูกลดเหลือเศษ
+    ขั้น ก: จัดสัดส่วนปุ๋ยที่ปรับได้เหมือนไม่มีตัวคงที่ → ได้ขนาดตะกร้าธาตุ (ธาตุรวม + ธาตุจากตัวคงที่)
+    ขั้น ข: เติมตะกร้าที่สัดส่วนตามพืชให้เต็มที่สุด นับธาตุจากตัวคงที่ด้วย (ตัวคงที่ให้ N แล้ว ปุ๋ย N ก็ลดลง) แล้วใช้ปุ๋ยน้อยที่สุดที่ได้เท่ากัน */
+ const Z=EL6.map(()=>0),rA=run(Z);if(!rA)return run(f0);
+ const TA=TS.reduce((s,k)=>s+a.reduce((t,r,i)=>t+r[k]*rA.q[i],0),0),Tref=TA+F0T,G=Dn.map(v=>v*Tref),EB=TS.filter(sup),mB=EB.length,nB=n+mB,rowB=()=>new Array(nB).fill(0),A=[],b=[];
+ for(let i=0;i<n;i++){const r=rowB();r[i]=1;A.push(r);b.push(1)}
+ {const r=rowB();for(let i=0;i<n;i++)r[i]=cst[i];A.push(r);b.push(Math.max(0,Rm))}
+ EB.forEach((k,j)=>{let r=rowB();for(let i=0;i<n;i++)r[i]=-a[i][k];r[n+j]=1;A.push(r);b.push(f0[k]);r=rowB();r[n+j]=1;A.push(r);b.push(G[k])});
+ /* แถบ “มากไป” และธาตุงด คิดเป็นสัดส่วนของธาตุรวมจริง (แบบเดียวกับแถบที่แสดง) — ใช้เมื่อขั้น ก ทำได้โดยไม่พึ่งตัวคงที่ จึงไม่บีบให้ใส่น้อย */
+ const nb=A.length,shareRows=(K,f)=>K.forEach(k=>{const r=rowB();for(let i=0;i<n;i++)r[i]=a[i][k]-f(k)*aT[i];A.push(r);b.push(f(k)*F0T-f0[k])});
+ if(rA.band)shareRows(EB,k=>BH[k]*Dn[k]);if(rA.avOK)shareRows(Av,k=>Xn[k]);
+ const cB=rowB();for(let j=0;j<mB;j++)cB[n+j]=1;let rB=lpSolve(cB,A,b);if(!rB||!rB.x){A.length=nb;b.length=nb;rB=lpSolve(cB,A,b)}if(!rB||!rB.x)return rA;
+ {const r=rowB();for(let j=0;j<mB;j++)r[n+j]=-1;A.push(r);b.push(-rB.v*(1-1e-7))}
+ const cC=rowB();for(let i=0;i<n;i++)cC[i]=-(cst[i]+1e-6);const rC=lpSolve(cC,A,b),xB=rC&&rC.x?rC.x:rB.x;
+ const o=fin(xB.slice(0,n).map(v=>Math.min(1,Math.max(0,v))),rA.avOK);o.maxed=rA.maxed;o.band=rA.band;o.basket=Tref;return o}
 function pPri(p,PR){if(!PR)return 1;const n=typeof pNut==='function'?pNut(p):{};let s=0,t=0,mx=0;Object.entries(n).forEach(([e,v])=>{const k=NP_EL[e];if(!k||!(v>0))return;const vv=['Fe','Mn','Zn','Cu','B','Mo'].includes(k)?v*5:v;s+=vv*PR.W[k];t+=vv;mx=Math.max(mx,PR.W[k])});return t?(s/t+mx)/2:1}
 const NP_TH={N:'ไนโตรเจน',P:'ฟอสฟอรัส',K:'โพแทสเซียม',Ca:'แคลเซียม',Mg:'แมกนีเซียม',S:'กำมะถัน',Fe:'เหล็ก',Mn:'แมงกานีส',Zn:'สังกะสี',Cu:'ทองแดง',B:'โบรอน',Mo:'โมลิบดีนัม'};
 const NP_INV=Object.fromEntries(Object.entries(NP_EL).map(([a,b])=>[b,a]));
@@ -5732,7 +5789,7 @@ function demStat(M,N){const PR=M.PR;if(!PR||!PR.D||!N)return null;const OX=EL6.m
    หาว่าควรใส่ปุ๋ยธาตุหลักตัวไหน เท่าไร ให้สัดส่วนธาตุตรงความต้องการที่สุด แล้วได้ปริมาณมากที่สุดภายในฉลากและค่าเกลือ
    ตัวเลือก: ปุ๋ยธาตุหลักในถัง → ในคลัง → สินค้าสำเร็จรูปที่ยังไม่มีในคลัง (เลือกใช้เมื่อช่วยได้จริง)
    ขั้น 1 ไม่สนปริมาณ: หาสัดส่วนผสมที่ “ตรง %” สูงสุด (ธาตุหลักรวม = 1)
-   ขั้น 2 ปริมาณจริง: ตรง % ไม่ต่ำกว่าขั้น 1 เกินครึ่งจุด (v114: ความตรงมาก่อนปริมาณ) · ไม่เกินฉลาก/เพดานตัวเอง/ธาตุเดียวกันหลายตัว/ค่าเกลือที่เหลือจากจุลธาตุและสารเสริม → ให้ได้ธาตุตรงสัดส่วนมากที่สุด
+   ขั้น 2 ปริมาณจริง: ตรง % ไม่ต่ำกว่าขั้น 1 เกิน 0.1 จุด (v114 ความตรงมาก่อนปริมาณ · v117 จากครึ่งจุดเป็น 0.1 จุด กัน Ca ตกเป็น “น้อยไป”) · ไม่เกินฉลาก/เพดานตัวเอง/ธาตุเดียวกันหลายตัว/ค่าเกลือที่เหลือจากจุลธาตุและสารเสริม → ให้ได้ธาตุตรงสัดส่วนมากที่สุด
    ตัวที่ได้น้อยมาก (<3% ของธาตุหลัก) ตัดทิ้ง · ตัวใหม่ไม่เกิน 3 ตัว */
 function demCands(M,X){const PR=M.PR,inT=new Map(M.nut.map(o=>[o.p.id,o])),L=[],seen=new Set(),vk=v=>EL6.map(e=>Math.round((v[e]||0)*1e5)).join(',');
  const add=(p,src)=>{if(!MAC_K.includes(pkOf(p)))return;const v=pElem(p);if(!EL6.some(e=>(v[e]||0)>0&&(PR.D[e]||0)>0))return;const k=vk(v);if(src==='pre'&&seen.has(k))return;
@@ -5757,7 +5814,7 @@ function demPlan(M,X,allowNew,Cx){const PR=M.PR;if(!PR||!PR.D||!(X.w>0)||!M.nut.
   let c=row();for(let i=0;i<n;i++)c[i]=-pen[i]*m[i];for(let j=0;j<ne;j++)c[n+j]=1;const r1=lpSolve(c,A,b);if(!r1||!r1.x)return null;
   const F=r1.x.slice(n).reduce((s,v)=>s+v,0);
   /* ขั้น 2 */A=[];b=[];core(A,b);Ek.forEach((k,j)=>{const r=row();for(let i=0;i<n;i++)r[i]=-Dn[k]*m[i];r[n+j]=1;A.push(r);b.push(0)});
-  {const r=row();for(let i=0;i<n;i++)r[i]=(F-0.005)*m[i];for(let j=0;j<ne;j++)r[n+j]=-1;A.push(r);b.push(0)}
+  {const r=row();for(let i=0;i<n;i++)r[i]=(F-0.001)*m[i];for(let j=0;j<ne;j++)r[n+j]=-1;A.push(r);b.push(0)}
   for(let i=0;i<n;i++){const r=row();r[i]=1;A.push(r);b.push(Cs[i].u)}
   {const r=row();for(let i=0;i<n;i++)r[i]=Cs[i].w/oc;A.push(r);b.push(Rm)}
   AvK.forEach(k=>{const r=row();for(let i=0;i<n;i++)r[i]=a[i][k]-Xn[k]*m[i];A.push(r);b.push(0)});
@@ -5779,12 +5836,16 @@ function demPlan(M,X,allowNew,Cx){const PR=M.PR;if(!PR||!PR.D||!(X.w>0)||!M.nut.
  for(let g=0;g<6;g++){const cf=conf(C,R);if(!cf.length)break;const [i,j]=cf[0],opts=[i,j].filter(x=>x>=0).map(x=>{const Cn=C.filter((c,k)=>k!==x),Rn=run(Cn);return Rn&&Rn.T>0?{Cn,Rn,f:fitOf(Rn)}:null}).filter(Boolean);
   if(!opts.length)return null;const bst=opts.sort((a,b)=>b.f-a.f)[0];C=bst.Cn;R=bst.Rn}
  if(conf(C,R).length)return null;
- /* ประเมินตรง % แบบเดียวกับกล่องสัดส่วน (รวมธาตุหลักจากจุลธาตุ/สารเสริมในถัง) */
- const S2=EL6.map((e,k)=>R.Sx[k]+fNM[k]),sh=EL6.map((e,k)=>k).filter(k=>Dn[k]>0||S2[k]>0),ts=sh.reduce((s,k)=>s+S2[k],0),fit=ts>0?sh.reduce((s,k)=>s+Math.min(Dn[k],S2[k]/ts),0):0;
- const items=C.map((x,i)=>({...x,pct:R.p[i],c:R.p[i]*10/x.dens,tUse:R.p[i]*10/x.dens*X.tank})).filter(x=>x.pct>1e-9);
+ /* v118: เลือก “ตัวไหน” ด้วยโจทย์ข้างบน แต่ “เท่าไร” คิดด้วยตัวแบ่งปุ๋ยตัวเดียวกับถัง (tmMix) — กดใช้แล้วได้ตัวเลขเท่าที่บอกทุกตัว
+    และปุ๋ยที่จัดให้ยังเป็นค่าแนะนำ (ไม่ล็อก) เปลี่ยนน้ำ อากาศ ระยะพืช แล้วปริมาณแปรตามเหมือนตัวอื่น */
+ const Cu=C.filter((x,i)=>R.p[i]>1e-12),st=tmState(),sel=new Set(Cu.map(x=>x.id)),candT=new Set(C0.filter(x=>x.src==='tank').map(x=>x.id));
+ const ov=[];st.items.forEach(it=>{if(candT.has(it.id)){if(sel.has(it.id))ov.push({id:it.id,dose:it.dose==='max'?'max':'rec'});return}ov.push({...it})});
+ Cu.forEach(x=>{if(!ov.some(it=>it.id===x.id))ov.push({id:x.id,dose:'rec'})});
+ const M2=tmMix(X,{items:ov,prods:Cu.filter(x=>x.src==='pre').map(x=>x.p)}),d2=demStat(M2,tmNut(M2,X));if(!d2)return null;
+ const items=Cu.map(x=>{const o=M2.nut.find(q=>q.p.id===x.id);return o&&o.tUse>1e-9?{...x,pct:o.pct,tUse:o.tUse,use:o.use}:null}).filter(Boolean);if(!items.length)return null;
  /* ปุ๋ยธาตุหลักในถังที่สูตรใหม่ไม่ใช้ → เอาออก */
- const drop=M.nut.filter(o=>C0.some(x=>x.id===o.p.id&&x.src==='tank')&&!items.some(x=>x.id===o.p.id)).map(o=>o.p);
- return {fit,items,drop,gt:EL6.map((e,k)=>ts>0?S2[k]/ts:0),tg:Dn}}
+ const drop=M.nut.filter(o=>candT.has(o.p.id)&&!items.some(x=>x.id===o.p.id)).map(o=>o.p);
+ return {fit:d2.fit,items,drop,gt:d2.gt,tg:d2.tg,ov:ov.filter(it=>!sel.has(it.id)||items.some(x=>x.id===it.id)),M2}}
 /* ซื้อเพิ่มให้น้อยที่สุด: คัดสินค้าที่ให้ธาตุที่ขาดมากที่สุด 6 ตัว → เลือกตัวเดียวที่ดีที่สุด → ลองเพิ่มตัวที่ 2 ใช้เมื่อตรงขึ้นอีก ≥3 จุด */
 function demBuy(M,X){const all=demCands(M,X),own=all.filter(x=>x.src!=='pre'),pre=all.filter(x=>x.src==='pre');if(!pre.length)return null;
  const A=own.length?demPlan(M,X,false,own):null,ox=EL6.map(e=>EL6_OX[e][1]),D=EL6.map((e,k)=>(M.PR.D[e]||0)/ox[k]),tot=D.reduce((a,b)=>a+b,0),tg=D.map(v=>v/tot),gt=A?A.gt:EL6.map(()=>0);
@@ -5804,7 +5865,7 @@ function demPlanHTML(M,X,d){const {A,B}=demPlans(M,X),pc=v=>Math.round(v*100)+'%
  let H='';const okA=A&&A.fit>=d.fit+0.02,okB=B&&B.items.some(x=>x.src==='pre')&&B.fit>=Math.max(d.fit,okA?A.fit:0)+0.05;
  if(okA)H+=box(A,0,'🎯 จัดสูตรให้พอดี (ใช้ปุ๋ยที่มีอยู่)','ใช้สูตรนี้');
  if(okB)H+=box(B,1,okA?'🛒 ถ้ามีปุ๋ยเพิ่ม จะตรงกว่านี้':'🛒 ปุ๋ยที่มีจัดได้เท่านี้ — ถ้ามีปุ๋ยเพิ่ม','เพิ่มลงคลังและใช้สูตรนี้');
- if(H)return H+`<div class="tiny muted dm-pn">ต่อถัง ${fmt(X.tank,0)} ล. · ไม่เกินฉลาก ไม่เกินค่าเกลือ · ปุ๋ยที่จัดให้จะเป็น 🔒 ตั้งเอง กด “คืนค่าแนะนำ” ที่รายการได้</div>`;
+ if(H)return H+`<div class="tiny muted dm-pn">ต่อถัง ${fmt(X.tank,0)} ล. · ไม่เกินฉลาก ไม่เกินค่าเกลือ · คิดด้วยตัวแบ่งปุ๋ยเดียวกับถัง กดใช้แล้วได้ตามนี้ทุกตัว · ปุ๋ยที่จัดให้เป็นค่าแนะนำ เปลี่ยนน้ำ อากาศ หรือระยะพืช ปริมาณจะปรับตามให้เอง</div>`;
  return d.fit<0.9?`<div class="dm-plan none">🎯 จากปุ๋ยในถังและในคลังตอนนี้ สัดส่วนนี้ใกล้ที่สุดแล้ว${d.miss.length?` — ยังไม่มีปุ๋ยที่ให้${d.miss.map(k=>NP_TH[EL6[k]]).join(' ')}`:''}</div>`:''}
 function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
  const inTank=new Set(M.ok.map(o=>o.p.id)),sug=k=>{const e=EL6[k],c=(S.products||[]).filter(p=>!inTank.has(p.id)&&MAC_K.includes(pkOf(p))).map(p=>[p,pElem(p)]).filter(([,v])=>(v[e]||0)>0)
