@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v121';
+const APP_VER='v122';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -5926,8 +5926,10 @@ function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
    else L.push(`<li class="info">ℹ️ <b>${d.lab[hiK]} มากไป</b> (${pc(d.gt[hiK])} แทน ${pc(d.tg[hiK])}) ทำให้ ${lo.length?lo.join(' '):'ธาตุอื่น'} ดูน้อยลงตามสัดส่วน — ลด ${src?esc(pNm(src.p)):'ตัวที่ให้ '+d.lab[hiK]} ก่อน แล้วค่อยดูว่ายังน้อยจริงไหม</li>`)}}
  /* v121: สัดส่วนมาก่อน → ถ้าธาตุหนึ่งมีแค่จากปุ๋ยที่ใส่เต็มฉลากแล้ว N P K ใส่เพิ่มไม่ได้ (สัดส่วนจะเพี้ยน) ค่าเกลือที่เหลือไปตกที่ตัวเสริม — บอกเหตุและทางแก้ */
  {const dm=M.dm;if(dm&&!dm.bind&&dm.q&&dm.q.some(v=>v<1-1e-6)&&dm.capE){const ce=dm.capE.filter(k=>d.need[k]>0&&d.st[k]!=='hi');
-  if(ce.length){const by=k=>M.nut.filter(o=>MAC_K.includes(pkOf(o.p))&&!o.fixd&&(pElem(o.p)[EL6[k]]||0)>0).map(o=>esc(pNm(o.p))).join(', ')||'ตัวที่ใส่';
-   L.push(`<li class="info">ℹ️ <b>ปุ๋ยธาตุหลักใส่ได้แค่นี้ ทั้งที่ค่าเกลือยังเหลือ</b> — ${ce.map(k=>`${d.lab[k]} มีแค่จาก ${by(k)} ซึ่งใส่เต็มฉลากแล้ว`).join(' · ')} ใส่ N P K มากกว่านี้ ${ce.map(k=>d.lab[k]).join(' ')} จะต่ำกว่าสัดส่วนที่พืชต้องการ ค่าเกลือที่เหลือจึงไปที่ตัวเสริม · อยากได้ปุ๋ยมากขึ้นโดยสัดส่วนยังตรง เพิ่มปุ๋ยที่มี${ce.map(k=>NP_TH[EL6[k]]).join('/')} (ดูกล่องจัดสูตร) หรือเช็กอัตราบนฉลากว่าตั้งไว้ถูก</li>`)}}}
+  /* v122: บอกทุกแหล่งของธาตุนั้น รวมตัวเสริม/จุลธาตุ (เช่น Mg 4% ใน MIX EDTA) พร้อมกรัมต่อไร่ — เดิมบอกแค่ปุ๋ยธาตุหลัก (Mg-EDTA) ทั้งที่ MIX ให้ Mg มากกว่า */
+  if(ce.length){const src=k=>{const e=EL6[k],f=EL6_OX[e][1];return M.nut.map(o=>{const g=(pElem(o.p)[e]||0)*o.use*(o.u==='cc'?(o.dens||1):1)/f,lab=o.dose==='max'?o.L2:o.L1;return {o,g,full:o.use>=lab*0.999}}).filter(x=>x.g>1e-9).sort((a,b)=>b.g-a.g)};
+   const txt=k=>{const S_=src(k),tot=S_.reduce((a,x)=>a+x.g,0),allF=S_.every(x=>x.full);return `${d.lab[k]} ${fmt(tot,tot<10?1:0)} ก./ไร่ มาจาก ${S_.map(x=>`${esc(pNm(x.o.p))} ${fmt(x.g,x.g<10?1:0)} ก.`).join(' + ')}${allF?(S_.length>1?' ซึ่งใส่เต็มฉลากแล้วทุกตัว':' ซึ่งใส่เต็มฉลากแล้ว'):''}`};
+   L.push(`<li class="info">ℹ️ <b>ปุ๋ยธาตุหลักใส่ได้แค่นี้ ทั้งที่ค่าเกลือยังเหลือ</b> — ${ce.map(txt).join(' · ')} ใส่ N P K มากกว่านี้ ${ce.map(k=>d.lab[k]).join(' ')} จะต่ำกว่าสัดส่วนที่พืชต้องการ ค่าเกลือที่เหลือจึงไปที่ตัวเสริม · อยากได้ปุ๋ยมากขึ้นโดยสัดส่วนยังตรง เพิ่มปุ๋ยที่มี${ce.map(k=>NP_TH[EL6[k]]).join('/')} (ดูกล่องจัดสูตร) หรือเช็กอัตราบนฉลากว่าตั้งไว้ถูก</li>`)}}}
  if(d.lim!=null)L.push(`<li class="info">ℹ️ สัดส่วนน้อยที่สุด: <b>${NP_TH[EL6[d.lim]]}</b> — ถ้าจะเพิ่มอะไร เพิ่มตัวที่มี${NP_TH[EL6[d.lim]]}ก่อน</li>`);
  d.over.forEach(k=>{if(d.av[k]>0)L.push(`<li class="warn">⚠️ มี<b>${NP_TH[EL6[k]]}</b> ${pc(d.gt[k])} ของธาตุหลัก ซึ่งช่วงนี้ควรงด — แอปจำกัดไว้ไม่ให้เกินเกณฑ์</li>`)});
  if(M.nut.some(o=>o.why2==='dem'))L.push(`<li class="ok">✅ แอปแบ่งปริมาณปุ๋ยธาตุหลักให้ได้ธาตุ<b>ตรงสัดส่วน</b>มากที่สุด${M.nut.some(o=>o.why2==='dem'&&o.demBind)?' ภายในค่าเกลือที่ใช้ได้':''} — ส่วนที่เกินสัดส่วนพืชไม่ได้ใช้เพิ่ม จึงไม่ใส่ให้เปลืองค่าเกลือ</li>`);
