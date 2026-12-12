@@ -2027,7 +2027,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v122';
+const APP_VER='v123';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -2432,7 +2432,7 @@ const CROPS={
   ]},
  rubber:{n:'ยางพารา',ic:'🌲',orchard:true,color:'#1f6f43',
   stages:[ST('young1','ยางเล็ก (1-2 ปี)','young'),ST('young2','ยางก่อนเปิดกรีด (3-6 ปี)','young'),ST('winter','ผลัดใบ (หยุดกรีด)','winter',[1,2]),
-   ST('newleaf','แตกใบใหม่ (ใบอ่อนสีน้ำตาลแดง)','newleaf',[2,3,4]),ST('half','ใบเพสลาด','half',[3,4,5]),ST('tapping','ใบแก่ / ช่วงกรีดยาง (ทั้งหน้าฝนและหน้าแล้ง)','tapping',[5,6,7,8,9,10,11,12,1])],
+   ST('newleaf','แตกใบใหม่ (ใบอ่อนสีน้ำตาลแดง)','newleaf',[2,3,4]),ST('half','ใบเพสลาด','half',[3,4,5]),ST('tapping','ใบแก่ / ช่วงกรีดยาง (สัดส่วนปุ๋ยปรับตามเดือน)','tapping',[5,6,7,8,9,10,11,12,1])],
   threats:[
    T('โรคใบร่วงชนิดใหม่ (Colletotrichum/Pestalotiopsis)','fun',[5,6,7,8,9,10,11,12,1],['tapping','half','newleaf','young'],['wet','humid','wind'],['difprop','carben','prochl','benomyl','propin','manco','bacsub'],'แพร่ด้วยลมและน้ำฝน อาการรุนแรงหลังฝนตกหนักติดต่อกัน ≥2 วัน โดรนเหมาะกับต้นสูง พ่นให้ทั่วทรงพุ่ม'),
    T('โรคราแป้ง','fun',[1,2,3,4],['newleaf'],['cool','humid'],['sulfur','hexa','propi'],'ระบาดช่วงแตกใบใหม่ที่อากาศเย็นมีน้ำค้าง พ่นป้องกันเมื่อใบอ่อนเริ่มคลี่'),
@@ -5616,7 +5616,7 @@ function tmRecapHTML(M,X){if(!M.ok.length)return '';const N=tmNut(M,X),k=o=>pkOf
    งด N ช่วงสะสมอาหารก่อนทำดอก ช่วงใบอ่อนแทรกติดผล และก่อนเก็บเกี่ยว — ตรงกับคำแนะนำปุ๋ยรายระยะในแอป (CROPS.nutri) */
 const NP_K=['N','P','K','Ca','Mg','S','Fe','Mn','Zn','Cu','B','Mo'],NP_EL={N:'N',P2O5:'P',K2O:'K',CaO:'Ca',MgO:'Mg',S:'S',Fe:'Fe',Mn:'Mn',Zn:'Zn',Cu:'Cu',B:'B',Mo:'Mo'};
 const npv=s=>{const o={};NP_K.forEach((k,i)=>o[k]=+s[i]);return o};/* ลำดับ: N P K Ca Mg S Fe Mn Zn Cu B Mo */
-const NP_GRP={estab:npv('231111112111'),veg:npv('312122222111'),half:npv('133121111111'),mature:npv('033121112121'),rest:npv('111111111111'),tap:npv('213121111111'),
+const NP_GRP={estab:npv('231111112111'),veg:npv('312122222111'),half:npv('133121111111'),mature:npv('033121112121'),rest:npv('111111111111'),tap:npv('213121111111'),tapd:npv('113121111111'),
  bloom:npv('122311112131'),boot:npv('213111112221'),head:npv('113111111121'),set:npv('112311112131'),setN0:npv('013211111121'),fill:npv('113221111111'),late:npv('013111111101')};
 const NP_MAP={seedling:'estab',emerg:'estab',plant:'estab',young:'estab',cyoung:'estab',flush:'veg',post:'veg',newleaf:'veg',tiller:'veg',vegg:'veg',veg:'veg',elong:'veg',early:'veg',
  half:'half',mature:'mature',winter:'rest',tapping:'tap',bud:'bloom',flower:'bloom',cflower:'bloom',tassel:'bloom',boot:'boot',heading:'head',fruitset:'set',flushfruit:'setN0',
@@ -5628,7 +5628,13 @@ function nutPri(X){if(!X)return null;const A=UI.adv||{},raw=X.st||(A.crop===X.cr
  /* ต้นที่ยังไม่ให้ผล: ไม่มีการทำดอก/ผล ระยะใบแก่ไม่ต้องงด N — ใช้ระยะสร้างใบแทน (v108) */
  const AI=X.AI!==undefined?X.AI:ageInfo(X.crop,X.age!==undefined?X.age:cropAge(X.crop));if(AI&&AI.young&&['mature','bloom','set','setN0','fill','late'].includes(key))key='half';
  const stN=sd&&sd.g===g?String(sd.n).split(' (')[0]:((typeof LEGACY_ST!=='undefined'&&LEGACY_ST[g])||g);
- return {g,key,W:NP_GRP[key],stN,...(demandOf(X.crop,key,AI)||{})}}
+ /* v123: ยางช่วงกรีดแยกตามฤดู — ช่วงแล้งก่อนผลัดใบ (อีสาน ต.ค.–ม.ค.) ใช้สัดส่วนลด N เน้น K แทนสัดส่วนทั้งปี */
+ let rs='';if(X.crop==='rubber'&&key==='tap'){const m_=+((UI.adv||{}).month)||(new Date().getMonth()+1),r_=(S.settings&&S.settings.region)||'northeast';if(rubPreDry(m_,r_))key='tapd';rs=` · คิดตามเดือน${MONTHS[m_-1]} ${(REGIONS.find(x=>x[0]===r_)||['',''])[1]}`}
+ const dd=demandOf(X.crop,key,AI)||{};if(rs&&dd.dlab)dd.dlab+=rs;
+ return {g,key,W:NP_GRP[key],stN,...dd}}
+/* เดือนที่เป็นช่วงแล้งก่อนยางผลัดใบ ตามภาค — อีสาน: ต.ค.–ธ.ค. ทรงพุ่มคงที่หน้าแล้ง ม.ค.–เม.ย. ผลัดใบ (Nhean et al. 2020 ศูนย์วิจัยยางหนองคาย)
+   เหนือ/กลาง/ตะวันออกฝนหมด ต.ค. เหมือนอีสาน · ใต้ฝั่งอ่าวไทยฝนชุก ต.ค.–ม.ค. แล้งเริ่ม ก.พ. → ม.ค. · ใต้ฝั่งอันดามันแล้ง ธ.ค.–เม.ย. → ธ.ค.–ม.ค. */
+function rubPreDry(m,r){const M_={south_gulf:[1],south_andaman:[12,1]}[r]||[10,11,12,1];return M_.includes(m)}
 /* ---------- ความต้องการธาตุหลักของพืช (v108) ----------
    สัดส่วนโดยน้ำหนักธาตุ (ไม่ใช่ออกไซด์) N P K Ca Mg S — ถังพ่นทางใบควรให้ธาตุในสัดส่วนเดียวกับเนื้อเยื่อที่พืชกำลังสร้าง
    (หลัก Ingestad: พืชโตเต็มศักยภาพเมื่อได้ธาตุในสัดส่วนเท่าที่มีในเนื้อพืช · กฎปัจจัยจำกัดของ Liebig: ธาตุที่ได้น้อยที่สุดเทียบความต้องการคุมการเติบโต)
@@ -5645,6 +5651,7 @@ const DEM_SRC={ing:'สัดส่วนธาตุในเนื้อพื
  rubLeaf:'ใบยางที่เหมาะสม N 3.5 P 0.31 K 1.53 Ca 0.83 Mg 0.28% (Njukeng et al. 2013) · S ไม่มีในงานนี้ ใช้สัดส่วนทั่วไป 9 ต่อ N 100',
  rubLatex:'ธาตุที่ออกไปกับน้ำยาง ~N 9 P 2 K 8 Mg 2 กก. ต่อยางแห้ง 1.4 ตัน (Jessy, สถาบันวิจัยยางอินเดีย) · Ca กับ S ไม่มีในข้อมูลนี้ — Ca ในน้ำยางมีน้อยมาก ใช้ 4 · S ใช้สัดส่วนทั่วไป 9 ต่อ N 100',
  rubYoung:'ยาง 2–41 เดือนใช้สูตรฟอสฟอรัสสูงกว่าช่วงหลัง ~2.5 เท่า (กรมวิชาการเกษตร 18-10-6 → 18-4-5)',
+ rubPreDry:'ก่อนเข้าแล้งใช้สัดส่วน N:K ต่ำกว่าก่อนฝน (Hasselo 1960) · N อย่างเดียวทำให้น้ำยางเสถียรน้อยลง P กับ K ช่วยให้เสถียรและ K ลด Mg ในน้ำยาง (ทบทวนโดยสถาบันวิจัยยางศรีลังกา) · K ช่วยพืชทนแล้งและหนาว (Cakmak 2005) · ใบแก่ก่อนร่วง ต้นดึงธาตุกลับราวครึ่งหนึ่งไปเก็บไว้สร้างใบใหม่ (Li et al. 2016) · "ลด N ครึ่งหนึ่ง" เป็นค่าที่แอปเลือกตามทิศทางของงานวิจัย ไม่ใช่ตัวเลขจากแปลงทดลอง · ปุ๋ยทางใบครั้งหนึ่งให้ N ไม่ถึง 1% ของปุ๋ยทางดินทั้งปี จึงไม่น่าจะเร่งให้ต้นที่เปิดกรีดแตกยอด — ยางโตแตกใบชุดหลักหลังผลัดใบ โดยอุณหภูมิและความชื้นเป็นตัวกำหนด',
  coco:'มะพร้าวให้ผล: N 117 P 14 K 245 Ca 40 Mg 34 กก./เฮกตาร์/ปี (สถาบันวิจัยมะพร้าวศรีลังกา) · S ไม่มีในข้อมูลนี้ ใช้สัดส่วนทั่วไป 9 ต่อ N 100'};
 const EMP=[0,0.5,1,2];
 function demandOf(crop,key,AI){if(!key||key==='rest')return null;
@@ -5659,6 +5666,7 @@ function demandOf(crop,key,AI){if(!key||key==='rest')return null;
   if(key==='fill')return o(F,0,'ขยายผล — ตามธาตุที่ผลใช้',sF);
   if(key==='late')return o(F,1,'ก่อนเก็บ — ตามธาตุในผล งดไนโตรเจน',sF)}
  if(crop==='rubber'){const L=DEM.rubber.leaf;
+  if(key==='tapd'){const r=o({...DEM.rubber.latex,N:DEM.rubber.latex.N*0.5},0,'ช่วงกรีดหน้าแล้ง ก่อนผลัดใบ — ตามธาตุที่ออกไปกับน้ำยาง ลด N ครึ่งหนึ่ง เน้น K',DEM_SRC.rubLatex+' · '+DEM_SRC.rubPreDry);r.HI={N:1.1};return r}
   /* v117: ช่วงกรีดให้ N เกินสัดส่วนที่ต้องการได้ไม่เกิน 1.1 เท่า (ธาตุอื่น 1.3 เท่า) — N เกินเร่งยอด/ใบแทนน้ำยาง ถ้าฟอสฟอรัสมีแต่ใน 25-5-5 จะไม่ไล่ P จน N ล้น */
   if(key==='tap'){const r=o(DEM.rubber.latex,0,'ช่วงกรีด — ตามธาตุที่ออกไปกับน้ำยาง',DEM_SRC.rubLatex);r.HI={N:1.1};return r}
   if(key==='estab'){const y=AI&&!AI.mature&&AI.a<=3;return o(y?{...L,P:L.P*2.5}:L,0,y?'ยางเล็ก 1–3 ปี — ตามธาตุในใบ เพิ่มฟอสฟอรัสสร้างราก':'ยางก่อนเปิดกรีด — ตามธาตุในใบยาง',DEM_SRC.rubLeaf+(y?' · '+DEM_SRC.rubYoung:''))}
@@ -5912,7 +5920,10 @@ function demPlanHTML(M,X,d){const {A,B}=demPlans(M,X),pc=v=>Math.round(v*100)+'%
  if(okB)H+=box(B,1,okA?'🛒 ถ้ามีปุ๋ยเพิ่ม จะตรงกว่านี้':'🛒 ปุ๋ยที่มีจัดได้เท่านี้ — ถ้ามีปุ๋ยเพิ่ม','เพิ่มลงคลังและใช้สูตรนี้');
  if(H)return H+`<div class="tiny muted dm-pn">ต่อถัง ${fmt(X.tank,0)} ล. · ไม่เกินฉลาก ไม่เกินค่าเกลือ · คิดด้วยตัวแบ่งปุ๋ยเดียวกับถัง กดใช้แล้วได้ตามนี้ทุกตัว · ปุ๋ยที่จัดให้เป็นค่าแนะนำ เปลี่ยนน้ำ อากาศ หรือระยะพืช ปริมาณจะปรับตามให้เอง</div>`;
  return d.fit<0.9?`<div class="dm-plan none">🎯 ${A?'จากปุ๋ยในถังและในคลังตอนนี้ สัดส่วนนี้ใกล้ที่สุดแล้ว':'ยังหาสูตรที่ตรงกว่านี้จากปุ๋ยในคลังไม่ได้'}${d.miss.length?` — ยังไม่มีปุ๋ยที่ให้${d.miss.map(k=>NP_TH[EL6[k]]).join(' ')}`:''}</div>`:''}
-function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;if(!d||!d.totS)return '';
+function demHTML(M,X,N){const d=demStat(M,N),PR=M.PR;
+ /* v123: ยางผลัดใบ — ไม่มีสัดส่วนให้จัด และไม่แนะนำพ่นปุ๋ยทางใบ */
+ if(X.crop==='rubber'&&PR&&PR.key==='rest'&&M.nut.some(o=>NUT_KINDS.includes(pkOf(o.p))))return `<div class="card dm"><div class="note warn">🍂 <b>ยางช่วงผลัดใบ — ไม่แนะนำพ่นปุ๋ยทางใบ</b><br>ใบแก่กำลังร่วง ธาตุที่ใบรับไปต้นดึงกลับได้ราวครึ่งหนึ่ง อีกครึ่งร่วงไปกับใบ (Li et al. 2016) และช่วงนี้งดกรีด (กยท.) · ใส่ปุ๋ยทางดินต้นฝน (พ.ค.) แล้วกลับมาพ่นเมื่อใบใหม่เพสลาด · ใบอ่อนที่เพิ่งแตกบางและไหม้ง่าย เสี่ยงราแป้ง</div></div>`;
+ if(!d||!d.totS)return '';
  const inTank=new Set(M.ok.map(o=>o.p.id)),sug=k=>{const e=EL6[k],c=(S.products||[]).filter(p=>!inTank.has(p.id)&&MAC_K.includes(pkOf(p))).map(p=>[p,pElem(p)]).filter(([,v])=>(v[e]||0)>0)
   .sort((a,b)=>(b[1][e]/EL6.reduce((s,x)=>s+(b[1][x]||0),0))-(a[1][e]/EL6.reduce((s,x)=>s+(a[1][x]||0),0))).slice(0,2).map(([p])=>pNm(p));return c.length?c.join(' หรือ ')+' (มีในคลังแล้ว)':DEM_SUG[e]};
  const pc=v=>Math.round(v*100)+'%',row=k=>{const t=d.tg[k],g=d.gt[k],c=d.st[k]||'ok';
