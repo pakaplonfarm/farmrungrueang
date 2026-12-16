@@ -2058,7 +2058,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v129';
+const APP_VER='v130';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4693,7 +4693,8 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  no++;seq.push(X.mixT?{t:'end',no,name:`ดูดเข้าถังโดรนผ่านตะแกรงกรอง เที่ยวละ ${X.drone} ล.`,sub:(main.some(x=>FORMS[x.form]&&FORMS[x.form].agit)?'กวนถังผสมก่อนดูดทุกเที่ยว ยาผง/SC ตกตะกอนถ้าตั้งทิ้ง · ':'')+'พ่นให้หมดภายใน 2–4 ชม.'}:{t:'end',no,name:'กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง',sub:'พ่นให้หมดภายใน 2–4 ชม.'});
  const mp=mixPlan(items.filter(x=>x.form).map(x=>({form:x.form,name:pNm(x.o.p),cat:x.o.p.cat,g:x.o.p.g,el:x.o.p.el||'',activeId:x.o.p.activeId||''})),X.w,(UI.fly&&UI.fly.water)||'tap',items.map(x=>x.o.p.g).filter(Boolean));
  const doa=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
- return {st,seq,rank,warn:mp.warn.filter(t=>!/^โดรนใช้น้ำ/.test(t)),noForm,doa}}
+ const xrx=xrxPairs(M.ok.map(o=>({name:pNm(o.p),activeId:o.p.activeId,cat:o.p.cat,g:o.p.g,pid:o.p.id})),X.crop);
+ return {st,seq,rank,warn:mp.warn.filter(t=>!/^โดรนใช้น้ำ/.test(t)),noForm,doa,xrx}}
 /* กลุ่มตามลำดับเทลงถัง: [ord สูงสุดของกลุ่ม, ชื่อกลุ่ม, วิธีใส่, เตือน] */
 const MXG=[[1.5,'ปุ๋ยเกล็ด/ปุ๋ยผง','ละลายให้ใสหมดก่อนใส่ยา'],[5.5,'ยาผง/เม็ด','ละลายในถังเล็กจนแตกตัวหมดก่อนเท'],[6.2,'ยาน้ำแขวนลอย (SC)','เขย่าขวดก่อนตวง'],
  [6.7,'ยังไม่ระบุสูตร','ระบุสูตรในหน้าแก้สินค้า แอปจะเรียงให้ถูก',1],[7.5,'สารละลายน้ำ (SL)','ใส่ต่อจากยาน้ำแขวนลอย'],[10.5,'สูตรน้ำมัน (EW ME EC)','ใส่ท้ายกลุ่มยา'],[11.2,'ปุ๋ยน้ำ/สารเสริม','ใส่หลังยาทุกตัว เทช้าๆ ขณะกวน'],[99,'ฟูลวิก/ฮิวมิก','ละลายผงในถังเล็กก่อน แล้วเทท้ายสุด ก่อนเติมน้ำจนเต็ม']];
@@ -4705,11 +4706,13 @@ function tmSeqHTML(O){const A=s=>{const m=String(s).match(/^(.*\S)\s+(\S+)$/);re
 function tmConflicts(M,X){const C=new Map(),add=(id,lv,nm)=>{if(!id)return;const c=C.get(id)||{lv:'warn',with:[]};if(lv==='bad')c.lv='bad';if(!c.with.includes(nm))c.with.push(nm);C.set(id,c)};
  (M.ppPairs||[]).forEach(x=>{add(x.a,x.lv,x.bn);add(x.b,x.lv,x.an)});
  const D=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
- D.R.filter(r=>r.lv==='bad'||r.lv==='warn').forEach(r=>{add(r.a,r.lv,r.bn);add(r.b,r.lv,r.an)});return C}
+ D.R.filter(r=>r.lv==='bad'||r.lv==='warn').forEach(r=>{add(r.a,r.lv,r.bn);add(r.b,r.lv,r.an)});
+ xrxPairs(M.ok.map(o=>({name:pNm(o.p),activeId:o.p.activeId,cat:o.p.cat,g:o.p.g,pid:o.p.id})),X.crop).forEach(r=>{add(r.a,r.lv,r.bn);add(r.b,r.lv,r.an)});return C}
 /* สินค้าในคลังที่ยังไม่ได้ใส่: ถ้าใส่แล้วจะชนกับตัวในถังไหม */
 function tmPairWith(p,inTank,crop){const out={lv:'',with:[]},it=q=>({name:pNm(q),activeId:q.activeId,active:q.active,cat:q.cat,pid:q.id});
  inTank.forEach(q=>{const pp=precipPairs([{p},{p:q}]);let lv=pp.bad.length?'bad':pp.warn.length?'warn':'';
   if(PK[pkOf(p)].pest&&PK[pkOf(q)].pest){const R=doaPairs(doaItems([it(p),it(q)]),crop).R;if(R.some(r=>r.lv==='bad'))lv='bad';else if(!lv&&R.some(r=>r.lv==='warn'))lv='warn'}
+  {const X=xrxPairs([p,q].map(z=>({name:pNm(z),activeId:z.activeId,cat:z.cat,g:z.g,pid:z.id})),crop);if(X.some(r=>r.lv==='bad'))lv='bad';else if(!lv&&X.some(r=>r.lv==='warn'))lv='warn'}
   if(lv){if(lv==='bad'||!out.lv)out.lv=lv;out.with.push(pNm(q))}});return out}
 /* ---------- หน้าจอ ---------- */
 function tmPaneHTML(){if(typeof preFixRun==='function')preFixRun();try{recFollowSync()}catch(e){}const X=tmCtx(),st=tmState();
@@ -5199,20 +5202,52 @@ function doaPairs(items,crop){const W=items.map(x=>({x,w:doaWho(x)})).filter(o=>
    const px=[A.w.proxy,B.w.proxy].filter(Boolean);R.push({lv,code,a:A.x.pid,b:B.x.pid,an:A.x.name,bn:B.x.name,t:`${nm(A)} + ${nm(B)}: ${t}${!A.w.c||!B.w.c||px.length?` [ในผัง: ${sa} × ${sb}${px.length?' — '+px.join(' · '):''}]`:''}`})}))}
  const notIn=items.filter(x=>{const w=doaWho(x);return !w.idx.length&&(w.c?['ins','fun'].includes(w.c.cat):['ins','fun'].includes(x.cat))}).map(x=>x.name);
  return {R,okN,notIn,n:W.length}}
+/* ---------- v130: ปฏิกิริยาข้ามกลุ่ม (ยาฆ่าหญ้า × ยาแมลง × ยาฆ่าหญ้าด้วยกัน) ----------
+   ผังการผสมของกรมวิชาการเกษตรดูเฉพาะยาแมลงกับยาเชื้อรา (ตกตะกอน/เสื่อมฤทธิ์) ไม่ได้ดูคู่ที่ทำให้พืชที่ปลูกเสียหาย
+   ตารางนี้เก็บคู่ที่มีงานวิจัยรองรับว่า "ผสมแล้วพืชไหม้" หรือ "ยาตัวหนึ่งทำให้อีกตัวคุมหญ้าไม่อยู่"
+   ด้าน a/b: act = เจาะจงตัวยา · cat+g = ทั้งกลุ่ม (IRAC สำหรับยาแมลง · HRAC สำหรับยาฆ่าหญ้า) */
+const XRX=[
+ {k:'propanil',lv:'bad',a:{act:['propan']},b:{cat:'ins',g:['1A','1B']},
+  t:'ข้าวทนโพรพานิลได้เพราะมีเอนไซม์ aryl acylamidase คอยย่อยยาทิ้ง · ยาแมลงกลุ่มคาร์บาเมต (IRAC 1A) และออร์กาโนฟอสเฟต (1B) ยับยั้งเอนไซม์ตัวนี้ ข้าวจึงย่อยยาไม่ได้และไหม้ตายเหมือนหญ้า',
+  d:'พ่นแยกวัน: ใช้ยาแมลงไปแล้วเว้นราว 2 สัปดาห์ค่อยพ่นโพรพานิล · ถ้าพ่นโพรพานิลก่อน เว้น 5–7 วันค่อยพ่นยาแมลง · งานทดลองพบใบไหม้ตั้งแต่พ่นยาแมลงก่อน 7 วันถึงหลัง 4 วัน อาการขึ้นใน 7 วันและอยู่ 2–4 สัปดาห์ ข้าวต้นเล็กฟื้นช้ากว่าต้นโต'},
+ {k:'als-op',lv:'warn',crop:['corn'],a:{cat:'her',g:['2','27']},b:{cat:'ins',g:['1B']},
+  t:'ข้าวโพดย่อยยาฆ่าหญ้ากลุ่ม 2 (ALS) และกลุ่ม 27 (HPPD) ด้วยเอนไซม์ P450 · ยาแมลงออร์กาโนฟอสเฟตยับยั้งเอนไซม์เดียวกัน ทำให้ข้าวโพดใบไหม้ ต้นแคระ ผลผลิตลด',
+  d:'เสี่ยงมากที่สุดคือออร์กาโนฟอสเฟตที่ใส่ทางดินตอนปลูก (เทอร์บูฟอส ฟอเรต) แล้วตามด้วยยาฆ่าหญ้ากลุ่มนี้ · ดูข้อห้ามบนฉลากยาฆ่าหญ้าก่อนเสมอ ถ้าเพิ่งใช้ออร์กาโนฟอสเฟต ให้เลี่ยงหรือเว้นระยะ'},
+ {k:'accase-auxin',lv:'warn',a:{cat:'her',g:['1']},b:{cat:'her',g:['4','6']},
+  t:'ยาฆ่าหญ้าใบแคบกลุ่ม 1 (ฟอป/ดิม) ถูกยากลุ่ม 4 (ฮอร์โมน เช่น 2,4-ดี ไดแคมบา) และเบนทาซอน (กลุ่ม 6) ต้านฤทธิ์ หญ้าดูดยาเข้าได้น้อยลง คุมหญ้าไม่อยู่',
+  d:'พ่นแยกกัน: คุมหญ้าใบแคบก่อน เว้น 7 วันค่อยตามด้วยยาใบกว้าง · ถ้าจำเป็นต้องผสม ให้เพิ่มอัตรายาใบแคบตามฉลากและใช้สารจับใบที่ฉลากระบุ'},
+ {k:'glypho-auxin',lv:'warn',a:{act:['glypho']},b:{cat:'her',g:['4']},
+  t:'2,4-ดี และยากลุ่มฮอร์โมนลดการดูดซึมและการเคลื่อนย้ายของไกลโฟเซต โดยเฉพาะกับหญ้าที่เริ่มดื้อยา',
+  d:'ถ้าเป้าหมายคือหญ้าตายถึงราก ให้พ่นไกลโฟเซตเดี่ยวก่อน แล้วค่อยตามด้วยยาใบกว้างภายหลัง'},
+ {k:'glypho-burn',lv:'warn',a:{act:['glypho']},b:{cat:'her',g:['10','14','22']},
+  t:'ยาสัมผัสเผาไหม้เร็ว (กลูโฟซิเนต พาราควอต/ไดควอต กลุ่ม 14) ทำให้ใบตายก่อนที่ไกลโฟเซตจะเคลื่อนลงราก วัชพืชยืนต้นจึงแตกใหม่',
+  d:'ใช้คู่นี้ได้กับวัชพืชฤดูเดียวที่ต้องการให้ไหม้เร็ว · แต่ถ้าเป็นหญ้าคา แห้วหมู หรือตอไม้ ให้พ่นไกลโฟเซตเดี่ยวและรอ 7–14 วัน'}
+];
+const xrxOf=it=>{const c=CHEMMAP[it.activeId];return {cat:(c&&c.cat)||it.cat||'',g:String((c&&c.g)||it.g||'')}};
+const xrxSide=(it,sd)=>{if(sd.act)return sd.act.includes(it.activeId);const o=xrxOf(it);
+ if(sd.cat&&o.cat!==sd.cat)return false;return sd.g?sd.g.includes(o.g):true};
+/* คู่ที่ชนกันในถัง — คืนรูปแบบเดียวกับ doaPairs เพื่อให้ใช้แถบเตือนเดิมได้ */
+function xrxPairs(items,crop){const R=[];
+ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const A=items[i],B=items[j];
+  XRX.forEach(r=>{if(r.crop&&crop&&!r.crop.includes(crop))return;
+   const f=(xrxSide(A,r.a)&&xrxSide(B,r.b))?[A,B]:(xrxSide(B,r.a)&&xrxSide(A,r.b))?[B,A]:null;if(!f)return;
+   R.push({lv:r.lv,k:r.k,a:A.pid,b:B.pid,an:A.name,bn:B.name,t:`${f[0].name} + ${f[1].name}: ${r.t} · ${r.d}`})})}
+ return R}
 const LV_IC={bad:'⛔',warn:'⚠️',info:'ℹ️',ok:'✅'},LV_RANK={bad:3,warn:2,info:1,ok:0};
 /* ฟอร์มงานบริการ: ความเข้ากันได้ของรายการในถัง (ผังกรมวิชาการเกษตร + การตกตะกอนของปุ๋ยจากคลัง) */
 function jobCompat(j,M){const pp=precipPairs(M.R);
  const items=(j.chems||[]).filter(l=>l.activeId||l.product||l.active).map(l=>{const id=String(l.activeId||''),c=CHEMMAP[id],p=id.startsWith('p:')?S.products.find(x=>'p:'+x.id===id):null;
   return {name:(p&&pNm(p))||l.product||(c&&c.th)||l.active||'',activeId:id,active:l.active||'',cat:l.cat}});
- return {pp,D:doaPairs(doaItems(items),j.crop)}}
-function jobCompatHTML(j,M){const {pp,D}=jobCompat(j,M);
- const L=[...pp.bad.map(t=>['bad',t]),...pp.warn.map(t=>['warn',t]),...D.R.map(r=>[r.lv,r.t])].sort((a,b)=>LV_RANK[b[0]]-LV_RANK[a[0]]);
+ return {pp,D:doaPairs(doaItems(items),j.crop),X:xrxPairs(items.map(x=>({...x,pid:x.activeId})),j.crop)}}
+function jobCompatHTML(j,M){const {pp,D,X}=jobCompat(j,M);
+ const L=[...pp.bad.map(t=>['bad',t]),...pp.warn.map(t=>['warn',t]),...D.R.map(r=>[r.lv,r.t]),...X.map(r=>[r.lv,r.t])].sort((a,b)=>LV_RANK[b[0]]-LV_RANK[a[0]]);
  if(!L.length&&D.n<2)return '';
  return `<div class="jf-cmp"><div class="tm-tot-h"><b>ความเข้ากันได้ในถัง</b><span>${D.n>1?DOA_SRC:'การตกตะกอนของปุ๋ย'}</span></div><ul class="ta-l">${L.map(([lv,t])=>`<li class="${lv}">${LV_IC[lv]} ${esc(t)}</li>`).join('')}${D.n>1?`<li class="ok">✅ ตรวจยา ${D.n} ตัวตามผัง${D.okN?` · ผสมกันได้ ${D.okN} คู่`:''}${D.R.length?` · มีข้อสังเกต ${D.R.length} คู่`:''}</li>`:''}${D.notIn.length?`<li class="info">ℹ️ ${D.notIn.map(esc).join(', ')} ไม่อยู่ในผัง — ดูข้อห้ามผสมบนฉลาก</li>`:''}</ul></div>`}
 /* สถานะรวมของถัง: ใช้ทั้งในแผงใหญ่และแถบสรุปใต้รายการที่เลือก */
 function tmAnaStat(M,X,O){const C=[];
  M.bad.forEach(t=>C.push(['bad',t]));M.warn.forEach(t=>C.push(['warn',t]));(O.warn||[]).forEach(t=>C.push(['warn',t]));
  const D=O.doa||{R:[],okN:0,notIn:[],n:0};D.R.forEach(r=>C.push([r.lv,r.t]));
+ (O.xrx||[]).forEach(r=>C.push([r.lv,r.t]));
  if(D.notIn&&D.notIn.length)C.push(['info',`${D.notIn.join(', ')} ไม่อยู่ในผังการผสมสารของกรมวิชาการเกษตร (ผังมี 32 กลุ่มสาร) — ดูข้อห้ามผสมบนฉลาก และลองผสมในขวดก่อน`]);
  C.sort((a,b)=>LV_RANK[b[0]]-LV_RANK[a[0]]);
  const nBad=C.filter(c=>c[0]==='bad').length,nWarn=C.filter(c=>c[0]==='warn').length,over=M.hiFull>1.001,sOver=(M.groups||[]).some(g=>g.full>1.001);
