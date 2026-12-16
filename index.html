@@ -2058,7 +2058,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v128';
+const APP_VER='v129';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -6935,14 +6935,14 @@ function sprayGate(env,o={}){const R=[];let lv='ok';const add=(l,t,k)=>{R.push([
   else if(w>L.warn){if(o.herb)add('bad',`🌿 ${wt} — ยาหญ้า/สารที่เป็นพิษต่อพืช DJI แนะนำพ่นตอนลมต่ำกว่า ${wLim(L.warn)} ละอองปลิวไปโดนพืชข้างเคียงเสียหายถาวร รอลมลด`,'ลมแรงเกินสำหรับยาหญ้า');
    else if(o.orchard)add('warn',`${wt} ที่ความสูงยอด${o.cropN||'ไม้ผล'} — ละอองปลิวมาก ถ้าเลื่อนได้ควรรอลมใช้งานต่ำกว่า ${wLim(L.warn)} (แอปลดความสูง แคบร่อง เพิ่มขนาดละอองให้แล้ว)`,'ลมค่อนข้างแรง');
    else add('warn',`${wt} — DJI แนะนำต่ำกว่า ${wLim(L.warn)} สำหรับยาที่ปลิวง่ายหรือเป็นพิษต่อพืชข้างเคียง (ลมสูงสุดที่บินพ่นได้ 6 ม./วิ.) แอปปรับค่าบินให้แล้ว`,'ลมค่อนข้างแรง')}
-  else if(env.gust)add('warn',`💨 ${wt} — ละอองเล็กปลิวตามช่วงกระโชก แอปเพิ่มขนาดละอองให้แล้ว`,'ลมกระโชก');
+  else if(env.gust)add('warn',`💨 ${wt} — ละอองเล็กปลิวตามช่วงกระโชก แอปคิดไว้ในขนาดละอองแล้ว`,'ลมกระโชก');
   if(env.invRisk){const tt=x=>{const m=Math.round(x*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
    if(o.herb&&o.pre)add('warn',`🌙 ยาคุม: ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน (10 ม. ${windTxt(env.w10)}) เสี่ยงอากาศผกผัน — ยาคุมใช้ละอองใหญ่ ≥300 µm บินต่ำลงผิวดิน/น้ำจึงปลิวน้อย แต่ให้เว้นห่างพืชข้างเคียง หรือพ่นหลัง ${tt(env.sunT.rise+1)} น. · ถ้าลมที่ 10 ม. แรงขึ้นถึง ~${windTxt(3)} อากาศจะถูกคลุกจนไม่เป็นชั้น พ่นได้`,'เสี่ยงอากาศผกผัน');
    else if(o.herb)add('bad',`🌙 ยาหญ้า: ช่วงใกล้ค่ำ–เช้ามืด ลมอ่อน (10 ม. ${windTxt(env.w10)}) เสี่ยงอากาศผกผัน ละอองลอยไปไกลหลายร้อยเมตร โดนพืชข้างเคียงเสียหายถาวร — พ่นหลัง ${tt(env.sunT.rise+1)} ถึงก่อน ${tt(env.sunT.set-1)} น. · ถ้าลมที่ 10 ม. แรงขึ้นถึง ~${windTxt(3)} อากาศจะถูกคลุกจนไม่เป็นชั้น พ่นได้`,'เสี่ยงอากาศผกผัน');
    else add('warn',`🌙 ช่วงใกล้ค่ำ–เช้ามืด (ตะวันตก ~${tt(env.sunT.set)} ขึ้น ~${tt(env.sunT.rise)} น.) ลมอ่อน (10 ม. ${windTxt(env.w10)})${env.stab==='inv'||env.stab==='stable'?' อุณหภูมิ 80 ม. บอกว่าอากาศนิ่งเป็นชั้น':' ฟ้าโปร่ง'} — เสี่ยงอากาศผกผัน ละอองเล็กลอยค้างแล้วไหลไปไกล${env.wind<2?' แอปใช้ละออง ≥200 µm ให้แล้ว':' ใช้ละอองไม่เล็กกว่าที่แอปตั้ง'} · เว้นห่างบ้าน แหล่งน้ำ รังผึ้ง พืชอื่น หรือรอพ่นหลัง ${tt(env.sunT.rise+1)} น. · ถ้าลมที่ 10 ม. แรงขึ้นถึง ~${windTxt(3)} อากาศจะถูกคลุกจนไม่เป็นชั้น พ่นได้`,'เสี่ยงอากาศผกผัน')}
   else if(env.duskDawn&&!env.inv&&env.windSrc==='num'&&env.w10!=null&&env.w10>=3&&!(w>L.warn))add('info',`🌙 ช่วงค่ำ–เช้ามืด แต่ลมที่ 10 ม. ${windTxt(env.w10)} แรงพอคลุกอากาศ ไม่เกิดชั้นผกผัน จึงพ่นได้ — ลมกลางคืนมักอ่อนลงเรื่อยๆ ถ้าลดต่ำกว่า ~${windTxt(3)} ให้กดดึงอากาศใหม่ หรือหยุดพ่นแปลงที่ติดบ้าน แหล่งน้ำ พืชอื่น`,'กลางคืน ลมพอ');
   if(env.gustH!=null&&!(w>L.stop)){if(env.gustH>6)add('bad',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} เกินที่ T55 ทนได้ (6 ม./วิ. ตามสเปก DJI) — เครื่องเสียการทรงตัว ละอองช่วงกระโชกปลิวออกนอกแปลง`,'กระโชกเกินเครื่อง');
-   else if(env.gustH>L.stop)add('warn',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} — ช่วงกระโชกละอองปลิวไกล เว้นขอบแปลงด้านใต้ลม แอปเพิ่มขนาดละอองให้แล้ว`,'ลมกระโชกแรง')}
+   else if(env.gustH>L.stop)add('warn',`💨 ลมกระโชกที่ระดับโดรน ~${windTxt(env.gustH)} — ช่วงกระโชกละอองปลิวไกล เว้นขอบแปลงด้านใต้ลม แอปคิดไว้ในขนาดละอองแล้ว`,'ลมกระโชกแรง')}
   if(!env.invRisk&&env.wind!=null&&env.wind<0.5&&!env.inv&&env.sun<0.3)add('warn',`ลมนิ่งช่วงแดดอ่อน ${windTxt(env.wind)} — อาจเกิดอากาศผกผัน ละอองเล็กลอยค้างแล้วไปไกล แอปใช้ละออง ≥200 µm ให้แล้ว`,'ลมนิ่ง')}
  if(o.drift&&driftPlant(o.drift)){const D=o.drift,nv=D.L.filter(x=>x.vol>=1).map(x=>x.nm).join(', '),nl=D.L.filter(x=>x.lv>=2).map(x=>x.nm).join(', ');
   if(D.vol>=1&&w!=null&&w<1.3&&!env.inv)add(D.vol>=2?'bad':'warn',`🌫️ ลมนิ่ง ${windTxt(w)} — ${nv} ระเหยเป็นไอ ลมนิ่งไอยาลอยค้างแล้วไหลไปตามที่ต่ำ โดนพืชข้างเคียง · รอลม 1.3–3 ม./วิ. ที่พัดออกจากพืชอ่อนไหว`,'ลมนิ่ง+สารระเหย');
@@ -6952,7 +6952,7 @@ function sprayGate(env,o={}){const R=[];let lv='ok';const add=(l,t,k)=>{R.push([
   if(D.vol>=2&&env.T!=null&&env.T>=30)add(env.T>=35?'bad':'warn',`🌡️ ${fmt(env.T,1)}°C — ${nv} ระเหยเพิ่มขึ้นเมื่อร้อน และระเหยต่อได้อีกหลายชั่วโมงหลังพ่น · ควรพ่นช่วงเช้าที่แดดออก ลมเริ่มพัด แต่ยังไม่เกิน 30°C`,'ร้อน+สารระเหย');
   else if(D.vol>=1&&env.T!=null&&env.T>=33)add('warn',`🌡️ ${fmt(env.T,1)}°C — ${nv} ระเหยมากขึ้นเมื่อร้อน`,'ร้อน+สารระเหย')}
  if(env.dt!=null){if(env.dt>10)add('bad',`Delta T ${fmt(env.dt,1)} ร้อนแห้งเกิน — ละอองระเหยหมดก่อนถึงใบ ควรเลื่อนไปช่วงเช้า/เย็น`,'ร้อนแห้งเกิน');
-  else if(env.dt>8)add('warn',`Delta T ${fmt(env.dt,1)} เริ่มร้อนแห้ง — ละอองระเหยเร็ว แอปเพิ่มขนาดละออง/น้ำให้แล้ว`,'เริ่มร้อนแห้ง');
+  else if(env.dt>8)add('warn',`Delta T ${fmt(env.dt,1)} เริ่มร้อนแห้ง — ละอองระเหยเร็ว แอปคิดการระเหยไว้ในขนาดละอองและน้ำต่อไร่แล้ว`,'เริ่มร้อนแห้ง');
   else if(env.dt<2)add('low',`Delta T ${fmt(env.dt,1)} ชื้นจัด — พ่นได้ แต่ระวังใบมีน้ำค้าง/อากาศผกผัน`,'ชื้นจัด')}
  if(env.T!=null&&env.T>=33)add('warn',`อุณหภูมิ ${fmt(env.T,1)}°C — พืชเครียดร้อน ปากใบปิด สารดูดซึมเข้าได้น้อย เสี่ยงใบไหม้`,'ร้อนจัด');
  if(env.rainSoon)add('warn',`⏱️ ฝนจะตกใน 2 ชม. — ยาดูดซึมต้องแห้ง ~1–2 ชม. ยาสัมผัส/ปุ๋ยทางใบ ~4–6 ชม. · ${o.herb?'ยาหญ้าดูดซึมต้องการ 4–6 ชม.':'ใส่สารจับใบตามฉลาก หรือเลื่อน'}`,'ฝนใกล้ตก');
@@ -7358,6 +7358,8 @@ const FLY_LAI={rice:{seedling:1,tiller:2.5,boot:4,heading:4,milk:4,ripe:3.5,_:3}
  durian:{post:3.5,flush:3,half:3.5,mature:4,bud:4,flower:4,fruitset:4,flushfruit:4,fruit:4,preharvest:4,_:4},rubber:{young:1.5,winter:0.5,newleaf:2,half:3.5,tapping:3,_:3},coconut:{cyoung:1.5,cflower:2,cfruit:2,_:2},other:{_:2.5}};
 const FLY_TGT={fun:{n:'🍄 เชื้อรา',D:50,depth:null},ins:{n:'🐛 แมลง/ไรบนใบ',D:25,depth:null},deep:{n:'🎯 ศัตรูโคนต้น/ใต้ใบ',D:25,depth:1},fol:{n:'💧 ปุ๋ยทางใบ/ฮอร์โมน',D:30,depth:0.4},herb:{n:'🌿 ยาหญ้าสัมผัส/ทั่วไป',D:30,depth:0.3},herbS:{n:'🌱 ยาหญ้าดูดซึม',D:20,depth:0.3},herbP:{n:'💧 ยาคุมหญ้า (ลงน้ำ/ดิน)',D:20,depth:1}};
 const isH=t=>/^herb/.test(t||'');
+/* เป้าที่ต้องซึมเข้าใบจึงได้ผล (ปุ๋ยทางใบ/ฮอร์โมน · ยาหญ้าดูดซึม): หยดต้องเปียกบนใบนานพอ ไม่ใช่แค่ตกถึงใบ */
+const UPT=t=>t==='fol'||t==='herbS';
 const defTgt=svc=>svc==='herb'?'herb':svc==='foliar'?'fol':'fun';
 /* ถังผสมหลายเป้า (v84): ยา + ปุ๋ยทางใบในถังเดียวกัน → ค่าบินต้องได้ตามเป้าของทุกอย่างในถัง
    น้ำ = มากสุดที่แต่ละเป้าต้องการ (ที่ความเร็วเดียวกัน) · ความเร็ว ≤ เพดานของเป้าที่ต้องลงลึกสุด · ทุกเป้าต้องถึงจุดขั้นต่ำ · ปุ๋ยใช้น้ำมากขึ้นได้เสมอ (เจือจางลง ใบไหม้ยากขึ้น ปริมาณต่อไร่เท่าเดิม) */
@@ -7446,7 +7448,30 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  const dBase=Math.max(tgt==='herbP'?300:svc==='herb'?250:svc==='foliar'?140:150,DR?DR.P.dMin:0);
  const dLim=Math.min(isH(tgt)?0.06:0.12,DR?DR.P.lim:1);/* ยอมให้ปลิวออกนอกแปลงไม่เกิน 12% (ยาหญ้า 6%) */
  const vRefA=(P.v[0]+P.v[1])/2;
- const dAuto=(h,vx)=>{const wv=Math.max(0.3,wind==null?1.5:wind);let dd=Math.max(dBase,150*Math.sqrt(0.12*(wv/3)*(h/3)*spdF(vx,vRefA)*env.dMul*(env.airF||1)/dLim));if(dt!=null&&dt>4)dd=Math.max(dd,150*Math.sqrt(0.02*(dt-4)*(h/3)/0.08));if(env.wind!=null&&env.wind<0.5&&env.sun<0.3)dd=Math.max(dd,200);if(dt0!=null&&dt0<2&&(env.wind==null||env.wind<1))dd=Math.max(dd,180);if(env.inv)dd=Math.max(dd,220);if(env.invRisk&&env.wind<2)dd=Math.max(dd,isH(tgt)?300:200);/* ปุ๋ยทางใบ/ยาดูดซึม: แดดจ้า/VPD สูง หยดแห้งเร็วจนซึมไม่ทัน → ใช้หยดใหญ่ขึ้นให้เปียกบนใบ ≥~18 วิ. */if((tgt==='fol'||tgt==='herbS')&&env.vpdL!=null&&!env.wetLeaf)dd=Math.max(dd,Math.min(dBase+80,150*Math.sqrt(0.6*env.vpdL/ventF(env,150))));return Math.min(450,Math.max(100,Math.ceil(dd/10)*10))};
+ const g=CG(),wMax=P.w[1]*1.5,wCap=g==='max'?wMax:P.w[1];
+ const wPick=m0=>{const t=m0.wNeed,c=m0.wFor(0.9);return {t,c,w:Math.max(P.w[0],Math.ceil((g==='eco'?t:g==='max'?Math.max(t,Math.min(c,wMax)):Math.max(t,Math.min(c,P.w[1])))*2)/2)}};
+ /* ขนาดละอองเล็กสุดที่ยอมได้ = ข้อจำกัดที่เสียของนอกแปลงหรือทิ้งยาเปล่า:
+    ปลิวออกนอกแปลงไม่เกินเพดาน · อากาศผกผัน/ลมนิ่งแดดอ่อน (ละอองเล็กลอยค้าง) · ระเหยกลางอากาศไม่เกิน 25% */
+ const dMinOf=(h,vx)=>{const wv=Math.max(0.3,wind==null?1.5:wind);let dd=Math.max(dBase,150*Math.sqrt(0.12*(wv/3)*(h/3)*spdF(vx,vRefA)*env.dMul*(env.airF||1)/dLim));
+  if(dt!=null&&dt>4)dd=Math.max(dd,150*Math.sqrt(0.02*(dt-4)*(h/3)/0.25));
+  if(env.wind!=null&&env.wind<0.5&&env.sun<0.3)dd=Math.max(dd,200);if(dt0!=null&&dt0<2&&(env.wind==null||env.wind<1))dd=Math.max(dd,180);
+  if(env.inv)dd=Math.max(dd,220);if(env.invRisk&&env.wind<2)dd=Math.max(dd,isH(tgt)?300:200);
+  return Math.min(450,Math.max(100,Math.ceil(dd/10)*10))};
+ /* v129: เลือกขนาดละอองจากผลที่พืชได้จริง ไม่ใช่พื้นขั้นต่ำซ้อนกันหลายชั้น
+    เดิมมีพื้นขั้นต่ำกันการระเหย (ไม่เกิน 8%) และกันหยดแห้งบนใบ (ต้องเปียก ≥18 วิ.) บังคับให้ใหญ่ขึ้นเสมอ
+    แต่ละอองใหญ่ขึ้นเท่าตัว = จำนวนจุดต่อน้ำ 1 ลิตรลดลง 8 เท่า แอปจึงเลือกใหญ่เกินจนพืชได้ยาน้อยลง
+    (ยางพารา ปุ๋ยทางใบ 33°C Delta T 9.5 ลม 6 กม./ชม.: เลือก 220 µm ได้ผลทั่วต้น 32% ทั้งที่ 170 µm ได้ 52% และปลิวแค่ 6%)
+    ปลิวออกนอกแปลงไปตกของคนอื่น = เพดานบังคับ · ระเหยกับหยดแห้งบนใบ = เสียของเรา ต้องชั่งกับจำนวนจุดที่ได้
+    คะแนน = ทั่วทั้งต้น × สัดส่วนที่ซึมเข้าใบทัน (เฉพาะปุ๋ยทางใบ/ยาหญ้าดูดซึม) — การระเหยกลางอากาศอยู่ในทั่วทั้งต้นแล้ว
+    ไม่ตัดคะแนนที่ 90% เหมือนตอนเลือกความเร็ว เพราะขนาดละอองไม่ได้แลกกับเวลาบิน และน้ำต่อไร่คิดใหม่ทุกขนาด
+    (ถ้าตัดที่ 90% ขนาดที่ทั่วเกิน 90% จะคะแนนเท่ากันหมด แล้วเลือกเล็กสุดโดยไม่จำเป็น — ปลิวมากขึ้นฟรี ๆ) */
+ const dMd=(dd,h,vx,ww,t,mb)=>flyModel({co:DR?1:0,crop,stg,can,tgt:t||tgt,mob:t?mb||null:mob,h,w:ww,d:dd,wind,dt,v:vx,env});
+ const dEval=(dd,h,vx)=>{let pw=wPick(dMd(dd,h,vx,1));also.forEach(a=>{const q=wPick(dMd(dd,h,vx,1,a.tgt,a.mob));pw={t:Math.max(pw.t,q.t),c:Math.max(pw.c,q.c),w:Math.max(pw.w,q.w)}});
+  const ww=F_('w')!=null?F_('w'):Math.min(pw.w,wMax),mm=dMd(dd,h,vx,ww);let sc=mm.cov*(UPT(tgt)&&mm.up?mm.up.u:1);
+  also.forEach(a=>{const q=dMd(dd,h,vx,ww,a.tgt,a.mob);sc=Math.min(sc,q.cov*(UPT(a.tgt)&&q.up?q.up.u:1))});return sc};
+ const dAuto=(h,vx)=>{vx=vx==null?vRefA:vx;const lo=dMinOf(h,vx),hi=Math.min(450,lo+240);let best=lo,bs=-1;
+  for(let dd=lo;dd<=hi;dd+=20){const sc=dEval(dd,h,vx);if(sc>bs+1e-9){bs=sc;best=dd}}
+  [best-10,best+10].forEach(dd=>{if(dd>=lo&&dd<=hi){const sc=dEval(dd,h,vx);if(sc>bs+1e-9){bs=sc;best=dd}}});return best};
  /* 1) ความสูง */
  let h=F_('h'),hWhy='';
  if(h==null){/* ระยะปลิว ∝ ความสูง × ลม: ลมยิ่งแรง ยิ่งบินต่ำลงต่อเนื่อง จนถึงต่ำสุดที่ปลอดภัย (ลม ≥3.5 ม./วิ.) */
@@ -7465,8 +7490,7 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  if(sw==null){sw=P.orchard?P.sw[0]+(P.sw[1]-P.sw[0])*Math.min(1,Math.max(0,(h-P.h[0])/((P.h[1]-P.h[0])||1))):2.4*h;
   sw=Math.min(P.sw[1]+(P.orchard?0:1),Math.max(P.sw[0],sw),3.5*h);{const cw=wind!=null?Math.min(2,0.75*Math.max(0,wind-1.5)):0;if(cw>=0.25){sw-=cw;swWhy=`ลม ${windTxt(wind)} พาละอองเบี่ยง → แคบร่อง ${fmt(cw,1)} ม. ให้ทับซ้อนมากขึ้น`}}sw=Math.max(4,Math.round(sw*2)/2)}
  /* 4+5) น้ำต่อไร่ + ความเร็ว: ไล่จากเร็วสุดที่ลมใบพัดยังกดได้ ลงไปทีละ ~1 กม./ชม. เลือกความเร็วที่เร็วที่สุดที่ยังได้ตามเป้าความทั่ว */
- const g=CG(),wMax=P.w[1]*1.5,wCap=g==='max'?wMax:P.w[1];let stop=false,stopW=false,wT=0,wC=0;const vWhy=[];
- const wPick=m0=>{const t=m0.wNeed,c=m0.wFor(0.9);return {t,c,w:Math.max(P.w[0],Math.ceil((g==='eco'?t:g==='max'?Math.max(t,Math.min(c,wMax)):Math.max(t,Math.min(c,P.w[1])))*2)/2)}};
+ let stop=false,stopW=false,wT=0,wC=0;const vWhy=[];
  /* ความเร็วที่ลองเป็นจำนวนเต็ม กม./ชม. (ตรงกับที่ตั้งในแอป DJI) จากเพดานลมใบพัดลงมา */const cands=[];if(F_('v')!=null)cands.push(F_('v'));else{const top=Math.max(vMin,vCap(h));for(let x=Math.floor(top*3.6+1e-6);x>=Math.ceil(vMin*3.6-1e-6);x--)cands.push(x/3.6);if(!cands.length)cands.push(vMin)}
  let v=null,w=F_('w'),pick=null;const C=[];
  for(const vc of cands){const dc=F_('d')!=null?F_('d'):dAuto(h,vc);const m0=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w:1,d:dc,wind,dt,v:vc,env});let pw=wPick(m0);
@@ -7514,7 +7538,7 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  const G=sprayGate(env,{herb:isH(tgt),pre:tgt==='herbP',orchard:P.orchard&&h>=3,cropN:P.n,uvS:(_o&&_o.uvS)||'',drift:DR});if(G.stop)stop=true;
  adj.unshift(...G.R.map(x=>x[0]==='low'?['info',x[1],x[2],x[3]]:x));
  if(DR){const nm=DR.L.slice().sort((a,b)=>b.lv-a.lv||b.vol-a.vol).map(x=>x.nm).join(', ');adj.push(['warn',`🌿 ${nm}: ${DR.lv>=3||DR.vol>=2?'เสี่ยงสูงมาก':'เสี่ยง'}ต่อพืชข้างเคียง — ปรับค่าบินให้แล้ว: ละออง ≥${DR.P.dMin} µm · ปลิวออกนอกแปลงไม่เกิน ${Math.round(DR.P.lim*100)}%${DR.P.vMax?` · เร็วไม่เกิน ${spd(DR.P.vMax)}`:''}${DR.P.hAdd!=null&&!P.orchard?' · บินต่ำ':''} · เว้นแนวกันชนฝั่งใต้ลม ≥${DR.P.buf} ม.${DR.vol>=1?' · สารระเหย: ห้ามพ่นตอนลมนิ่ง/ช่วงอากาศผกผัน':''}`])}
- if(env.thermal>1.05)adj.push(['warn',`☀️ แดดจ้า+ลมอ่อน — อากาศร้อนลอยตัวหอบละอองเล็กขึ้น (การปลิว ×${fmt(env.thermal,2)}) แอปเพิ่มขนาดละอองให้แล้ว`]);
+ if(env.thermal>1.05)adj.push(['warn',`☀️ แดดจ้า+ลมอ่อน — อากาศร้อนลอยตัวหอบละอองเล็กขึ้น (การปลิว ×${fmt(env.thermal,2)}) แอปคิดไว้ในขนาดละอองแล้ว`]);
  if(env.dust&&isH(tgt))adj.push(['warn','🟤 ใบมีฝุ่น — ไกลโฟเซต/พาราควอตจับกับฝุ่นเสื่อมฤทธิ์ ควรรอฝนล้างหรือเลือกยากลุ่มอื่น']);
  if(env.drought&&(tgt==='fol'||tgt==='herbS'))adj.push(['warn','🌵 พืชขาดน้ำ — ปากใบปิด ผิวใบหนา ดูดซึมยา/ปุ๋ยได้น้อยลง ~30% ควรพ่นหลังให้น้ำ/หลังฝน หรือเช้าตรู่']);
  if(env.cool&&(tgt==='herbS'||tgt==='fol'))adj.push(['info','🌬️ อากาศเย็น — พืชเจริญช้า ยาดูดซึม/ปุ๋ยเคลื่อนที่ช้า ผลจะช้ากว่าปกติ']);
@@ -7522,10 +7546,13 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  if(tgt==='herbP')adj.push(['info',crop==='rice'?'💧 ยาคุมในนา: ยาทำงานเป็นชั้นยาในน้ำ/ผิวเลน — พ่นตอนนาเป็นเลนหรือมีน้ำตื้น แล้วขังน้ำไว้ตามฉลาก (ส่วนใหญ่ 3–7 วัน ห้ามระบายออก) · ความสม่ำเสมอขึ้นกับอัตราต่อไร่และร่องทับซ้อนมากกว่าจำนวนจุด':'💧 ยาคุมลงดิน: พ่นบนดินชื้นก่อนวัชพืชงอก แล้วต้องมีฝนหรือให้น้ำตามฉลาก (ราว 10–20 มม. ภายใน 7–10 วัน) ยาจึงกระจายเป็นชั้นยา — ห้ามพรวนดินหลังพ่น']);
  if(F_('h')!=null&&!hAuto){if(h>P.h[1]+0.5)adj.push(['warn',`ล็อกความสูง ${fmt(h,1)} ม. สูงกว่าช่วงแนะนำ (${fmt(P.h[0],0)}–${fmt(P.h[1],0)} ม.) — ละอองลงถึงพืชเหลือ ~${Math.round(m.eff*100)}% จึงต้องใช้น้ำมากขึ้น บินช้าลง`]);else if(h<hMin-0.2)adj.push(['warn',`ล็อกความสูง ${fmt(h,1)} ม. ต่ำกว่าแนะนำ — ร่องแคบ เสี่ยงชนกิ่ง/ลายเป็นแถบ`])}
  else if(hWhy)adj.push(['ok',`ความสูง ${fmt(h,1)} ม. — ${hWhy}`]);
- {const dr=Math.round(m.drift*100),ev=Math.round(m.evap*100),lim=Math.round(dLim*100);
-  if(F_('d')!=null&&d<dBest-10)adj.push([dr>lim*1.5?'bad':'warn',`ล็อกละออง ${d} µm — ได้จำนวนจุดบนพืชมากขึ้นจริง แต่ปลิวออกนอกแปลง ~${dr}% (แนะนำไม่เกิน ${lim}%) ยาไปตกแปลงข้างเคียง/บ้าน/แหล่งน้ำ${ev>5?` · ระเหย ~${ev}%`:''}`]);
+ {const dr=Math.round(m.drift*100),ev=Math.round(m.evap*100),lim=Math.round(dLim*100),dLo=dMinOf(h,v),uT=UPT(tgt)&&m.up,uP=uT?Math.round(m.up.u*100):null,uS=uT?Math.round(m.up.t):null;
+  /* v129: ล็อกละอองเล็กกว่าที่แอปเลือก — บอกให้ครบว่าแลกอะไร (ตัวเลขบนการ์ดของปุ๋ยทางใบนับที่ซึมเข้าใบทันแล้ว แต่ผู้ใช้เทียบกับจำนวนจุดที่เห็น) */
+  if(F_('d')!=null&&d<dBest-10&&d>=dLo-1e-9&&uT){const mB=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w,d:dBest,wind,dt,v,env});
+   adj.push([m.cov*m.up.u<mB.cov*mB.up.u-0.02?'warn':'info',`ล็อกละออง ${d} µm — ตกบนใบทั่วต้นมากขึ้นจริง (~${Math.round(m.cov*100)}%) แต่หยดเล็กแห้งเร็ว เปียกบนใบ ~${uS} วิ. ซึมเข้าใบทัน ~${uP}% ของที่ตก → ได้ผลจริง ~${Math.round(m.cov*m.up.u*100)}% · ที่ ${dBest} µm (แอปเลือก) ได้ผลจริง ~${Math.round(mB.cov*mB.up.u*100)}% · ปลิวออกนอกแปลง ~${dr}% (เพดาน ${lim}%)`])}
+  else if(F_('d')!=null&&d<dBest-10)adj.push([dr>lim*1.5?'bad':dr>lim?'warn':'info',`ล็อกละออง ${d} µm — ได้จำนวนจุดบนพืชมากขึ้นจริง ${dr>lim?`แต่ปลิวออกนอกแปลง ~${dr}% (แนะนำไม่เกิน ${lim}%) ยาไปตกแปลงข้างเคียง/บ้าน/แหล่งน้ำ`:`ปลิวออกนอกแปลง ~${dr}% ยังไม่เกินเพดาน ${lim}%`}${ev>5?` · ระเหย ~${ev}%`:''}`]);
   else if(F_('d')!=null&&d>dBest+60)adj.push(['info',`ล็อกละออง ${d} µm ใหญ่กว่าจำเป็น (อากาศนี้ใช้ ~${dBest} µm ได้) — จำนวนจุดต่อน้ำ 1 ลิตรน้อยลง ${fmt(Math.pow(d/dBest,3),1)} เท่า`]);
-  else adj.push([d>dBase?'warn':'ok',`ละออง ~${d} µm — ${d>dBase?`เล็กสุดที่ยังคุมการปลิวได้ ที่ลม ${wind!=null?windTxt(wind):'-'} · สูง ${fmt(h,1)} ม. · เร็ว ${spd(v)}${dt!=null&&dt<2&&(wind==null||wind<1)?' · ชื้นจัด+ลมนิ่ง เสี่ยงอากาศผกผัน ละอองเล็กลอยค้าง ไม่ใช้ต่ำกว่า 180 µm':dt!=null&&dt<4?' · ความชื้นสูง ไม่ต้องเผื่อการระเหย':''}`:DR&&d>=DR.P.dMin?`ละอองใหญ่ตามยาที่เสี่ยงต่อพืชข้างเคียง (≥${DR.P.dMin} µm) ตกถึงพื้นเร็ว ปลิวน้อย`:'ใช้ละเอียดได้ ได้จำนวนจุดมากต่อน้ำ 1 ลิตร'} · ปลิวออกนอกแปลง ~${dr}%${ev>2?` · ระเหย ~${ev}%`:''}`])}
+  else adj.push([d>dBase?'warn':'ok',`ละออง ~${d} µm — ${d>dLo+1?`${dLo} µm ก็ยังคุมการปลิวได้ แต่หยดเล็กกว่านี้${uT?'แห้งบนใบเร็วจนซึมเข้าไม่ทัน':'ระเหยกลางอากาศมากกว่า'} ไม่คุ้มกับจุดที่ได้เพิ่ม — ${d} µm ได้ผลกับพืชมากที่สุดในอากาศนี้`:d>dBase?`เล็กสุดที่ยังคุมการปลิวได้ ที่ลม ${wind!=null?windTxt(wind):'-'} · สูง ${fmt(h,1)} ม. · เร็ว ${spd(v)}${dt!=null&&dt<2&&(wind==null||wind<1)?' · ชื้นจัด+ลมนิ่ง เสี่ยงอากาศผกผัน ละอองเล็กลอยค้าง ไม่ใช้ต่ำกว่า 180 µm':dt!=null&&dt<4?' · ความชื้นสูง ไม่ต้องเผื่อการระเหย':''}`:DR&&d>=DR.P.dMin?`ละอองใหญ่ตามยาที่เสี่ยงต่อพืชข้างเคียง (≥${DR.P.dMin} µm) ตกถึงพื้นเร็ว ปลิวน้อย`:'ใช้ละเอียดได้ ได้จำนวนจุดมากต่อน้ำ 1 ลิตร'} · ปลิวออกนอกแปลง ~${dr}% (เพดาน ${lim}%)${ev>2?` · ระเหย ~${ev}%`:''}`])}
  if(F_('sw')==null)adj.push(['ok',`ร่อง ${fmt(sw,1)} ม. — ${swWhy||(P.orchard?'ตามความสูงเหนือทรงพุ่ม':'≈2.4 เท่าของความสูง ละอองแผ่ทับซ้อนพอดี')}`]);
  else if(sw>3.5*h)adj.push(['warn',`ล็อกร่อง ${fmt(sw,1)} ม. กว้างเกินความสูง ${fmt(h,1)} ม. — ขอบร่องบาง เป็นแถบลาย`]);
  mA.forEach(x=>adj.push([x.m.target>=x.D?'ok':'warn',`🧪 ถังผสม — ${x.n}ในถังเดียวกัน: น้ำ ${fmt(w,1)} ล./ไร่ ที่ ${spd(v)} ได้ ~${Math.round(x.m.target)} จุด/ตร.ซม. ที่${depthLbl(x.m.depth)} (เป้า ≥${x.D}) · แอปคิดน้ำ/ความเร็วให้ทุกอย่างในถังได้ตามเป้าพร้อมกัน (ปุ๋ยใช้น้ำมากขึ้นได้ ปริมาณต่อไร่เท่าเดิม แค่เจือจางลง)`]));
@@ -7539,7 +7566,7 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
   if(F_('h')!=null&&!hAuto&&q.hAdd!=null&&!P.orchard&&h>P.h[0]+q.hAdd+0.25)adj.push(['warn',`🌿 ล็อกความสูง ${fmt(h,1)} ม. สูงกว่า ${fmt(P.h[0]+q.hAdd,1)} ม. ที่ควรใช้กับยาที่เสี่ยงต่อพืชข้างเคียง — ยิ่งสูง ละอองยิ่งลอยนานและปลิวไกล`])}
  if(stopW&&!G.stop&&F_('h')==null&&F_('w')==null&&!hAuto){const hLo=P.orchard&&!(BURN_SENS[crop]||[]).includes(stg)?Math.max(3,P.h[0]-1):hMin;for(let hh=Math.ceil((h-0.5)*2-1e-6)/2;hh>=hLo-1e-6;hh-=0.5){const r=flyAdj(crop,svc,can,stg,wx,tgt,{...fix,h:hh},mob,{...(_o||{}),hAuto:true});
    if(!r.stopW){const k=r.adj.findIndex(x=>x[0]==='ok'||x[0]==='info');r.adj.splice(k<0?r.adj.length:k,0,['ok',`ความสูง ${fmt(hh,1)} ม. — ลดจาก ${fmt(h,1)} ม. ให้ละอองตกถึงทรงพุ่มเร็วขึ้น ระเหย/ปลิวน้อยลง จึงได้จุดถึงเป้าในน้ำที่ทำได้`]);r.fix=fix;return r}}}
- return {...p,h:r1(h),sw:r1(sw),v:Math.round(v*100)/100,w,d,drop:'~'+d,adj,dt,wind,tgt,mob,model:m,alsoM:mA,stop,stopW,fix,gate:G}}
+ return {...p,h:r1(h),sw:r1(sw),v:Math.round(v*100)/100,w,d,dMin:dMinOf(h,v),drop:'~'+d,adj,dt,wind,tgt,mob,model:m,alsoM:mA,stop,stopW,fix,gate:G}}
 function djiScene(crop,stg){const P=FLY[crop]||FLY.other;
  if(P.orchard)return ['🌳 สวนผลไม้/เนินเขา','ทรงพุ่มสูงไม่เท่ากัน ให้โดรนติดตามความสูงทรงพุ่มได้ไวขึ้น'];
  if(crop==='rice'&&stg==='seedling')return ['🌊 เหนือน้ำ (ถ้านามีน้ำขัง ต้นข้าวยังไม่คลุมผิวน้ำ)','เรดาร์วัดความสูงเหนือผิวน้ำคลาดเคลื่อน ตั้งความสูงไม่ต่ำกว่า 2 ม. · ถ้านาแห้ง/ข้าวคลุมแล้วใช้พื้นที่ราบ'];
@@ -7547,10 +7574,17 @@ function djiScene(crop,stg){const P=FLY[crop]||FLY.other;
 function flyRecHTML(){return spTxt(flyRecHTML0())}
 function flyRecHTML0(){const f=flyState();const V=wxVerdict(flyWx(),advCtx());if(V.mode==='spread'||!V.a)return '';const a=V.a;
  const lk=f.lk||[],cell=(k,lab,v,u)=>`<div class="hud-c ${lk.includes(k)?'lk':''}${String(v).length>=4?' long':''}"><span>${lab}${lk.includes(k)?' 🔒':''}</span><b>${v}</b><em>${u}</em></div>`;
- const d=djiScene(f.crop,f.stg),crit=a.adj.filter(x=>x[0]==='bad'||x[0]==='warn'),rest=a.adj.filter(x=>x[0]!=='bad'&&x[0]!=='warn'),cov=a.model?Math.round(Math.min(a.model.cov,...(a.alsoM||[]).map(x=>x.m.cov))*100):null,mixL=(a.alsoM||[]).length?`<div class="hud-f">🧪 ถังผสม: คิดให้ได้ทั้ง <b>${esc(FLY_TGT[a.tgt]?FLY_TGT[a.tgt].n:'')}</b> และ <b>${a.alsoM.map(x=>esc(x.n)).join(' · ')}</b> — น้ำและความเร็วนี้ได้ตามเป้าของทุกอย่างในถังพร้อมกัน</div>`:'';
+ const d=djiScene(f.crop,f.stg),crit=a.adj.filter(x=>x[0]==='bad'||x[0]==='warn'),rest=a.adj.filter(x=>x[0]!=='bad'&&x[0]!=='warn'),
+ /* v129: ตัวเลขบนการ์ดต้องเทียบกันได้จริง — ปุ๋ยทางใบ/ยาดูดซึมนับเฉพาะส่วนที่ซึมเข้าใบทันก่อนหยดแห้ง
+    (เดิมนับแค่จุดที่ตกถึงใบ พอล็อกละอองเล็กลงตัวเลขจึงสูงขึ้นทั้งที่พืชได้น้อยลง) */
+ covOf=(m,t)=>m?m.cov*(UPT(t)&&m.up?m.up.u:1):0,Ms=a.model?[{m:a.model,t:a.tgt}].concat((a.alsoM||[]).map(x=>({m:x.m,t:x.tgt}))):[],
+ mLim=Ms.length?Ms.reduce((p,x)=>covOf(x.m,x.t)<covOf(p.m,p.t)?x:p,Ms[0]):null,cov=mLim?Math.round(covOf(mLim.m,mLim.t)*100):null,
+ covUp=!!(mLim&&UPT(mLim.t)&&mLim.m.up),
+ effL=mLim?`<div class="hud-f">${covUp?`💧 ตกบนใบทั่วต้น ~${Math.round(mLim.m.cov*100)}% × ซึมเข้าใบทัน ~${Math.round(mLim.m.up.u*100)}% (หยดเปียก ~${Math.round(mLim.m.up.t)} วิ.) = <b>ได้ผล ~${cov}%</b>`:`🎯 ตกถึงพืชทั่วต้น ~${cov}%`} · ปลิวออกนอกแปลง ~${Math.round(mLim.m.drift*100)}%${mLim.m.evap>0.02?` · ระเหย ~${Math.round(mLim.m.evap*100)}%`:''}</div>`:'',
+mixL=(a.alsoM||[]).length?`<div class="hud-f">🧪 ถังผสม: คิดให้ได้ทั้ง <b>${esc(FLY_TGT[a.tgt]?FLY_TGT[a.tgt].n:'')}</b> และ <b>${a.alsoM.map(x=>esc(x.n)).join(' · ')}</b> — น้ำและความเร็วนี้ได้ตามเป้าของทุกอย่างในถังพร้อมกัน</div>`:'';
  return `<div class="hud ${a.stop?'stop':''}"><div class="hud-h"><span>${a.stop?VERD_TXT.spray.bad:((a.gate&&a.gate.lv==='warn')||a.stopW?'⚠️ ':'')+(lk.length>=Object.keys(FIX_N).length?'ผลของค่าที่ตั้งเอง (ล็อกครบ '+lk.length+' ค่า)':lk.length>2?'ล็อก '+lk.length+' ค่า · ที่เหลือคำนวณให้ดีที่สุด':lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>FIX_N[k]).join(' + '):'ค่าบินที่ดีที่สุดตอนนี้')}</span>${lk.length?'<button class="hud-x" data-act="flyReset">ปลดล็อก</button>':''}</div>
-  <div class="hud-g">${cell('h','สูงจากยอด',fmt(a.h,1),'ม.')}${cell('sw','ระยะร่อง',fmt(a.sw,1),'ม.')}${cell('v','ความเร็ว',spdN(a.v),SU_LAB())}${cell('w','น้ำ',fmt(a.w,1),'ล./ไร่')}${cell('d','ละออง',a.d,'µm')}<div class="hud-c cov"><span>ทั่วทั้งต้น</span><b>${cov==null?'–':cov}</b><em>%</em></div></div>
-  ${mixL}<div class="hud-f">📱 ตั้งในแอป DJI: <b>${d[0]}</b></div>${a.stop?'':windHudLine(V,f)}</div>
+  <div class="hud-g">${cell('h','สูงจากยอด',fmt(a.h,1),'ม.')}${cell('sw','ระยะร่อง',fmt(a.sw,1),'ม.')}${cell('v','ความเร็ว',spdN(a.v),SU_LAB())}${cell('w','น้ำ',fmt(a.w,1),'ล./ไร่')}${cell('d','ละออง',a.d,'µm')}<div class="hud-c cov"><span>${covUp?'ได้ผลทั่วต้น':'ทั่วทั้งต้น'}</span><b>${cov==null?'–':cov}</b><em>%</em></div></div>
+  ${a.stop?'':effL}${mixL}<div class="hud-f">📱 ตั้งในแอป DJI: <b>${d[0]}</b></div>${a.stop?'':windHudLine(V,f)}</div>
  ${crit.map(x=>`<div class="fadj ${x[0]}">${esc(x[1])}</div>`).join('')}
  <details class="fold why" ${UI.whyOpen?'open':''} data-tog="why"><summary><span>💡 ทำไมได้ค่านี้</span><em>${rest.length+1} ข้อ</em></summary><div class="fadj info">${esc(d[1])}</div>${rest.map(x=>`<div class="fadj ${x[0]}">${esc(x[1])}</div>`).join('')}</details>`}
 function flySliderSync(skip){const f=UI.fly;['h','sw','v','w','d'].forEach(k=>{const lk0=$('#flk-'+k);if(lk0)lk0.className='flk'+((f.lk||[]).includes(k)?' on':'');if(k===skip)return;const sl=document.querySelector(`[data-fly="${k}"]`);if(sl)sl.value=k==='v'&&SU()==='kmh'?Math.round(f[k]*3.6):f[k];const l=$('#fsl-'+k);if(l)l.textContent=k==='v'?spd(f[k]):fmt(f[k],k==='d'?0:1)+' '+FLY_U[k];const lk=$('#flk-'+k);if(lk)lk.className='flk'+((f.lk||[]).includes(k)?' on':'')})}
