@@ -2058,7 +2058,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v130';
+const APP_VER='v131';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3820,7 +3820,42 @@ CBP.prod={items:(inp,q)=>{const i=+inp.dataset.cbi;const mine=S.products.map(p=>
   else{const c=CHEMMAP[it.x.id];l.product=it.x.name;if(!l.activeId&&c){l.activeId=c.id;l.cat=c.cat;l.g=c.g;l.active=c.th}}renderChemLines();updateJobComputed()},
  reset:inp=>{const l=F?.chems[+inp.dataset.cbi];if(l)inp.value=l.product||''}};
 
+/* ---------- ลูกค้าค้างจ่าย: บันทึกเร็ว (เก็บเป็นงานที่ยังไม่ชำระ) ---------- */
+function oweOwed(){const t=num(F.extraFee),p=Math.min(t,Math.max(0,num(F.paidAmount)));return Math.max(0,t-p)}
+function oweTotHTML(){return `<span>ค้างชำระ</span><span class="neg"><b>${baht(oweOwed())}</b></span>`}
+function openOwe(opts={}){
+ F=newJobDraft(opts);
+ Object.assign(F,{status:'done',own:false,payStatus:'unpaid',paidAmount:'',crop:'other',cropOther:'',stage:'',area:'',pricePerRai:'',extraFee:'',discount:'',chems:[],_isNew:true,_owe:true});
+ openModal(`<div class="sh-h"><b>ลูกค้าค้างจ่าย</b><button class="btn ghost" data-act="close">✕</button></div>
+ <div class="sh-b" id="owf"></div>
+ <div class="sh-f"><button class="btn" data-act="oweFull">กรอกเป็นงานเต็ม →</button><button class="btn primary" data-act="saveOwe">บันทึก</button></div>`);
+ renderOweForm();
+}
+function renderOweForm(){
+ const el=$('#owf');if(!el)return;const j=F;
+ el.innerHTML=`<div class="note info small">บันทึกยอดที่ลูกค้ายังไม่จ่าย ไปขึ้นที่ การเงิน → เงินค้างจ่าย และเตือนให้เมื่อค้างเกิน 7 วัน</div>
+ <div class="grid g2"><div class="field"><label>ผู้จ้าง (พิมพ์ค้นหา หรือพิมพ์ชื่อใหม่) *</label>${cbHTML('cust',custLabel(j.customerId),'🔍 ชื่อ เบอร์ หมู่บ้าน')}</div>
+  <div class="field"><label>วันที่ทำงาน</label><input type="date" data-e="date" value="${esc(j.date)}"></div></div>
+ ${j.customerId==='__new'?`<div class="grid g2" style="margin-top:8px"><div class="field"><label>ชื่อผู้จ้างใหม่ *</label><input data-nc="name" value="${esc(j._newCust.name)}" placeholder="เช่น ลุงสมชาย"></div><div class="field"><label>เบอร์โทร</label><input data-nc="phone" inputmode="tel" value="${esc(j._newCust.phone)}" placeholder="08x-xxx-xxxx"></div></div>`:''}
+ <div class="grid g2" style="margin-top:8px"><div class="field"><label>ยอดที่ต้องเก็บ (บาท) *</label><input data-e="extraFee" inputmode="decimal" value="${esc(j.extraFee)}" placeholder="เช่น 3000"></div>
+  <div class="field"><label>รับมาแล้ว (บาท) <small>ถ้าจ่ายมาบางส่วน</small></label><input data-e="paidAmount" inputmode="decimal" value="${esc(j.paidAmount)}" placeholder="0"></div></div>
+ <div class="tot" id="owe-tot" style="margin-top:8px">${oweTotHTML()}</div>
+ <div class="field" style="margin-top:8px"><label>หมายเหตุ</label><input data-e="note" value="${esc(j.note)}" placeholder="เช่น พ่นคุมหญ้า 20 ไร่ นัดเก็บเงินสิ้นเดือน"></div>`;
+ F._live=()=>{const t=$('#owe-tot');if(t)t.innerHTML=oweTotHTML()};
+}
+async function saveOwe(){
+ if(F.customerId==='__new'?!String(F._newCust.name||'').trim():!F.customerId){toast('กรุณาเลือกผู้จ้าง หรือพิมพ์ชื่อใหม่');return}
+ const t=num(F.extraFee);if(!t){toast('กรุณาใส่ยอดที่ต้องเก็บ');return}
+ const p=Math.max(0,num(F.paidAmount));
+ if(p>=t){toast('รับเงินครบแล้ว ถ้าจะบันทึกเป็นงานที่ชำระแล้ว ให้กด “กรอกเป็นงานเต็ม”');return}
+ F.payStatus=p>0?'part':'unpaid';F.paidAmount=p?String(p):'';F.status='done';
+ if(F.plotId==='__new')F.plotId='';
+ delete F._live;
+ await saveJob();
+}
+function oweFull(){const d=clone(F);closeModal();openJob(null);d._isNew=true;delete d._owe;F=d;renderJobForm()}
 function renderJobForm(){
+ if(!$('#jf')){if($('#owf'))renderOweForm();return}
  if(typeof budMigJob==='function')budMigJob(F);const j=F;const cdef=CROPS[cropOf(j)];
  $('#jf').innerHTML=`<nav class="jnav" aria-label="ไปยังส่วนของฟอร์ม">${[['js-info','ลูกค้า'],['js-pest','ศัตรูพืช'],['js-chem','สารและการบิน'],['js-wx','อากาศ'],['js-pay','ค่าบริการ'],['js-etc','หมายเหตุ']].map(([id,n],i)=>`<button type="button" data-act="jfJump" data-id="${id}"><i>${i+1}</i>${n}</button>`).join('')}</nav>
  <div class="sec jstat"><div class="seg wide"><button class="${!isQ(j)?'on':''}" data-act="jfStatus" data-s="done">✅ งานที่ทำแล้ว</button><button class="${isQ(j)?'on':''}" data-act="jfStatus" data-s="queued">📅 จองคิว / นัดหมาย</button></div>${isQ(j)?`<div class="seg wide qsseg">${[['pending','⏳ รอดำเนินการ'],['doing','🔄 กำลังดำเนินการ'],['cancelled','✕ ยกเลิก']].map(x=>`<button class="${(j.qstate||'pending')===x[0]?'on':''}" data-act="jfQs" data-s="${x[0]}">${x[1]}</button>`).join('')}</div>`:''}
@@ -3955,7 +3990,7 @@ function updateJobComputed0(){
  jfFlyLive();
  const j=F;const base=num(j.area)*num(j.pricePerRai),cc=jobChemCharge(j),cost=jobChemCost(j),t=jobTotal(j);
  $('#jf-tot').innerHTML=j.own?`<div class="note info small">งานสวนตัวเอง: ไม่คิดรายรับ ต้นทุนสารที่ "เราจัดหา" จะนับเป็นต้นทุนสวนตัวเอง (${baht(cost)}) · มูลค่าเทียบค่าจ้าง ~${baht(num(j.area)*priceFor(j.service,j.crop))}</div>`:
- `<div class="tot"><span>ค่าบริการ ${fmt(j.area)} ไร่ × ${baht(j.pricePerRai)}</span><span>${baht(base)}</span></div>${cc?`<div class="tot"><span>ค่าสารที่เราจัดหา</span><span>${baht(cc)}</span></div>`:''}${num(j.extraFee)?`<div class="tot"><span>ค่าเดินทาง/อื่นๆ</span><span>${baht(j.extraFee)}</span></div>`:''}${num(j.discount)?`<div class="tot"><span>ส่วนลด</span><span>-${baht(j.discount)}</span></div>`:''}<div class="tot big"><span>ยอดรวม</span><span>${baht(t)}</span></div>${cost?`<div class="tiny muted">ต้นทุนสาร ${baht(cost)} (นับเป็นรายจ่ายอัตโนมัติ) · กำไรงานนี้ก่อนค่าใช้จ่ายอื่น ${baht(t-cost)}</div>`:''}`;
+ `<div class="tot"><span>ค่าบริการ ${fmt(j.area)} ไร่ × ${baht(j.pricePerRai)}</span><span>${baht(base)}</span></div>${cc?`<div class="tot"><span>ค่าสารที่เราจัดหา</span><span>${baht(cc)}</span></div>`:''}${num(j.extraFee)?`<div class="tot"><span>${!num(j.area)&&!jobChemCharge(j)?'ยอดเรียกเก็บ':'ค่าเดินทาง/อื่นๆ'}</span><span>${baht(j.extraFee)}</span></div>`:''}${num(j.discount)?`<div class="tot"><span>ส่วนลด</span><span>-${baht(j.discount)}</span></div>`:''}<div class="tot big"><span>ยอดรวม</span><span>${baht(t)}</span></div>${cost?`<div class="tiny muted">ต้นทุนสาร ${baht(cost)} (นับเป็นรายจ่ายอัตโนมัติ) · กำไรงานนี้ก่อนค่าใช้จ่ายอื่น ${baht(t-cost)}</div>`:''}`;
  const tank=syncTank(),wr=num(j.waterRate),area=num(j.area);
  $('#jf-tank').innerHTML=wr&&area&&j.service!=='fert'&&j.service!=='seed'?`🚁 น้ำรวม ${fmt(wr*area,0)} ล. · 1 ถัง (${fmt(tank,0)} ล.) พ่นได้ ~${fmt(tank/wr,1)} ไร่ · ประมาณ <b>${Math.ceil(wr*area/tank)} เที่ยวบิน</b>`:'';
  const jc=jobCtx(j),jwx=jobWx(j);$('#jf-safe').innerHTML=(()=>{const x=deltaT(j.wx.temp,j.wx.rh)!=null?dtCard(jwx,{compact:true,ctx:jc}):(()=>{const V=wxVerdict(jwx,jc);return V.env.windE==null?'':dtWindPlan(jwx,V,{compact:true,ctx:jc})})();return x?x+'<div style="height:8px"></div>':''})()+sprayCheck(j.wx,j.stage,cropOf(j),jc).map(c=>`<div class="note ${c[0]}" style="margin-bottom:5px;padding:6px 10px">${esc(c[1])}</div>`).join('');
@@ -3973,7 +4008,7 @@ async function saveJob(){
  out.chems=out.chems.filter(l=>l.activeId||l.product||l.active).map(l=>{const ch=lineChem(l);if(ch&&l.activeId!=='__custom'){l.active=ch.th;l.g=ch.g||''}if(l.activeId&&l.activeId.startsWith('p:')){const p=S.products.find(x=>'p:'+x.id===l.activeId);if(p&&!l.product)l.product=p.name}/* ใช้ทั้งหมด: ว่างไว้ = คิดอัตโนมัติ (อัตรา × พื้นที่) ทุกครั้งที่เปิด จึงไม่ค้างค่าเก่าเมื่อแก้พื้นที่/อัตรา · เก็บเฉพาะที่กรอกเองแล้วไม่เท่าค่าอัตโนมัติ */if(num(l.qty)&&num(l.rate)&&num(out.area)&&Math.abs(num(l.qty)-num(l.rate)*num(out.area))<0.011)l.qty='';return l});
  out.total=jobTotal(out);
  if(!out.status)out.status='done';
- if(await save('jobs',out)){closeModal();toast(isQ(out)?'จองคิวแล้ว '+fdate(out.date)+(out.startTime?' '+out.startTime+' น.':''):'บันทึกงานแล้ว','ok')}
+ if(await save('jobs',out)){closeModal();toast(isQ(out)?'จองคิวแล้ว '+fdate(out.date)+(out.startTime?' '+out.startTime+' น.':''):(!out.own&&out.payStatus!=='paid'&&jobTotal(out)-jobPaid(out)>0?'บันทึกค้างชำระ '+baht(jobTotal(out)-jobPaid(out)):'บันทึกงานแล้ว'),'ok')}
 }
 function jobSummaryText(j){
  const c=custById(j.customerId),p=plotById(j.plotId);const s=S.settings;
@@ -4144,6 +4179,9 @@ const ACT={
   <button class="choice" data-act="newJob"><span class="ci" style="background:var(--brand-l);color:var(--brand)">${IC.drone}</span><div><b>ค่าบริการโดรน (ฉีดพ่น / ปุ๋ย / สารกำจัดศัตรูพืช)</b><span>บันทึกพร้อมลูกค้า แปลง พื้นที่ สารที่ใช้ และสถานะการชำระ — แนะนำ</span></div></button>
   <button class="choice" data-act="quickIncome"><span class="ci" style="background:#ECFDF5;color:#059669">${IC.inc}</span><div><b>รายรับด่วน / รายได้อื่น ๆ</b><span>เช่น ขายสารเคมี เงินอุดหนุน รับเงินมัดจำ</span></div></button></div>`,true)},
  quickIncome:()=>{closeModal();openExp(null,{id:uid(),kind:'in',date:today(),cat:INC_CATS[3],amount:'',scope:'biz',note:'',payMethod:PAYM[0],createdAt:new Date().toISOString()})},
+ newOwe:a=>{closeModal();openOwe({cid:a.dataset.cid||''})},
+ saveOwe:()=>saveOwe(),
+ oweFull:()=>oweFull(),
  navExpense:()=>{closeModal();openExp(null)},
  sbToggle:()=>{SB_COLLAPSED=!SB_COLLAPSED;try{localStorage.setItem('sbCollapsed',SB_COLLAPSED?'1':'0')}catch(e){}renderNav();setTimeout(()=>{if(MAP)MAP.invalidateSize();CHARTS.forEach(c=>{try{c.resize()}catch(e){}})},300)},
  goUnpaid:()=>{UI.tx={...UI.tx,status:'unpaid',type:'in',from:'',to:'',limit:50};go('tx')},
@@ -4164,6 +4202,7 @@ const ACT={
   <button class="choice" data-act="newJob"><span class="ci" style="background:var(--brand-l);color:var(--brand)">${IC.drone}</span><div><b>งานบริการฉีดพ่น (รายรับ)</b><span>รับจ้าง หรืองานสวนตัวเอง พร้อมข้อมูลลูกค้า แปลง สาร</span></div></button>
   <button class="choice" data-act="newQueue"><span class="ci" style="background:#EFF6FF;color:#2563EB">📅</span><div><b>จองคิว / นัดหมายงาน</b><span>ลูกค้าโทรนัด — ยังไม่นับเป็นรายรับจนกว่าจะทำเสร็จ</span></div></button>
   <button class="choice" data-act="quickIncome"><span class="ci" style="background:#ECFDF5;color:#059669">${IC.inc}</span><div><b>รายรับด่วน / รายได้อื่น ๆ</b><span>ขายสาร เงินอุดหนุน มัดจำ</span></div></button>
+  <button class="choice" data-act="newOwe"><span class="ci" style="background:#FFF7ED;color:#C2410C">${IC.cust}</span><div><b>ลูกค้าค้างจ่าย</b><span>ทำงานให้แล้ว ยังไม่ได้เงิน — ใส่ชื่อกับยอด จบ</span></div></button>
   <button class="choice" data-act="navExpense"><span class="ci" style="background:#FEF2F2;color:#DC2626">${IC.exp}</span><div><b>รายจ่าย</b><span>น้ำมัน สารเคมี ซ่อมบำรุง แบตเตอรี่ ค่าแรง ค่าเดินทาง</span></div></button>
   <button class="choice" data-act="newCust"><span class="ci" style="background:var(--soft);color:#475569">${IC.cust}</span><div><b>เพิ่มลูกค้า</b><span>ชื่อ เบอร์ ที่อยู่</span></div></button>
   <button class="choice" data-act="vcMic"><span class="ci" style="background:#FFE4E6;color:#BE123C">${IC.mic}</span><div><b>สั่งด้วยเสียง</b><span>“เพิ่มคิวพี่โอ พรุ่งนี้บ่ายฉีดยา 30 ไร่”</span></div></button></div>`,true)},
@@ -6611,7 +6650,7 @@ function viewFinance(){
   const tot=un.reduce((a,j)=>a+jobTotal(j)-jobPaid(j),0);const wo=S.team.map(w=>[w,wageOwed(w)]).filter(x=>x[1]>0);const wt=wo.reduce((a,x)=>a+x[1],0);
   body=`<div class="tgrid t2"><div class="tc c-exp"><div class="tc-h"><span class="tc-i">${IC.cust}</span><span class="tc-l">ลูกค้าค้างจ่ายเรา</span></div><div class="tc-v">${baht(tot)}</div><div class="tc-s">${un.length} งาน</div></div>
    <div class="tc c-pro" data-act="tab" data-v="team"><div class="tc-h"><span class="tc-i">${IC.team}</span><span class="tc-l">ค่าแรงที่เราค้างทีม</span></div><div class="tc-v">${baht(wt)}</div><div class="tc-s">${wo.length} คน</div></div></div>
-   <div class="card"><div class="ch"><h2>ลูกค้าค้างชำระ</h2></div>${un.length?un.map(j=>{const c=custById(j.customerId),o=jobTotal(j)-jobPaid(j),d=daysAgo(j.date);return `<div class="rl" data-act="editJob" data-id="${j.id}"><span class="rl-i dn2">${IC.cust}</span><div class="rl-m"><b>${esc(c?.name||'-')}</b><span>${fdate(j.date)} · ${esc(SVC_SHORT[j.service]||'')} ${fmt(j.area)} ไร่ · ${d>0?'ผ่านมา '+d+' วัน':'วันนี้'}${j.payStatus==='part'?' · จ่ายแล้วบางส่วน':''}</span></div><div class="rl-r"><b class="neg">${baht(o)}</b><button class="btn sm primary" data-act="finPaid" data-id="${j.id}">รับเงินแล้ว</button></div></div>`}).join(''):'<div class="small muted" style="padding:8px 0">🎉 ไม่มีลูกค้าค้างชำระ</div>'}</div>
+   <div class="card"><div class="ch"><h2>ลูกค้าค้างชำระ</h2><button class="btn sm primary" data-act="newOwe">${IC.plus} เพิ่ม</button></div>${un.length?un.map(j=>{const c=custById(j.customerId),o=jobTotal(j)-jobPaid(j),d=daysAgo(j.date);return `<div class="rl" data-act="editJob" data-id="${j.id}"><span class="rl-i dn2">${IC.cust}</span><div class="rl-m"><b>${esc(c?.name||'-')}</b><span>${fdate(j.date)}${num(j.area)?' · '+esc(SVC_SHORT[j.service]||'')+' '+fmt(j.area)+' ไร่':(j.note?' · '+esc(j.note):'')} · ${d>0?'ผ่านมา '+d+' วัน':'วันนี้'}${j.payStatus==='part'?' · จ่ายแล้วบางส่วน':''}</span></div><div class="rl-r"><b class="neg">${baht(o)}</b><button class="btn sm primary" data-act="finPaid" data-id="${j.id}">รับเงินแล้ว</button></div></div>`}).join(''):'<div class="small muted" style="padding:8px 0">🎉 ไม่มีลูกค้าค้างชำระ</div>'}</div>
    <div class="card"><div class="ch"><h2>ค่าแรงค้างจ่ายทีมงาน</h2><button class="btn sm ghost" data-act="tab" data-v="team">ทีมงาน →</button></div>${wo.length?wo.map(([w,o])=>`<div class="rl">${avatar(w)}<div class="rl-m"><b>${esc(w.name)}</b><span>${WAGE[w.wageType]?.[0]||''} ${baht(w.rate)}</span></div><div class="rl-r"><b class="neg">${baht(o)}</b><button class="btn sm" data-act="payWorker" data-id="${w.id}">จ่ายค่าแรง</button></div></div>`).join(''):`<div class="small muted" style="padding:8px 0">${S.team.length?'จ่ายค่าแรงครบแล้ว':'ยังไม่ได้เพิ่มทีมงาน'}</div>`}</div>`;
  } else {
   const isIn=F_.tab==='in';
@@ -7504,7 +7543,7 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
  const dEval=(dd,h,vx)=>{let pw=wPick(dMd(dd,h,vx,1));also.forEach(a=>{const q=wPick(dMd(dd,h,vx,1,a.tgt,a.mob));pw={t:Math.max(pw.t,q.t),c:Math.max(pw.c,q.c),w:Math.max(pw.w,q.w)}});
   const ww=F_('w')!=null?F_('w'):Math.min(pw.w,wMax),mm=dMd(dd,h,vx,ww);let sc=mm.cov*(UPT(tgt)&&mm.up?mm.up.u:1);
   also.forEach(a=>{const q=dMd(dd,h,vx,ww,a.tgt,a.mob);sc=Math.min(sc,q.cov*(UPT(a.tgt)&&q.up?q.up.u:1))});return sc};
- const dAuto=(h,vx)=>{vx=vx==null?vRefA:vx;const lo=dMinOf(h,vx),hi=Math.min(450,lo+240);let best=lo,bs=-1;
+ const dAuto=(h,vx)=>{vx=vx==null?vRefA:vx;const lo=Math.max(dMinOf(h,vx),(_o&&_o.dFloor)||0),hi=Math.min(450,lo+240);let best=lo,bs=-1;
   for(let dd=lo;dd<=hi;dd+=20){const sc=dEval(dd,h,vx);if(sc>bs+1e-9){bs=sc;best=dd}}
   [best-10,best+10].forEach(dd=>{if(dd>=lo&&dd<=hi){const sc=dEval(dd,h,vx);if(sc>bs+1e-9){bs=sc;best=dd}}});return best};
  /* 1) ความสูง */
@@ -7565,6 +7604,12 @@ function flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,_o){
    adj.push([stop?'bad':'warn',`แม้บินช้าสุด ก็ต้องใช้น้ำ ~${fmt(wT,0)} ล./ไร่ ถึงจะได้ ${T.D} จุด/ตร.ซม. ที่${depthLbl(m1.depth)} — เกินที่ทำได้จริง (${fmt(wMax,0)} ล./ไร่)${fix_.length?' · ทางแก้: '+fix_.join(' / '):''}${stop?'':tgt==='herbP'?(m1.a<0.5?` — อากาศพ่นได้ แต่ทรงพุ่มพืชบังดิน ยาคุมถึงผิวดินเพียง ~${Math.round(m1.a*100)}% ที่เหลือค้างบนใบ: ยาคุมควรพ่นก่อนพืชคลุมแถว ระยะนี้ใช้ยาฆ่าหญ้าหลังงอกแทน`:' — อากาศพ่นได้ ไม่ต้องหยุด: ยาคุมแผ่ตัวในน้ำ/ความชื้นดินหลังพ่น จุดน้อยกว่าเป้ายังคุมได้ถ้าอัตราต่อไร่ครบและร่องทับซ้อนสม่ำเสมอ'):' — อากาศพ่นได้ ปัญหาอยู่ที่ทรงพุ่มทึบ/น้ำต่อไร่ ไม่ใช่สภาพอากาศ บินได้แต่ชั้นล่างจะได้ยาน้อยกว่าเป้า'}`,'stop','น้ำไม่พอให้ทั่ว']);w=Math.ceil(wMax*2)/2}
   else if(g!=='eco'&&wC>wCap&&w>=wCap)adj.push(['info',`ทั่วต้น 90% ต้องใช้น้ำ ~${fmt(wC,0)} ล./ไร่ — ${g==='max'?'เกินที่ทำได้':'เกินช่วงน้ำปกติ'} จึงใช้ ${fmt(w,1)} ล. (ทั่วต้นได้เท่าที่แสดงด้านล่าง)`]);if(w>wMax)w=Math.ceil(wMax*2)/2}
  if(F_('v')==null){const vF=Math.ceil(vMin*3.6-1e-6)/3.6,vP2=fm*1600/(60*w*sw);if(v<vF-1e-6&&vP2>=vF)v=vF}
+ /* v131: ความเร็วถูกดันขึ้นทีหลังได้ (ช้าสุดที่ DJI ตั้งได้ / ปั๊มจ่ายไม่ทัน) — บินเร็วขึ้น ละอองถูกลากออกด้านข้างมากขึ้น
+    ถ้าขนาดละอองที่เลือกไว้ต่ำกว่าพื้นกันปลิวของความเร็วสุดท้าย ต้องคิดใหม่ทั้งชุด (ละออง+น้ำ+ความเร็ว) ไม่งั้นปลิวเกินเพดาน
+    คิดใหม่รอบเดียว โดยส่งพื้นขั้นต่ำใหม่เข้าไป แล้วให้เลือกน้ำกับความเร็วให้เข้ากับละอองขนาดนั้น */
+ if(F_('d')==null&&d<dMinOf(h,v)){
+  if(!(_o&&_o.dFloor))return flyAdj(crop,svc,can,stg,wx,tgt,fix,mob,{...(_o||{}),dFloor:dMinOf(h,v)});
+  d=dAuto(h,v);dBest=d}
  const m=flyModel({co:DR?1:0,crop,stg,can,tgt,mob,h,sw,w,d,wind,dt,v,env});
  const mA=also.map(a=>({tgt:a.tgt,n:a.T.n,D:a.T.D,m:flyModel({co:DR?1:0,crop,stg,can,tgt:a.tgt,mob:a.mob||null,h,sw,w,d,wind,dt,v,env})}));
  const fk=Object.keys(fix).filter(k=>has(fix[k])&&!(hAuto&&k==='h'));
