@@ -2058,7 +2058,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v131';
+const APP_VER='v132';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3270,7 +3270,7 @@ function viewLibrary(){
  <div class="note info small" style="margin-bottom:12px"><b>หลักการสลับกลุ่ม:</b> เลข IRAC (แมลง/ไร), FRAC (โรคพืช), HRAC (วัชพืช) บอกกลไกการออกฤทธิ์ — ยี่ห้อต่างกันแต่ <b>เลขกลุ่มเดียวกันถือว่าเป็นยาเดิม</b> เช่น ไทอะมีทอกแซม อิมิดาคลอพริด อะเซตามิพริด เป็นกลุ่ม 4A ทั้งหมด รอบถัดไปควรเปลี่ยนเป็นกลุ่มอื่น และไม่ผสมสารกลุ่มเดียวกันในถังเดียว สารกลุ่ม M (หลายจุดออกฤทธิ์) และชีวภัณฑ์มีความเสี่ยงดื้อยาต่ำ</div>
  <div class="row" style="margin-bottom:10px"><input id="lib-q" class="search" placeholder="🔍 เช่น เพลี้ยไฟ, แอคทารา, 4A, ไหม้, หนอนใยผัก" value="${esc(UI.libQ)}" data-in="libQ" style="max-width:320px">${Object.entries(CATS).map(([k,v])=>`<span class="chip ${cat===k&&!q?'on':''}" data-act="libCat" data-c="${k}">${v.ic} ${v.s}</span>`).join('')}</div>
  ${q?`<div class="small muted" style="margin-bottom:8px">พบ ${list.length} รายการที่ใกล้เคียงกับ “${esc(q)}”${pestHit&&fz(q,[pestHit])>=.85?` — แสดงสารที่ใช้กับ <b>${esc(pestHit)}</b> ด้านบนสุด`:''}</div>`:''}
- ${prods.length?(()=>{const X=tmCtx();return `<div class="card" style="margin-bottom:12px"><div class="pane-h"><h2>ยาและปุ๋ยของฉัน</h2><button class="btn sm" data-act="goMix">🧪 ผสมถัง</button></div><div class="tiny muted" style="margin:-6px 0 8px">แนะนำต่อไร่ คิดจากค่าบินตอนนี้: ${esc(X.cropN)} น้ำ ${fmt(X.w,1)} ล./ไร่</div><table class="tm-lib"><tr><th>ชื่อ</th><th>ประเภท</th><th>ข้างกล่อง</th><th class="n">แนะนำ/ไร่</th></tr>${prods.map(p=>{const o=tmCalc(p,X),K=PK[pkOf(p)];return `<tr data-act="editProd" data-id="${p.id}" style="cursor:pointer"><td class="b">${hl(p.name,q)}<div class="tiny muted">${esc([CHEMMAP[p.activeId]?.th||p.active,pSub(p)].filter(Boolean).join(' · '))}</div></td><td><span class="badge b-${p.cat}">${K.ic} ${esc(K.n)}</span>${p.g&&K.pest?`<div class="tiny muted">${esc(gLabel(p.cat,p.g)||p.g)}</div>`:''}</td><td class="small">${esc(pLabel(p))||'<span class="muted">ยังไม่ใส่อัตรา</span>'}</td><td class="n small">${o.ok?(K.adj?qf(o.tRec,o.u)+'/ถัง':qf(o.rec,o.u)):'—'}${o.short?'<div class="tiny" style="color:var(--amber)">น้ำไม่พอ</div>':''}</td></tr>`}).join('')}</table></div>`})():''}
+ ${prods.length?(()=>{const X=tmCtx();return `<div class="card" style="margin-bottom:12px"><div class="pane-h"><h2>ยาและปุ๋ยของฉัน</h2><button class="btn sm" data-act="goMix">🧪 ผสมถัง</button></div><div class="tiny muted" style="margin:-6px 0 8px">แนะนำต่อไร่ คิดจากค่าบินตอนนี้: ${esc(X.cropN)} น้ำ ${fmt(X.w,1)} ล./ไร่</div><table class="tm-lib"><tr><th>ชื่อ</th><th>ประเภท</th><th>ข้างกล่อง</th><th class="n">แนะนำ/ไร่</th></tr>${prods.map(p=>{const o=tmCalc(p,X),K=PK[pkOf(p)];return `<tr data-act="editProd" data-id="${p.id}" style="cursor:pointer"><td class="b">${hl(p.name,q)}<div class="tiny muted">${esc([pActC(p).map(c=>c.th).join(' + ')||p.active,pSub(p)].filter(Boolean).join(' · '))}</div></td><td><span class="badge b-${p.cat}">${K.ic} ${esc(K.n)}</span>${p.g&&K.pest?`<div class="tiny muted">${esc(gLabel(p.cat,p.g)||p.g)}</div>`:''}</td><td class="small">${esc(pLabel(p))||'<span class="muted">ยังไม่ใส่อัตรา</span>'}</td><td class="n small">${o.ok?(K.adj?qf(o.tRec,o.u)+'/ถัง':qf(o.rec,o.u)):'—'}${o.short?'<div class="tiny" style="color:var(--amber)">น้ำไม่พอ</div>':''}</td></tr>`}).join('')}</table></div>`})():''}
  <div class="card"><table class="libt"><tr><th>สารสำคัญ</th><th>กลุ่ม</th><th>ใช้กำจัด / ใช้กับ</th><th>หมายเหตุ</th></tr>${list.map(c=>`<tr><td><b>${hl(c.th,q)}</b><div class="tiny muted">${esc(c.en)}${TN[c.id]?' · เช่น '+hl(TN[c.id],q):''}</div>${driftChip(c)}</td><td><span class="badge b-${c.cat}">${esc(gLabel(c.cat,c.g)||c.g)}</span><div class="tiny muted">${esc(gName(c.cat,c.g))}</div></td><td class="small">${useCol(c)}</td><td class="small muted">${esc(c.note||'')}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">ไม่พบ “${esc(q)}” ลองพิมพ์คำอื่น</td></tr>`}</table>
  <div class="tiny muted" style="margin-top:8px">ชื่อการค้าเป็นตัวอย่างเพื่อช่วยค้นหาเท่านั้น ตรวจสารสำคัญ อัตรา และพืชที่ขึ้นทะเบียนบนฉลากทุกครั้ง</div></div>
  <div class="note bad small" style="margin-top:12px">🚫 สารที่ห้ามใช้ในประเทศไทยแล้ว เช่น <b>พาราควอต</b> <b>คลอร์ไพริฟอส</b> และ <b>ไดโคฟอล</b> (ห้ามตั้งแต่ 8 ก.ค. 2568) — ไม่ควรรับพ่นแม้ลูกค้าเตรียมมาเอง</div>`;
@@ -4275,7 +4275,7 @@ recMore:()=>{UI.rec.lim=(UI.rec.lim||60)+100;render()},
   const toMix=F._toMix;const p=clone(F);['_body','_live','_toMix','_uT','_ow','_fromStar','_ft'].forEach(k=>delete p[k]);if(p.kind&&p.kind!=='flake'&&p.kind!=='liq')delete p.npk;if(p.osm!=null&&String(p.osm).trim()!==''){const o=num(p.osm);if(o>0&&o<=3)p.osm=String(p.osm).trim();else delete p.osm}else delete p.osm;if(p.kind==='bio'&&p.aip!=null&&String(p.aip).trim()!==''){const a=num(p.aip);if(a>0&&a<=100)p.aip=String(p.aip).trim();else delete p.aip}else delete p.aip;if(p.chem&&(typeof OSM_CHEM==='undefined'||!OSM_CHEM[p.chem]))delete p.chem;
   /* ธาตุตามฉลาก: เก็บเฉพาะค่า 0–100% ของประเภทปุ๋ย · ปุ๋ยเกล็ด/น้ำคิด N P K จากสูตร */
   if(p.nut){const n={},npkK=p.kind==='flake'||p.kind==='liq';Object.entries(p.nut).forEach(([e,v])=>{const x=num(v);if(x>0&&x<=100&&!(npkK&&['N','P2O5','K2O'].includes(e)))n[e]=String(v).trim()});if(Object.keys(n).length&&typeof NUT_KINDS!=='undefined'&&NUT_KINDS.includes(p.kind))p.nut=n;else delete p.nut}
-  if(!p.nut||!p.nutEl)delete p.nutEl;if(typeof PK!=='undefined'&&PK[p.kind])p.cat=PK[p.kind].cat;if(PK[p.kind]&&PK[p.kind].pest&&!p.form)p.form=formDetect(p.name)||'';const ch=CHEMMAP[p.activeId];if(ch){p.g=ch.g;p.active=ch.th}if(toMix)tmAdd(p.id);if(await save('products',p)){if(tmState().items.some(x=>x.id===p.id))setTimeout(()=>{tmSyncFly();render()},50);closeModal();toast(toMix?'บันทึกแล้ว ใส่ในถังผสมให้แล้ว':'บันทึกแล้ว')}},
+  if(!p.nut||!p.nutEl)delete p.nutEl;if(typeof PK!=='undefined'&&PK[p.kind])p.cat=PK[p.kind].cat;if(PK[p.kind]&&PK[p.kind].pest&&!p.form)p.form=formDetect(p.name)||'';{const A=pActC(p);if(A.length){p.acts=pActs(p);p.activeId=p.acts[0];p.g=gJoin(A);p.active=A.map(c=>c.th).join(' + ')}else delete p.acts}if(toMix)tmAdd(p.id);if(await save('products',p)){if(tmState().items.some(x=>x.id===p.id))setTimeout(()=>{tmSyncFly();render()},50);closeModal();toast(toMix?'บันทึกแล้ว ใส่ในถังผสมให้แล้ว':'บันทึกแล้ว')}},
  saveProdNew:()=>{if(!F)return;const was=S.products.find(x=>x.id===F.id),inTank=was&&tmState().items.some(x=>x.id===was.id);F.id=uid();F._ow=1;if(inTank||F._toMix)F._toMix=1;ACT.saveProd()},
  saveProdOver:()=>{if(!F)return;F._ow=1;ACT.saveProd()},
  saveProdBack:()=>{const ft=$('#modal .sh-f');if(F&&ft&&F._ft)ft.innerHTML=F._ft},
@@ -4344,7 +4344,7 @@ function pForm(p){const k=pkOf(p),K=PK[k],f=p.form&&FORMS[p.form]&&!NOTPROD(p.fo
 /* สูตรสำหรับประเมินใบไหม้/ความเค็ม: ปุ๋ยยังเป็นเกลือปุ๋ยแม้ฉลากเขียน SL/SP */
 const pFormR=p=>{const f=pForm(p);return PK[pkOf(p)].cat==='fer'&&f&&!['FOL','FOLS'].includes(f)?(['WP','WG','SG','SP'].includes(f)?'FOLS':'FOL'):f};
 const HERB_PRE=new Set(['pendi','alach','pretil','butac','clomaz','oxadiaz','smetol']);
-const pMob=p=>{const K=PK[pkOf(p)];if(!K.pest)return null;return (p.activeId&&typeof MOB_ID!=='undefined'&&MOB_ID[p.activeId])||(p.act==='con'?'con':p.act==='sys'?'xy':null)};
+const pMob=p=>{const K=PK[pkOf(p)];if(!K.pest)return null;return (typeof MOB_ID!=='undefined'&&pActs(p).map(id=>MOB_ID[id]).find(Boolean))||(p.act==='con'?'con':p.act==='sys'?'xy':null)};
 function pLabel(p){const r1=num(p.r1),r2=num(p.r2);if(!r1)return '';const u=pUnit(p)==='g'?'ก.':'ซีซี';const per=PER[p.per||'w20']||PER.w20;return `${fmt(r1,2)}${r2>r1?'–'+fmt(r2,2):''} ${u}/${per[1]?(per[2]?'น้ำโดรน ':'น้ำ ')+per[1]+' ล.':'ไร่'}`}
 function pSub(p){const k=pkOf(p);const mb=pMob(p);return k==='micro'?[MICRO_EL[p.el],p.chel===false?'ซัลเฟต':'คีเลต'].filter(Boolean).join(' '):(k==='sec'||k==='secE')?SEC_EL[p.el]||'':k==='adj'?ADJ_T[p.adj]||'':k==='bio'?BIO_T[p.bio]||'':PK[k].pest?[p.form||formDetect(p.name),mb&&MOB[mb]?MOB[mb].n:''].filter(Boolean).join(' · '):(p.npk||'')}
 /* ปริมาณ: ก./ซีซี → ข้อความอ่านง่าย ปัดให้ตวงได้ */
@@ -4692,7 +4692,7 @@ function tmMix(X,ovr){const st=tmState();let ppPairs=[];
 /* ถังนี้ต้องการค่าบินแบบไหน: งาน เป้า การเคลื่อนที่ของสาร สูตร (ใช้ชุดเดียวกับแท็บตั้งค่าบิน) */
 function tmFlyTarget(){const st=tmState();const ps=st.items.map(it=>S.products.find(x=>x.id===it.id)).filter(Boolean);if(!ps.length)return null;
  const ks=ps.map(pkOf),has=k=>ks.includes(k);let svc,tgt,mob=null;
- if(has('her')){svc='herb';const hs=ps.filter(p=>pkOf(p)==='her');tgt=herbTgtOf(hs.map(p=>({pre:HERB_PRE.has(p.activeId),mob:pMob(p)})))}
+ if(has('her')){svc='herb';const hs=ps.filter(p=>pkOf(p)==='her');tgt=herbTgtOf(hs.map(p=>({pre:pActs(p).some(id=>HERB_PRE.has(id)),mob:pMob(p)})))}
  else if(has('ins')||has('fun')){svc='spray';tgt=has('fun')?'fun':'ins';const ms=ps.map(pMob).filter(m=>m&&MOB[m]&&MOB[m].D);if(ms.length)mob=ms.sort((a,b)=>MOB[b].D-MOB[a].D)[0]}
  else if(ks.some(k=>!PK[k].adj)){svc='foliar';tgt='fol'}else return null;
  const forms=[...new Set(ps.map(pFormR).filter(f=>f&&FORMS[f]))];return {svc,tgt,mob,forms}}
@@ -4731,8 +4731,8 @@ function tmOrder(M,X){const items=M.ok.map(o=>({o,form:pForm(o.p)}));
  if(last.length){seq.push({t:'group',name:'หลังเติมน้ำ',hint:'สารจับใบก่อน สารลดการปลิวหลังสุด · กวนเบาๆ'});last.forEach(item)}
  no++;seq.push(X.mixT?{t:'end',no,name:`ดูดเข้าถังโดรนผ่านตะแกรงกรอง เที่ยวละ ${X.drone} ล.`,sub:(main.some(x=>FORMS[x.form]&&FORMS[x.form].agit)?'กวนถังผสมก่อนดูดทุกเที่ยว ยาผง/SC ตกตะกอนถ้าตั้งทิ้ง · ':'')+'พ่นให้หมดภายใน 2–4 ชม.'}:{t:'end',no,name:'กวนต่อ แล้วเทเข้าถังโดรนผ่านตะแกรงกรอง',sub:'พ่นให้หมดภายใน 2–4 ชม.'});
  const mp=mixPlan(items.filter(x=>x.form).map(x=>({form:x.form,name:pNm(x.o.p),cat:x.o.p.cat,g:x.o.p.g,el:x.o.p.el||'',activeId:x.o.p.activeId||''})),X.w,(UI.fly&&UI.fly.water)||'tap',items.map(x=>x.o.p.g).filter(Boolean));
- const doa=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
- const xrx=xrxPairs(M.ok.map(o=>({name:pNm(o.p),activeId:o.p.activeId,cat:o.p.cat,g:o.p.g,pid:o.p.id})),X.crop);
+ const doa=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,acts:pActs(o.p),active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
+ const xrx=xrxPairs(M.ok.map(o=>({name:pNm(o.p),activeId:o.p.activeId,acts:pActs(o.p),cat:o.p.cat,g:gOfP(o.p),pid:o.p.id})),X.crop);
  return {st,seq,rank,warn:mp.warn.filter(t=>!/^โดรนใช้น้ำ/.test(t)),noForm,doa,xrx}}
 /* กลุ่มตามลำดับเทลงถัง: [ord สูงสุดของกลุ่ม, ชื่อกลุ่ม, วิธีใส่, เตือน] */
 const MXG=[[1.5,'ปุ๋ยเกล็ด/ปุ๋ยผง','ละลายให้ใสหมดก่อนใส่ยา'],[5.5,'ยาผง/เม็ด','ละลายในถังเล็กจนแตกตัวหมดก่อนเท'],[6.2,'ยาน้ำแขวนลอย (SC)','เขย่าขวดก่อนตวง'],
@@ -4744,14 +4744,14 @@ function tmSeqHTML(O){const A=s=>{const m=String(s).match(/^(.*\S)\s+(\S+)$/);re
 /* คู่ที่ผสมกันไม่ได้ในถัง (ผังกรมวิชาการเกษตร + การตกตะกอนของปุ๋ย) → id สินค้า → {lv,with:[ชื่อคู่]} ใช้ทำสีแดงที่ชื่อ */
 function tmConflicts(M,X){const C=new Map(),add=(id,lv,nm)=>{if(!id)return;const c=C.get(id)||{lv:'warn',with:[]};if(lv==='bad')c.lv='bad';if(!c.with.includes(nm))c.with.push(nm);C.set(id,c)};
  (M.ppPairs||[]).forEach(x=>{add(x.a,x.lv,x.bn);add(x.b,x.lv,x.an)});
- const D=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
+ const D=doaPairs(M.ok.filter(o=>o.K.pest).map(o=>({name:pNm(o.p),activeId:o.p.activeId,acts:pActs(o.p),active:o.p.active,cat:o.p.cat,pid:o.p.id})),X.crop);
  D.R.filter(r=>r.lv==='bad'||r.lv==='warn').forEach(r=>{add(r.a,r.lv,r.bn);add(r.b,r.lv,r.an)});
- xrxPairs(M.ok.map(o=>({name:pNm(o.p),activeId:o.p.activeId,cat:o.p.cat,g:o.p.g,pid:o.p.id})),X.crop).forEach(r=>{add(r.a,r.lv,r.bn);add(r.b,r.lv,r.an)});return C}
+ xrxPairs(M.ok.map(o=>({name:pNm(o.p),activeId:o.p.activeId,acts:pActs(o.p),cat:o.p.cat,g:gOfP(o.p),pid:o.p.id})),X.crop).forEach(r=>{add(r.a,r.lv,r.bn);add(r.b,r.lv,r.an)});return C}
 /* สินค้าในคลังที่ยังไม่ได้ใส่: ถ้าใส่แล้วจะชนกับตัวในถังไหม */
-function tmPairWith(p,inTank,crop){const out={lv:'',with:[]},it=q=>({name:pNm(q),activeId:q.activeId,active:q.active,cat:q.cat,pid:q.id});
+function tmPairWith(p,inTank,crop){const out={lv:'',with:[]},it=q=>({name:pNm(q),activeId:q.activeId,acts:pActs(q),active:q.active,cat:q.cat,pid:q.id});
  inTank.forEach(q=>{const pp=precipPairs([{p},{p:q}]);let lv=pp.bad.length?'bad':pp.warn.length?'warn':'';
   if(PK[pkOf(p)].pest&&PK[pkOf(q)].pest){const R=doaPairs(doaItems([it(p),it(q)]),crop).R;if(R.some(r=>r.lv==='bad'))lv='bad';else if(!lv&&R.some(r=>r.lv==='warn'))lv='warn'}
-  {const X=xrxPairs([p,q].map(z=>({name:pNm(z),activeId:z.activeId,cat:z.cat,g:z.g,pid:z.id})),crop);if(X.some(r=>r.lv==='bad'))lv='bad';else if(!lv&&X.some(r=>r.lv==='warn'))lv='warn'}
+  {const X=xrxPairs([p,q].map(z=>({name:pNm(z),activeId:z.activeId,acts:pActs(z),cat:z.cat,g:gOfP(z),pid:z.id})),crop);if(X.some(r=>r.lv==='bad'))lv='bad';else if(!lv&&X.some(r=>r.lv==='warn'))lv='warn'}
   if(lv){if(lv==='bad'||!out.lv)out.lv=lv;out.with.push(pNm(q))}});return out}
 /* ---------- หน้าจอ ---------- */
 function tmPaneHTML(){if(typeof preFixRun==='function')preFixRun();try{recFollowSync()}catch(e){}const X=tmCtx(),st=tmState();
@@ -4878,7 +4878,8 @@ function openProd(p,opt){
  const body=()=>{const k=F.kind,K=PK[k];let sp='';
   if(K.pest)sp=`<div class="field"><label>สารสำคัญ (พิมพ์ค้นหา)</label>${cbHTML('pfact',pfActLabel(),'🔍 พิมพ์ชื่อสาร ยี่ห้อ ศัตรูพืช หรือกลุ่ม เช่น 3A','enterkeyhint="search" autocorrect="off" autocapitalize="off" name="pfa'+uid().slice(-4)+'"')}</div>
    ${F.activeId==='__custom'?`<div class="grid g2"><div class="field"><label>ชื่อสารสำคัญ</label><input data-e="active" value="${esc(F.active)}"></div><div class="field"><label>กลุ่ม (เลข IRAC/FRAC/HRAC)</label><input data-e="g" data-rer="1" value="${esc(F.g)}"></div></div>`:''}
-   ${gInfoHTML(K.cat,gOfP(F),F.activeId&&F.activeId!=='__custom'?F.activeId:'')}
+   ${pfActsHTML()}
+   ${gInfoHTML(K.cat,gOfP(F),pActs(F))}
    <div class="field"><label>การออกฤทธิ์</label><div class="fstg">${ch('act','sys','ดูดซึม')}${ch('act','con','สัมผัส')}${ch('act','','ไม่แน่ใจ')}</div></div>`;
   else if(k==='flake'||k==='liq')sp=`<div class="field"><label>สูตรปุ๋ย</label>${cbHTML('pfnpk',F.npk||'','เช่น 13-0-46','inputmode="text" autocorrect="off" autocapitalize="off" name="pfn'+uid().slice(-4)+'"')}</div>`;
   else if(k==='sec'||k==='secE')sp=`<div class="field"><label>ธาตุหลัก</label><div class="fstg">${Object.entries(SEC_EL).filter(([e])=>k==='sec'||e!=='S').map(([e,n])=>ch('el',e,n)).join('')}</div></div>`;
@@ -4904,11 +4905,26 @@ function openProd(p,opt){
  F._body=body;F._live=()=>{const c=$('#pf-calc');if(c)c.innerHTML=pfCalcHTML()};
 }
 const pfActLabel=()=>{if(!F)return '';if(F.activeId==='__custom')return 'อื่นๆ (ไม่มีในรายการ)';const c=CHEMMAP[F.activeId];return c?`${c.th} (${c.g})`:''};
+/* สารสำคัญหลายตัวในขวดเดียว: ชิปรายตัว + ปุ่มเพิ่ม + เตือนถ้าอยู่กลุ่มเดียวกัน */
+function pfSyncActs(){if(!F)return;const L=pActs(F);F.acts=L;if(!L.length)return;F.activeId=L[0];
+ const cs=pActC(F);if(cs.length){F.active=cs.map(c=>c.th).join(' + ');F.g=gJoin(cs)}}
+function pfActsHTML(){
+ if(!F)return '';const K=PK[F.kind];if(!K||!K.pest)return '';const L=pActs(F);
+ const chips=L.length>1?`<div class="fstg" style="margin:6px 0 2px">${L.map((id,i)=>{const c=CHEMMAP[id];return `<span class="fchip on">${esc(c?c.th:id)}${c&&c.g?` <small>(${esc(c.g)})</small>`:''} <b data-act="pfActDel" data-i="${i}" style="cursor:pointer;margin-left:4px">✕</b></span>`}).join('')}</div>`:'';
+ const gs=[...new Set(pActC(F).map(c=>c.g).filter(Boolean))];
+ const same=L.length>1&&gs.length===1?`<div class="note warn small" style="margin:6px 0">⚠️ สารทั้ง ${L.length} ตัวอยู่กลุ่มเดียวกัน (${esc(gLabel(K.cat,gs[0]))}) — ผสมสำเร็จแบบนี้ไม่ช่วยเรื่องดื้อยา ต้องสลับกับยาคนละกลุ่ม</div>`:'';
+ const add=F._addAct?`<div class="field" style="margin-top:6px"><label>สารสำคัญตัวที่ ${L.length+1}</label>${cbHTML('pfact','','🔍 พิมพ์ชื่อสารตัวถัดไป','data-add="1"')}</div>`
+  :(L.length&&L.length<4?`<button type="button" class="lnk tiny" data-act="pfActAdd" style="margin:4px 0 2px">+ ขวดนี้มีสารสำคัญหลายตัว (เช่น ไดฟีโนโคนาโซล + โพรพิโคนาโซล)</button>`:'');
+ return chips+same+add}
 CBP.pfact={max:250,pickOnly:true,items:(inp,q)=>{if(!F)return[];const K=PK[F.kind];if(!K||!K.pest)return[];q=String(q||'').trim();if(q===pfActLabel())q='';
   const list=byGroup(CHEM.filter(c=>c.cat===K.cat)),r=q?fzRank(list,q,chemFields,60):list;
   const out=r.map(c=>({c,html:`<b>${hl(c.th,q)}</b> <span class="badge b-${c.cat}">${esc(gLabel(c.cat,c.g)||c.g)}</span><div class="tiny muted">${hl(c.en,q)}${(TG[c.id]||[]).length?' · ใช้กับ: '+hl((TG[c.id]||[]).slice(0,5).join(', '),q):''}${TN[c.id]?' · เช่น '+hl(TN[c.id],q):''}</div>`}));
   out.push(q?{custom:q,html:`<b>อื่นๆ ใช้ชื่อที่พิมพ์ “${esc(q)}”</b> <span class="tiny muted">(สารที่ไม่มีในรายการ ใส่กลุ่มเองได้)</span>`}:{custom:'',html:'<b>อื่นๆ</b> <span class="tiny muted">(สารที่ไม่มีในรายการ)</span>'});return out},
- pick:(inp,it)=>{if(!F)return;if(it.c){F.activeId=it.c.id;F.active=it.c.th;F.g=it.c.g}else{F.activeId='__custom';F.active=it.custom||'';F.g=''}pfRe();if(F._live)F._live()},
+ pick:(inp,it)=>{if(!F)return;
+  if(inp&&inp.dataset&&inp.dataset.add){if(it.c){const L=pActs(F);if(!L.includes(it.c.id))L.push(it.c.id);F.acts=L.slice(0,4);pfSyncActs()}F._addAct=0;pfRe();if(F._live)F._live();return}
+  if(it.c){const L=pActs(F);if(L.length>1){L[0]=it.c.id;F.acts=[...new Set(L)]}else F.acts=[it.c.id];F.activeId=it.c.id;pfSyncActs()}
+  else{F.activeId='__custom';F.acts=[];F.active=it.custom||'';F.g=''}
+  pfRe();if(F._live)F._live()},
  reset:inp=>{inp.value=pfActLabel()}};
 function pfFormHTML(K){if(!F)return '';const dt=formDetect(F.name),none=!F.form;
  const hint=K.adj?'สารช่วยผสมเรียงลำดับตามชนิดที่เลือกด้านบน (ปรับน้ำใส่ก่อน · จับใบท้าย · ลดการปลิวหลังสุด) สูตรบนขวดบันทึกไว้ดูได้'
@@ -4918,6 +4934,8 @@ function pfFormHTML(K){if(!F)return '';const dt=formDetect(F.name),none=!F.form;
 const pfRe=()=>{const b=$('#pf');if(b&&F&&F._body){const y=b.scrollTop;b.innerHTML=F._body();b.scrollTop=y}};
 Object.assign(ACT,{
  pfKind:a=>{const k=a.dataset.k;if(!PK[k]||!F)return;const oc=F.cat;if(F.kind!==k)delete F.chem;F.kind=k;F.cat=PK[k].cat;if(oc!==F.cat){F.activeId='';F.form=''}if(!F._uT)F.unit=PK[k].u;if(k==='micro'&&F.chel==null)F.chel=true;F.el=(k==='micro'&&!MICRO_EL[F.el])||((k==='sec'||k==='secE')&&!SEC_EL[F.el])?'':F.el;pfRe()},
+ pfActAdd:()=>{if(!F)return;F._addAct=1;pfRe()},
+ pfActDel:a=>{if(!F)return;const i=+a.dataset.i,L=pActs(F);if(L.length<2)return;L.splice(i,1);F.acts=L;pfSyncActs();pfRe();if(F._live)F._live()},
  pfSet:a=>{if(!F)return;const k=a.dataset.k;let v=a.dataset.v;if(k==='chel')v=v==='true';else if(['el','form','bio','adj','act'].includes(k)&&String(F[k])===v)v='';if(k==='unit'){F._uT=1;F.pkU=''}F[k]=v;if(k==='form')pfFormU();pfRe()},
  tmLoad:a=>{UI.tmLoad=a.dataset.k;const y=scY();tmRefresh(false);scTo(0,y)},
  tmClear:()=>{const st=tmState();if(!st.items.length)return;const arm=UI.tmClrArm&&Date.now()-UI.tmClrArm<4000;const y=scY();
@@ -4975,7 +4993,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||!t.dat
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.tm)return;const st=tmState();if(t.dataset.tm==='multC'||t.dataset.tm==='mixV'){const y=scY();render();scTo(0,y);return}if(t.dataset.tm==='sens'){st.sens=t.checked;tmSave();const y=scY();render();scTo(0,y)}});
 
 /* แท็บยาแนะนำ: สารที่แนะนำ → ยี่ห้อของฉัน → ใส่ถัง */
-function tmSolHTML(ch){if(!ch||!ch.id)return '';const st=tmState();const mine=S.products.filter(p=>p.activeId===ch.id);
+function tmSolHTML(ch){if(!ch||!ch.id)return '';const st=tmState();const mine=S.products.filter(p=>pActs(p).includes(ch.id));
  if(mine.length)return `<div class="tm-sol">${mine.map(p=>{const on=st.items.some(x=>x.id===p.id);return `<button class="tm-pc sm ${on?'on':''}" data-act="tmToggle" data-id="${p.id}" data-toast="1">⭐ ${esc(p.name)} ${on?'✓ อยู่ในถัง':'+ ใส่ถัง'}</button>`}).join('')}</div>`;
  return `<div class="tm-sol"><button class="lnk tiny" data-act="tmNewFrom" data-c="${ch.id}">+ บันทึกยี่ห้อที่มี</button></div>`}
 /* ฟอร์มงาน: เลือกยี่ห้อของฉัน → อัตราต่อไร่จากฉลาก คิดกับพืช/น้ำของงานนั้น */
@@ -5210,7 +5228,10 @@ const DOA_CODE={R:['bad','ผสมกันไม่ได้'],G:['warn','อ�
 const DOA_CROP={2:['veg','other'],3:['other'],4:['veg','other'],7:['other'],10:['other'],15:['veg','other']};
 const DOA_SRC='ผังการผสมสารป้องกันกำจัดศัตรูพืช กรมวิชาการเกษตร (พ.ค. 2563)';
 /* x: {name, activeId, active, cat} — activeId อาจเป็นรหัสสาร หรือ p:<สินค้าในคลัง> */
-function doaWho(x){let id=String(x.activeId||'');if(id.startsWith('p:')){const p=S.products.find(q=>'p:'+q.id===id);if(p)return doaWho({name:p.name,activeId:p.activeId,active:p.active,cat:p.cat});id=''}
+function doaWho(x){let id=String(x.activeId||'');if(id.startsWith('p:')){const p=S.products.find(q=>'p:'+q.id===id);if(p)return doaWho({name:p.name,activeId:p.activeId,acts:pActs(p),active:p.active,cat:p.cat});id=''}
+ /* ขวดที่มีสารหลายตัว: รวมช่องของทุกตัว เพื่อให้ชนกับตัวอื่นในถังได้ครบ */
+ if(Array.isArray(x.acts)&&x.acts.length>1){const ps=x.acts.map(a=>doaWho({name:x.name,activeId:a,active:'',cat:x.cat}));
+  return {idx:[...new Set(ps.flatMap(o=>o.idx))],c:(ps.find(o=>o.c)||{}).c||null,txt:[x.name,x.active,...ps.map(o=>o.txt)].filter(Boolean).join(' ')}}
  const c=CHEMMAP[id],cat=(c&&c.cat)||x.cat;if(cat&&cat!=='ins'&&cat!=='fun')return {idx:[],c,txt:''};
  const txt=[c&&c.th,c&&c.en,x.active,x.name].filter(Boolean).join(' ');const idx=[];
  DOA_S.forEach((s,i)=>{if((c&&s[1].includes(c.id))||s[2].test(txt))idx.push(i+1)});
@@ -5223,7 +5244,7 @@ const isThiram=w=>(w.c&&w.c.id==='thiram')||/ไทแรม|thiram/i.test(w.txt
 const isManco=w=>(w.c&&w.c.id==='manco')||/แมนโคเซบ|mancozeb/i.test(w.txt);
 const isCopper=w=>(w.c&&['copox','copoh','bordo'].includes(w.c.id))||/คอปเปอร์|copper|จุนสี|บอร์โด|bordeaux/i.test(w.txt);
 /* ตรวจทุกคู่สินค้า (ข้ามคู่ในสินค้าเดียวกัน = สูตรผสมสำเร็จจากโรงงาน) → [{lv,t,a,b,code,note}] */
-function doaItems(L){return L.filter(x=>x&&(x.cat==='ins'||x.cat==='fun'||String(x.activeId||'').startsWith('p:')||(CHEMMAP[x.activeId]&&['ins','fun'].includes(CHEMMAP[x.activeId].cat))))}
+function doaItems(L){return L.filter(x=>x&&(x.cat==='ins'||x.cat==='fun'||String(x.activeId||'').startsWith('p:')||(CHEMMAP[x.activeId]&&['ins','fun'].includes(CHEMMAP[x.activeId].cat))||(Array.isArray(x.acts)&&x.acts.some(a=>CHEMMAP[a]&&['ins','fun'].includes(CHEMMAP[a].cat)))))}
 function doaPairs(items,crop){const W=items.map(x=>({x,w:doaWho(x)})).filter(o=>o.w.idx.length||isCopper(o.w)),R=[],seen=new Set();let okN=0;
  const nm=o=>`${o.x.name}${o.w.c&&o.x.name!==o.w.c.th?` (${o.w.c.th})`:''}`;
  for(let a=0;a<W.length;a++)for(let b=a+1;b<W.length;b++){const A=W[a],B=W[b];
@@ -5262,9 +5283,11 @@ const XRX=[
   t:'ยาสัมผัสเผาไหม้เร็ว (กลูโฟซิเนต พาราควอต/ไดควอต กลุ่ม 14) ทำให้ใบตายก่อนที่ไกลโฟเซตจะเคลื่อนลงราก วัชพืชยืนต้นจึงแตกใหม่',
   d:'ใช้คู่นี้ได้กับวัชพืชฤดูเดียวที่ต้องการให้ไหม้เร็ว · แต่ถ้าเป็นหญ้าคา แห้วหมู หรือตอไม้ ให้พ่นไกลโฟเซตเดี่ยวและรอ 7–14 วัน'}
 ];
-const xrxOf=it=>{const c=CHEMMAP[it.activeId];return {cat:(c&&c.cat)||it.cat||'',g:String((c&&c.g)||it.g||'')}};
-const xrxSide=(it,sd)=>{if(sd.act)return sd.act.includes(it.activeId);const o=xrxOf(it);
- if(sd.cat&&o.cat!==sd.cat)return false;return sd.g?sd.g.includes(o.g):true};
+const xrxIds=it=>(Array.isArray(it.acts)&&it.acts.length?it.acts:[it.activeId]).filter(Boolean);
+const xrxOf=it=>{const cs=xrxIds(it).map(id=>CHEMMAP[id]).filter(Boolean),c=cs[0];
+ return {cat:(c&&c.cat)||it.cat||'',g:cs.length?gJoin(cs):String(it.g||'')}};
+const xrxSide=(it,sd)=>{if(sd.act)return xrxIds(it).some(id=>sd.act.includes(id));const o=xrxOf(it);
+ if(sd.cat&&o.cat!==sd.cat)return false;return sd.g?splitG(o.g).some(g=>sd.g.includes(g)):true};
 /* คู่ที่ชนกันในถัง — คืนรูปแบบเดียวกับ doaPairs เพื่อให้ใช้แถบเตือนเดิมได้ */
 function xrxPairs(items,crop){const R=[];
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const A=items[i],B=items[j];
@@ -5276,7 +5299,7 @@ const LV_IC={bad:'⛔',warn:'⚠️',info:'ℹ️',ok:'✅'},LV_RANK={bad:3,warn
 /* ฟอร์มงานบริการ: ความเข้ากันได้ของรายการในถัง (ผังกรมวิชาการเกษตร + การตกตะกอนของปุ๋ยจากคลัง) */
 function jobCompat(j,M){const pp=precipPairs(M.R);
  const items=(j.chems||[]).filter(l=>l.activeId||l.product||l.active).map(l=>{const id=String(l.activeId||''),c=CHEMMAP[id],p=id.startsWith('p:')?S.products.find(x=>'p:'+x.id===id):null;
-  return {name:(p&&pNm(p))||l.product||(c&&c.th)||l.active||'',activeId:id,active:l.active||'',cat:l.cat}});
+  return {name:(p&&pNm(p))||l.product||(c&&c.th)||l.active||'',activeId:id,acts:p?pActs(p):(c?[c.id]:[]),active:l.active||'',cat:l.cat}});
  return {pp,D:doaPairs(doaItems(items),j.crop),X:xrxPairs(items.map(x=>({...x,pid:x.activeId})),j.crop)}}
 function jobCompatHTML(j,M){const {pp,D,X}=jobCompat(j,M);
  const L=[...pp.bad.map(t=>['bad',t]),...pp.warn.map(t=>['warn',t]),...D.R.map(r=>[r.lv,r.t]),...X.map(r=>[r.lv,r.t])].sort((a,b)=>LV_RANK[b[0]]-LV_RANK[a[0]]);
@@ -5710,15 +5733,21 @@ const GINFO={
   '33':{use:'คุมและฆ่า ในนาข้าว',tg:'ใบกว้างและกกในนาข้าว',no:'',sel:'ข้าว',sym:'ใบอ่อนขาวซีด (ฟอกขาว)',care:'ใช้ในญี่ปุ่นเป็นหลัก'},
   '34':{use:'ฆ่า (หลังงอก) ดูดซึม',tg:'วัชพืชยืนต้น',no:'',sel:'ไม่เลือกทำลาย',sym:'ใบอ่อนขาวซีด',care:'ไม่มีจดทะเบียนในไทย'}}};
 /* กลุ่มของสินค้าหรือสาร: เลือกสารจากรายการ → ใช้กลุ่มของสาร · กรอกเอง → ใช้เลขที่กรอก */
-function gOfP(p){if(!p)return '';const c=p.activeId&&p.activeId!=='__custom'&&typeof CHEMMAP!=='undefined'?CHEMMAP[p.activeId]:null;return (c&&c.g)||p.g||''}
+/* สินค้า 1 ขวดมีสารสำคัญได้หลายตัว (เช่น ไดฟีโนโคนาโซล + โพรพิโคนาโซล 15%+15%)
+   p.acts = รหัสสารทั้งหมด · p.activeId = ตัวแรก (ของเดิม โค้ดเก่าที่ยังอ่าน activeId ใช้ได้ต่อ) */
+function pActs(p){if(!p)return [];const L=(Array.isArray(p.acts)&&p.acts.length?p.acts:[p.activeId]).map(x=>String(x||'')).filter(x=>x&&x!=='__custom');return [...new Set(L)]}
+function pActC(p){return pActs(p).map(id=>(typeof CHEMMAP!=='undefined'?CHEMMAP[id]:null)).filter(Boolean)}
+function gJoin(cs){return [...new Set(cs.flatMap(c=>splitG(c.g)))].join('+')}
+function gOfP(p){if(!p)return '';if(p.activeId==='__custom')return p.g||'';const cs=pActC(p);const g=cs.length?gJoin(cs):'';return g||p.g||''}
 /* ข้อมูลกลุ่ม · สูตรผสม (เช่น 11+3) รวมข้อมูลของทุกกลุ่ม */
 function gInfo(cat,g){const I=GINFO[cat];if(!I||!g)return null;const L=splitG(String(g)).map(x=>I[x]).filter(Boolean);if(!L.length)return null;if(L.length===1)return L[0];
  const j=k=>[...new Set(L.map(x=>x[k]).filter(Boolean))].join(' · ');return {tg:j('tg'),no:'',how:j('how'),care:j('care'),use:j('use'),sel:j('sel'),sym:j('sym')}}
 /* บรรทัดสั้น (แถวในถัง · ฟอร์มงาน) */
 function gInfoShort(cat,g){const I=gInfo(cat,g);if(!I)return '';return (cat==='her'&&I.use?I.use+' · ':'')+'กำจัด: '+I.tg+(I.no?' · ไม่ได้ผล: '+I.no:'')}
 /* กล่องเต็ม (ฟอร์มสินค้า) — ts = รายชื่อศัตรูพืชที่สารตัวนี้ใช้ในตารางพืชของแอป */
-function gInfoHTML(cat,g,activeId){const I=gInfo(cat,g);const ts=activeId&&typeof TG!=='undefined'&&TG[activeId]?TG[activeId].slice(0,8):[];if(!I&&!ts.length)return '';
- const sys=(CATS[cat]||{}).sys||'',nm=typeof gName==='function'?gName(cat,g):'',c=activeId&&typeof CHEMMAP!=='undefined'?CHEMMAP[activeId]:null;
+function gInfoHTML(cat,g,activeId){const I=gInfo(cat,g);const _ids=(Array.isArray(activeId)?activeId:(activeId?[activeId]:[])).filter(x=>x&&x!=='__custom');
+ const ts=typeof TG!=='undefined'?[...new Set(_ids.flatMap(id=>TG[id]||[]))].slice(0,8):[];if(!I&&!ts.length)return '';
+ const sys=(CATS[cat]||{}).sys||'',nm=typeof gName==='function'?gName(cat,g):'',c=_ids.length===1&&typeof CHEMMAP!=='undefined'?CHEMMAP[_ids[0]]:null;
  const row=(k,v,cls)=>v?`<div class="gi-r${cls?' '+cls:''}"><span>${k}</span><b>${esc(v)}</b></div>`:'';
  return `<div class="ginfo"><div class="gi-h">🎯 ${esc(sys)} ${esc(g||'')}${nm?' · '+esc(nm):''}</div>
  ${I&&cat==='her'?row('ช่วงใช้',I.use):''}${I?row('กำจัด',I.tg):''}${ts.length?row('สารนี้ใช้กับ',ts.join(', ')):''}${I?row('ไม่ได้ผล',I.no,'no'):''}
@@ -5736,12 +5765,12 @@ const ADJ_ROLE={stick:'ช่วยให้ยาแผ่ทั่วใบแ
 /* ศัตรูพืชที่พบบ่อยของพืชในระยะนี้ เทียบกับยาในถัง */
 function tmThreats(X,M){const C=typeof CROPS!=='undefined'&&CROPS[X.crop];if(!C||!C.threats)return null;
  const A=UI.adv||{},s0=(X.f&&X.f.stg)||A.stage||'',g=s0?stageGroup(X.crop,s0):'';if(!g)return {g:'',L:[]};
- const ps=M.ok.filter(o=>o.K.pest),ids=new Set(ps.map(o=>o.p.activeId).filter(Boolean)),cats=new Set(ps.map(o=>pkOf(o.p)));
+ const ps=M.ok.filter(o=>o.K.pest),ids=new Set(ps.flatMap(o=>pActs(o.p))),cats=new Set(ps.map(o=>pkOf(o.p)));
  const gk=(c,v)=>v?splitG(String(v)).map(x=>c+':'+x):[],has=new Set(ps.flatMap(o=>gk(pkOf(o.p),gOfP(o.p))));
  const herb=cats.has('her')||(X.f&&X.f.svc==='herb'),mo=new Date().getMonth()+1;
  const L=C.threats.filter(t=>(t.s||[]).includes(g)&&(t.cat==='ins'||t.cat==='fun'||(t.cat==='her'&&herb))).map(t=>{
   const hit=(t.sol||[]).find(id=>ids.has(id)),gh=hit?null:(t.sol||[]).find(id=>{const c=CHEMMAP[id];return c&&gk(c.cat,c.g).some(k=>has.has(k))});
-  const by=hit?ps.find(o=>o.p.activeId===hit):gh?ps.find(o=>gk(pkOf(o.p),gOfP(o.p)).some(k=>gk(CHEMMAP[gh].cat,CHEMMAP[gh].g).includes(k))):null;
+  const by=hit?ps.find(o=>pActs(o.p).includes(hit)):gh?ps.find(o=>gk(pkOf(o.p),gOfP(o.p)).some(k=>gk(CHEMMAP[gh].cat,CHEMMAP[gh].g).includes(k))):null;
   return {t,now:(t.m||[]).includes(mo),cov:hit?'yes':gh?'grp':'no',by}});
  const rk={yes:0,grp:1,no:2};L.sort((a,b)=>rk[a.cov]-rk[b.cov]||(b.now-a.now));
  return {g,stN:(typeof LEGACY_ST!=='undefined'&&LEGACY_ST[g])||g,L}}
@@ -7095,7 +7124,8 @@ function driftOf(list){const L=[],bee=[],fish=[];
  const P=lv>=3||vol>=2?{dMin:vol>=2?450:400,lim:0.03,vMax:5,hAdd:0,buf:vol>=2?50:30}:lv>=2?{dMin:350,lim:0.04,vMax:6,hAdd:0.5,buf:20}:lv>=1?{dMin:300,lim:0.05,vMax:null,hAdd:null,buf:10}:null;
  return {lv,vol,L,bee:[...new Set(bee)],fish:[...new Set(fish)],P}}
 const driftPlant=D=>!!(D&&D.L&&D.L.length&&D.P);
-function driftTank(){try{const st=tmState();return driftOf((st.items||[]).map(it=>S.products.find(x=>x.id===it.id)).filter(Boolean).map(p=>({c:CHEMMAP[p.activeId]||(p.cat?{cat:p.cat,g:p.g,th:p.active||p.name,id:''}:null),txt:(p.name||'')+' '+(p.active||'')})))}catch(e){return null}}
+function driftTank(){try{const st=tmState(),out=[];(st.items||[]).map(it=>S.products.find(x=>x.id===it.id)).filter(Boolean).forEach(p=>{const txt=(p.name||'')+' '+(p.active||''),A=pActC(p);
+  if(A.length)A.forEach(c=>out.push({c,txt}));else out.push({c:p.cat?{cat:p.cat,g:p.g,th:p.active||p.name,id:''}:null,txt})});return driftOf(out)}catch(e){return null}}
 function driftJob(j){try{return driftOf(((j&&j.chems)||[]).filter(l=>l.active||l.product).map(l=>{const c=lineChem(l);return {c:c?{...c,id:c.id||''}:null,txt:(l.product||'')+' '+(l.active||'')}}))}catch(e){return null}}
 function driftCardHTML(D,o={}){if(!D)return '';const out=[];
  if(driftPlant(D)){const P=D.P,top=D.L.slice().sort((a,b)=>b.lv-a.lv||b.vol-a.vol),hi=D.lv>=3||D.vol>=2,cls=hi?'bad':D.lv>=2?'warn':'info';
@@ -7116,8 +7146,8 @@ function driftChip(c){const it=driftItem(c,'');let h='';if(it){const hi=it.lv>=3
 /* สารที่สลายเร็วในแสง UV: เชื้อจุลินทรีย์ (สปอร์/ไวรัสตายจาก UV-B) และสารที่แตกตัวด้วยแสง — ควรพ่นตอน UV ต่ำ */
 const UV_SENS={bt:'เชื้อบีที',beauv:'เชื้อราบิวเวอเรีย',metarh:'เชื้อราเมตาไรเซียม',npv:'ไวรัส NPV',tricho:'เชื้อไตรโคเดอร์มา',bacsub:'เชื้อบาซิลลัส',azadi:'สารสะเดา',abam:'อะบาเมกติน',emam:'อีมาเมกติน'};
 function uvSensOf(ids){return [...new Set(ids.filter(id=>UV_SENS[id]).map(id=>UV_SENS[id]))].join(' · ')}
-function uvSensTank(){try{return uvSensOf(tmState().items.map(it=>{const p=S.products.find(x=>x.id===it.id);return p&&p.activeId}).filter(Boolean))}catch(e){return ''}}
-function uvSensJob(j){return uvSensOf(((j&&j.chems)||[]).map(l=>{const c=lineChem(l);return c&&c.id}).filter(Boolean))}
+function uvSensTank(){try{return uvSensOf(tmState().items.flatMap(it=>{const p=S.products.find(x=>x.id===it.id);return p?pActs(p):[]}))}catch(e){return ''}}
+function uvSensJob(j){return uvSensOf(((j&&j.chems)||[]).flatMap(l=>{const id=String(l.activeId||'');if(id.startsWith('p:')){const p=S.products.find(x=>'p:'+x.id===id);if(p)return pActs(p)}const c=lineChem(l);return c&&c.id?[c.id]:[]}))}
 function advCtx(){const f=flyState();return {crop:f.crop,svc:f.svc,can:f.can,stg:f.stg,tgt:f.tgt,mob:f.mob,fix:flyFix(f),also:flyAlsoTank(f),uvS:uvSensTank(),drift:f.svc==='fert'||f.svc==='seed'?null:driftTank()}}
 /* ทรงพุ่มของงาน: เลือกในฟอร์มงาน → ใช้ค่านั้น · ไม่ได้เลือก → ตามแท็บตั้งค่าบินถ้าเป็นพืชเดียวกัน (ค่าแนะนำสองที่จึงตรงกัน) · อื่นๆ ปานกลาง */
 function jobCan(j){if(j&&CAN_SHORT[j.can])return j.can;const cr=j&&FLY[j.crop]?j.crop:'other',f=UI.fly;return f&&f.crop===cr&&CAN_SHORT[f.can]?f.can:'m'}
