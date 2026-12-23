@@ -2058,7 +2058,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v134';
+const APP_VER='v136';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -3063,6 +3063,8 @@ const PRE_MIG=[
  {key:'phm-nitro',ok:p=>!!(PER[p.per]||[])[2],fix:phmRate,note:''},
  /* v134: บราสซิโนไลด์ 6-บีเอ ไคโตซาน คิดต่อไร่ (25 ก./20 ไร่ = 1.25 ก./ไร่) — เปลี่ยนของเดิมในคลังครั้งเดียว (rv) หลังจากนั้นผู้ใช้แก้เองได้ ไม่ทับ */
  ...['phm-brass','phm-6ba','phm-chito'].map(key=>({key,ok:p=>!!p.rv,fix:phmRai,note:''})),
+ /* v135: 6-บีเอ ลดตามน้ำต่อไร่ (ครั้งเดียว · ผู้ใช้ลบค่าเองได้ เก็บเป็นค่าว่าง) */
+ {key:'phm-6ba',ok:p=>p.cmax!=null,fix:p=>{const x=PRESET_DTWP.find(y=>y.key==='phm-6ba');p.cmax=x.cmax;if(!p.note||/^ภาพโฆษณา:/.test(p.note))p.note=x.note},note:''},
  {key:'lmet',ok:p=>!!(p.nut&&num(p.nut.N)>0),fix:p=>{p.nut={...(p.nut||{}),N:'9.39',S:'21.49'}},note:'สูตรเคมี C₅H₁₁NO₂S: N 9.39% · S 21.49%'},
  {key:'mgs',ok:p=>!(p.nut&&String(p.nut.MgO)==='16'&&!p.nutEl),fix:p=>{p.nut={...p.nut,MgO:'9'};p.nutEl=true},note:'ถุง G-grade “Mg 9 S 12” = MgO 14.9%'}];
 function phmRate(p){const x=PRESET_DTWP.find(y=>'dtwp:'+y.key===p.pre);if(!x)return;p.per=x.per;p.r1=x.r1;p.r2=x.r2;p.note=x.note}
@@ -3200,26 +3202,26 @@ function viewAdvisor(){
  const tab=UI.advTab||'fly',nHigh=R.threats.filter(t=>t.level==='high').length;
  const wxPane=`<div class="card wx-ready"><h2>🚁 ความพร้อมการบินพ่น</h2><div id="adv-checks">${checks.map(c=>`<div class="note ${c[0]}" style="margin-bottom:6px">${esc(c[1])}</div>`).join('')}</div></div>
  ${advDtHTML()}
- <div class="card"><h2>สภาพที่เห็นตอนนี้</h2><div class="sub" style="margin:-4px 0 10px">ไม่เลือก = ใช้ค่าตามฤดูกาลของ${esc(REGIONS.find(r=>r[0]===S.settings.region)?.[1]||'ภูมิภาค')}</div>${wxChips(A.wx,'advWx')}
-  <div class="row small" style="margin-top:12px;gap:14px"><span class="muted">ดูพยากรณ์</span><a href="https://www.tmd.go.th/" target="_blank" rel="noopener">กรมอุตุฯ</a><a href="https://www.windy.com/" target="_blank" rel="noopener">Windy (ลม)</a></div></div>
- <div class="card"><h2>🗓️ ฤดูกาล: ${MONTHS_FULL[A.month-1]}</h2><div class="small">${esc(R.season.text)}</div>
+ ${aSecO({k:'wx-cond',ic:'👀',t:'สภาพที่เห็นตอนนี้',s:A.wx.length?A.wx.map(w=>WXN[w]).filter(Boolean).join(' · '):'ไม่เลือก = ใช้ค่าตามฤดูกาล'+esc(REGIONS.find(r=>r[0]===S.settings.region)?.[1]||'')})}${wxChips(A.wx,'advWx')}
+  <div class="row small" style="margin-top:12px;gap:14px"><span class="muted">ดูพยากรณ์</span><a href="https://www.tmd.go.th/" target="_blank" rel="noopener">กรมอุตุฯ</a><a href="https://www.windy.com/" target="_blank" rel="noopener">Windy (ลม)</a></div>${aSecC()}
+ ${aSecO({k:'wx-season',ic:'🗓️',t:'ฤดูกาล: '+MONTHS_FULL[A.month-1],s:String(R.season.text||'').slice(0,60)})}<div class="small">${esc(R.season.text)}</div>
    ${!A.stage&&R.inferred.length?`<div class="small muted" style="margin-top:6px">ระยะพืชที่น่าจะเป็น: ${R.inferredNames.map(esc).join(', ')}${cdef.shiftSouth&&String(S.settings.region).startsWith('south')?' (ปรับตามฤดูทุเรียนภาคใต้)':''}</div>`:''}
-   ${!A.stage&&!R.inferred.length?`<div class="small muted" style="margin-top:6px">พืชนี้ขึ้นกับวันปลูก — เลือกระยะพืชหรือใส่วันปลูกในแปลงเพื่อคำแนะนำที่แม่นขึ้น</div>`:''}</div>`;
+   ${!A.stage&&!R.inferred.length?`<div class="small muted" style="margin-top:6px">พืชนี้ขึ้นกับวันปลูก — เลือกระยะพืชหรือใส่วันปลูกในแปลงเพื่อคำแนะนำที่แม่นขึ้น</div>`:''}${aSecC()}`;
  const chemPane=`<div class="pane-h"><h2>ศัตรูพืชที่ควรระวัง</h2><span>${R.threats.length?R.threats.length+' รายการ · '+(nHigh?nHigh+' เสี่ยงสูง':'ไม่มีเสี่ยงสูง'):''}</span></div>
- ${R.threats.length?`<div class="grid g2">${R.threats.map(t=>`<div class="threat ${t.level}">
+ ${R.threats.length?`<div class="grid g2">${R.threats.map((t,ti)=>`${ti===3?`</div>${aSecO({k:'ch-more',ic:'🔎',t:'ศัตรูพืชอื่นที่ควรดู',s:`อีก ${R.threats.length-3} รายการ`})}<div class="grid g2">`:''}<div class="threat ${t.level}">
   <div class="row between"><b>${CATS[t.cat].ic} ${esc(t.n)}</b><span class="lvl ${t.level}">${lvlTxt[t.level]}</span></div>
   <div class="row" style="gap:4px;margin:6px 0">${t.why.map(w=>`<span class="badge b-adj">${esc(w)}</span>`).join('')}</div>
   ${t.note?`<div class="small muted" style="margin-bottom:6px">${esc(t.note)}</div>`:''}
   ${(()=>{const inT=id=>tmState().items.some(it=>{const p=S.products.find(x=>x.id===it.id);return p&&p.activeId===id}),own=id=>S.products.some(p=>p.activeId===id),rk=s=>(inT(s.ch.id)?0:own(s.ch.id)?1:2)+(s.st&&s.st.lvl==='bad'?3:0);
   const L=t.sols.map((s,i)=>({s,i})).sort((a,b)=>rk(a.s)-rk(b.s)||a.i-b.i).map(x=>x.s),one=s=>`<div class="sol"><div><b>${esc(s.ch.th)}</b> <span class="badge b-${s.ch.cat}">${esc(gLabel(s.ch.cat,s.ch.g)||CATS[s.ch.cat].s)}</span><div class="tiny muted">${esc(gName(s.ch.cat,s.ch.g))}${TN[s.ch.id]?' · เช่น '+esc(TN[s.ch.id].split(' ')[0]):''}${s.ch.note?' · '+esc(s.ch.note):''}${isFlowerStage(crop,A.stage)&&beeTox(s.ch)&&s.ch.cat==='ins'?' · <b style="color:var(--red)">🐝 ระวังผึ้งช่วงดอกบาน</b>':''}</div></div>${s.st?`<span class="st ${s.st.lvl}" title="${esc(s.st.text)}">${s.st.lvl==='bad'?'เลี่ยง':s.st.lvl==='warn'?'ใช้ไม่นาน':s.st.lvl==='info'?'เสี่ยงดื้อต่ำ':'แนะนำ'}</span>`:''}</div>${s.st&&s.st.lvl!=='ok'&&s.st.lvl!=='info'?`<div class="tiny" style="color:${s.st.lvl==='bad'?'var(--red)':'var(--amber)'};margin:-2px 0 4px">${esc(s.st.text)}</div>`:''}${tmSolHTML(s.ch)}`;
   return L.slice(0,3).map(one).join('')+(L.length>3?`<details class="sol-more"><summary>ยาอื่นที่ใช้ได้อีก ${L.length-3} ตัว</summary>${L.slice(3).map(one).join('')}</details>`:'')})()}
- </div>`).join('')}</div>`:'<div class="card empty">ไม่พบความเสี่ยงเด่นจากข้อมูลที่เลือก — ลองเลือกระยะพืชหรือสภาพอากาศ</div>'}
+ </div>`).join('')}</div>${R.threats.length>3?aSecC():''}`:'<div class="card empty">ไม่พบความเสี่ยงเด่นจากข้อมูลที่เลือก — ลองเลือกระยะพืชหรือสภาพอากาศ</div>'}
  <div id="fly-mix">${flyMixHTML()}</div>
- <div class="grid g2" style="margin-top:14px">
-  <div class="card"><h2>🌱 ปุ๋ยและฮอร์โมนเสริมประสิทธิภาพ</h2>${R.nutri.map(n=>`<div style="margin-bottom:10px"><div class="small">${esc(n.text)}</div><div class="row" style="gap:4px;margin-top:4px">${n.items.map(id=>CHEMMAP[id]).filter(Boolean).map(ch=>`<span class="badge b-${ch.cat}" title="${esc(ch.note)}">${esc(ch.th)}</span>`).join('')}</div></div>`).join('')||'<div class="small muted">เลือกระยะพืชเพื่อดูคำแนะนำ</div>'}
+ ${aSecO({k:'ch-nut',ic:'🌱',t:'ปุ๋ยและฮอร์โมนเสริม · ประวัติกลุ่มสารในแปลง',s:'คำแนะนำตามระยะ และกลุ่มสารที่เคยใช้'})}<div class="grid g2">
+  <div class="cardx"><h2>🌱 ปุ๋ยและฮอร์โมนเสริมประสิทธิภาพ</h2>${R.nutri.map(n=>`<div style="margin-bottom:10px"><div class="small">${esc(n.text)}</div><div class="row" style="gap:4px;margin-top:4px">${n.items.map(id=>CHEMMAP[id]).filter(Boolean).map(ch=>`<span class="badge b-${ch.cat}" title="${esc(ch.note)}">${esc(ch.th)}</span>`).join('')}</div></div>`).join('')||'<div class="small muted">เลือกระยะพืชเพื่อดูคำแนะนำ</div>'}
    <div class="note info small">💧 การพ่นด้วยโดรนใช้น้ำน้อย ควรใส่ <b>สารลดการปลิว/ลดการระเหย</b> และผสมสารทีละชนิดตามลำดับ (ปรับน้ำ → ผง → ของเหลว → น้ำมัน → สารจับใบ → สารลดการปลิว) ทดสอบการเข้ากันในภาชนะเล็กก่อน</div></div>
-  <div class="card"><h2>🧪 ประวัติกลุ่มสารในแปลง</h2>${plot?chemTimeline(R.hist,10):'<div class="small muted">เลือกแปลงลูกค้าด้านบน เพื่อให้ระบบตรวจกลุ่มสารที่ใช้ไปแล้วและแนะนำการสลับกลุ่ม</div>'}</div>
- </div>
+  <div class="cardx"><h2>🧪 ประวัติกลุ่มสารในแปลง</h2>${plot?chemTimeline(R.hist,10):'<div class="small muted">เลือกแปลงลูกค้าด้านบน เพื่อให้ระบบตรวจกลุ่มสารที่ใช้ไปแล้วและแนะนำการสลับกลุ่ม</div>'}</div>
+ </div>${aSecC()}
  ${STANDALONE?'':`<div class="card" style="margin-top:14px" id="ai-card"><div class="row between"><h2 style="margin:0">🤖 ถามผู้ช่วย AI (วิเคราะห์ละเอียด)</h2><button class="btn accent" data-act="askAI" ${A.aiBusy?'disabled':''}>${A.aiBusy?'กำลังวิเคราะห์…':'วิเคราะห์จากข้อมูลนี้'}</button></div>
   <div class="tiny muted" style="margin-top:4px">ส่งข้อมูลพืช เดือน อากาศ และประวัติแปลง (ไม่รวมชื่อ/เบอร์ลูกค้า) ให้ Claude ช่วยวิเคราะห์เพิ่ม</div>
   <div id="ai-out" class="ai-out" style="margin-top:10px"></div></div>`}
@@ -4276,7 +4278,7 @@ recMore:()=>{UI.rec.lim=(UI.rec.lim||60)+100;render()},
      (กด “แก้” ที่สินค้าเดิมโดยตรง = ตั้งใจแก้ → บันทึกทันที) · ถามที่แถบปุ่มด้านล่าง เห็นแน่นอน */
   {const o=S.products.find(x=>x.id===F.id),ft=$('#modal .sh-f');if(o&&F._fromStar&&!F._ow&&ft&&(pfKey(o.name)!==pfKey(F.name)||pkOf(o)!==pkOf(F))){F._ft=F._ft||ft.innerHTML;
    ft.innerHTML=`<div class="pf-ask"><div class="small"><b>ฟอร์มนี้เปิดจากสินค้าเดิม “${esc(o.name)}” (${esc(PK[pkOf(o)].n)})</b> — ถ้าเป็นสินค้าอีกตัว ให้บันทึกเป็นตัวใหม่ ตัวเดิมจะยังอยู่</div><div class="pf-ask-b"><button class="btn" data-act="saveProdBack">กลับไปแก้</button><button class="btn" data-act="saveProdOver">แก้ตัวเดิม</button><button class="btn primary" data-act="saveProdNew">บันทึกเป็นตัวใหม่</button></div></div>`;return}}
-  const toMix=F._toMix;const p=clone(F);['_body','_live','_toMix','_uT','_ow','_fromStar','_ft'].forEach(k=>delete p[k]);if(p.kind&&p.kind!=='flake'&&p.kind!=='liq')delete p.npk;if(p.osm!=null&&String(p.osm).trim()!==''){const o=num(p.osm);if(o>0&&o<=3)p.osm=String(p.osm).trim();else delete p.osm}else delete p.osm;if(p.kind==='bio'&&p.aip!=null&&String(p.aip).trim()!==''){const a=num(p.aip);if(a>0&&a<=100)p.aip=String(p.aip).trim();else delete p.aip}else delete p.aip;if(p.chem&&(typeof OSM_CHEM==='undefined'||!OSM_CHEM[p.chem]))delete p.chem;
+  const toMix=F._toMix;const p=clone(F);['_body','_live','_toMix','_uT','_ow','_fromStar','_ft'].forEach(k=>delete p[k]);if(p.kind&&p.kind!=='flake'&&p.kind!=='liq')delete p.npk;if(p.osm!=null&&String(p.osm).trim()!==''){const o=num(p.osm);if(o>0&&o<=3)p.osm=String(p.osm).trim();else delete p.osm}else delete p.osm;if(p.kind==='bio'&&p.aip!=null&&String(p.aip).trim()!==''){const a=num(p.aip);if(a>0&&a<=100)p.aip=String(p.aip).trim();else delete p.aip}else delete p.aip;if(p.kind==='bio'){if(p.cmax!=null){const c=num(p.cmax);p.cmax=c>0&&c<=1e6?String(p.cmax).trim():''}}else delete p.cmax;if(p.chem&&(typeof OSM_CHEM==='undefined'||!OSM_CHEM[p.chem]))delete p.chem;
   /* ธาตุตามฉลาก: เก็บเฉพาะค่า 0–100% ของประเภทปุ๋ย · ปุ๋ยเกล็ด/น้ำคิด N P K จากสูตร */
   if(p.nut){const n={},npkK=p.kind==='flake'||p.kind==='liq';Object.entries(p.nut).forEach(([e,v])=>{const x=num(v);if(x>0&&x<=100&&!(npkK&&['N','P2O5','K2O'].includes(e)))n[e]=String(v).trim()});if(Object.keys(n).length&&typeof NUT_KINDS!=='undefined'&&NUT_KINDS.includes(p.kind))p.nut=n;else delete p.nut}
   if(!p.nut||!p.nutEl)delete p.nutEl;if(typeof PK!=='undefined'&&PK[p.kind])p.cat=PK[p.kind].cat;if(PK[p.kind]&&PK[p.kind].pest&&!p.form)p.form=formDetect(p.name)||'';{const A=pActC(p);if(A.length){p.acts=pActs(p);p.activeId=p.acts[0];p.g=gJoin(A);p.active=A.map(c=>c.th).join(' + ')}else delete p.acts}if(toMix)tmAdd(p.id);if(await save('products',p)){if(tmState().items.some(x=>x.id===p.id))setTimeout(()=>{tmSyncFly();render()},50);closeModal();toast(toMix?'บันทึกแล้ว ใส่ในถังผสมให้แล้ว':'บันทึกแล้ว')}},
@@ -4349,12 +4351,14 @@ function pForm(p){const k=pkOf(p),K=PK[k],f=p.form&&FORMS[p.form]&&!NOTPROD(p.fo
 const pFormR=p=>{const f=pForm(p);return PK[pkOf(p)].cat==='fer'&&f&&!['FOL','FOLS'].includes(f)?(['WP','WG','SG','SP'].includes(f)?'FOLS':'FOL'):f};
 const HERB_PRE=new Set(['pendi','alach','pretil','butac','clomaz','oxadiaz','smetol']);
 const pMob=p=>{const K=PK[pkOf(p)];if(!K.pest)return null;return (typeof MOB_ID!=='undefined'&&pActs(p).map(id=>MOB_ID[id]).find(Boolean))||(p.act==='con'?'con':p.act==='sys'?'xy':null)};
+/* v135: ลดตามน้ำต่อไร่ — cmax = ความเข้มสูงสุดในน้ำพ่น (มก. ของผลิตภัณฑ์ต่อลิตร) · ต่อไร่ = ค่าน้อยกว่าระหว่างอัตราที่ตั้ง กับ cmax × น้ำต่อไร่ */
+const pCmax=p=>pkOf(p)==='bio'&&num(p.cmax)>0?num(p.cmax):0;
 /* v134: ฮอร์โมนที่คิดต่อไร่และไม่ได้ตั้งเพดานเอง — เพดานกลางของสารเสริม 2% (= 200 ก./ไร่ ที่น้ำ 10 ล.) ไม่ใช่อัตราที่ใช้ได้ จึงไม่แสดง */
 const noCapT=p=>pkOf(p)==='bio'&&['horm','elic'].includes(p.bio)&&p.per==='rai'&&!(num(p.cap)>0);
-function pLabel(p){const r1=num(p.r1),r2=num(p.r2);if(!r1)return '';const u=pUnit(p)==='g'?'ก.':'ซีซี';const per=PER[p.per||'w20']||PER.w20;return `${fmt(r1,2)}${r2>r1?'–'+fmt(r2,2):''} ${u}/${per[1]?(per[2]?'น้ำโดรน ':'น้ำ ')+per[1]+' ล.':'ไร่'}`}
+function pLabel(p){const r1=num(p.r1),r2=num(p.r2);if(!r1)return '';const u=pUnit(p)==='g'?'ก.':'ซีซี';const per=PER[p.per||'w20']||PER.w20;return `${fmt(r1,2)}${r2>r1?'–'+fmt(r2,2):''} ${u}/${per[1]?(per[2]?'น้ำโดรน ':'น้ำ ')+per[1]+' ล.':'ไร่'}${pCmax(p)?' (ลดตามน้ำ)':''}`}
 function pSub(p){const k=pkOf(p);const mb=pMob(p);return k==='micro'?[MICRO_EL[p.el],p.chel===false?'ซัลเฟต':'คีเลต'].filter(Boolean).join(' '):(k==='sec'||k==='secE')?SEC_EL[p.el]||'':k==='adj'?ADJ_T[p.adj]||'':k==='bio'?BIO_T[p.bio]||'':PK[k].pest?[p.form||formDetect(p.name),mb&&MOB[mb]?MOB[mb].n:''].filter(Boolean).join(' · '):(p.npk||'')}
 /* ปริมาณ: ก./ซีซี → ข้อความอ่านง่าย ปัดให้ตวงได้ */
-function qf(v,u){if(!isFinite(v)||v<=0)return '—';const big=u==='g'?'กก.':'ล.',sm=u==='g'?'ก.':'ซีซี';if(v>=1000)return fmt(v/1000,v>=10000?1:2)+' '+big;const nt=v>=1&&v<10&&Math.abs(v*20-Math.round(v*20))<1e-6,r=v>=100?Math.round(v/5)*5:v>=10?Math.round(v):v>=1&&!nt?Math.round(v*10)/10:Math.round(v*100)/100;return fmt(r,v<1||nt?2:1)+' '+sm}
+function qf(v,u){if(!isFinite(v)||v<=0)return '—';const big=u==='g'?'กก.':'ล.',sm=u==='g'?'ก.':'ซีซี';if(v>=1000)return fmt(v/1000,v>=10000?1:2)+' '+big;const nt=v>=1&&v<10&&Math.abs(v*20-Math.round(v*20))<1e-6,h5=v>=10&&v<100&&Math.abs(v*2-Math.round(v*2))<1e-6,r=v>=100?Math.round(v/5)*5:v>=10?(h5?Math.round(v*2)/2:Math.round(v)):v>=1&&!nt?Math.round(v*10)/10:Math.round(v*100)/100;return fmt(r,v<1||nt?2:1)+' '+sm}
 const pctf=v=>isFinite(v)&&v>0?fmt(v,v<0.01?3:v<0.1?2:1)+'%':'—';
 const capf=c=>fmt(c,c<0.01?4:c<0.1?3:c<1?2:1);
 /* ---------- คำนวณสินค้าหนึ่งตัวกับค่าบินตอนนี้ ---------- */
@@ -4366,13 +4370,14 @@ function tmCalc(p,X){
   if(per[1]){o.tRec=pl1*X.tank;o.tMax=pl2*X.tank*2;o.rec=o.tRec/o.rpt;o.max=o.tMax/o.rpt}else{o.rec=r1;o.max=r2;o.tRec=r1*o.rpt;o.tMax=r2*o.rpt}
   o.L1=o.rec;o.L2=o.max;o.why=per[1]?`คิดตามลิตรน้ำ ไม่คูณต่อไร่: ${fmt(r1,2)} ÷ ${per[1]} × ${X.tank} ล. = ${qf(o.tRec,u)}/ถัง · ใช้ได้ถึง 2 เท่า`:'ฉลากบอกต่อไร่';return o}
  const f=per[2]?X.w/per[1]:per[1]?X.mult*20/per[1]:1;o.L1=r1*f;o.L2=r2*f;
+ const cm=pCmax(p),cmR=cm?cm*X.w/1000/o.dens:Infinity,cmF=o.L1;if(cm){o.cmCut=o.L1>cmR*1.0001;o.L1=Math.min(o.L1,cmR);o.L2=Math.min(o.L2,cmR)}
  o.capRai=o.cap?o.cap*10*X.w/o.dens:Infinity;
  o.rec=Math.min(o.L1,o.capRai);o.max=K.pest?o.L2:Math.min(o.L2,o.capRai);
  o.needW=o.cap?o.L1*o.dens/(o.cap*10):0;
  o.short=!!o.cap&&o.L1>o.capRai*1.001;
  o.tRec=o.rec*o.rpt;o.tMax=o.max*o.rpt;
  const lab=`${qf(o.L1,u)}${o.L2>o.L1?'–'+qf(o.L2,u):''}/ไร่`;
- o.why=(per[2]?`${p.per==='d20'?'ฉลากช่องโดรน':'อัตราตามน้ำในถัง'} ${pLabel(p)} × น้ำ ${fmt(X.w,1)} ล./ไร่ ÷ ${per[1]} = ${lab} (ไม่คูณตัวคูณ)`:per[1]?`ฉลาก ${pLabel(p)} × ${fmt(f,1)} = ${lab}`:`${noCapT(p)?'อัตราต่อไร่ ไม่ขึ้นกับน้ำและพืช':'ฉลากบอกต่อไร่'} ${lab}`)+(o.cap&&!noCapT(p)?` · น้ำ ${fmt(X.w,1)} ล./ไร่ เข้มได้ไม่เกิน ${capf(o.cap)}%${X.wf<0.999?` (${capf(o.cap/X.wf)}% × อากาศ ${fmt(X.wf,2)})`:''} = ${qf(o.capRai,u)}/ไร่`:'')+(K.pest?' · ยาไม่เช็ก % แต่ห้ามเกินฉลาก':'');
+ o.why=(per[2]?`${p.per==='d20'?'ฉลากช่องโดรน':'อัตราตามน้ำในถัง'} ${pLabel(p)} × น้ำ ${fmt(X.w,1)} ล./ไร่ ÷ ${per[1]} = ${lab} (ไม่คูณตัวคูณ)`:per[1]?`ฉลาก ${pLabel(p)} × ${fmt(f,1)} = ${lab}`:cm?(o.cmCut?`💧 ลดตามน้ำ: ${qf(cmF,u)}/ไร่ → น้ำ ${fmt(X.w,1)} ล./ไร่ ใส่ ${lab} (เข้มไม่เกิน ${fmt(cm,1)} มก./ล.) · ได้ครบ ${qf(cmF,u)} เมื่อน้ำ ≥ ${fmt(Math.ceil(cmF*o.dens*1000/cm*2-1e-9)/2,1)} ล./ไร่`:`อัตราต่อไร่ ${lab} · เข้ม ${fmt(o.L1*o.dens*1000/X.w,1)} มก./ล. ไม่เกิน ${fmt(cm,1)} จึงได้ครบ`):`${noCapT(p)?'อัตราต่อไร่ ไม่ขึ้นกับน้ำและพืช':'ฉลากบอกต่อไร่'} ${lab}`)+(o.cap&&!noCapT(p)?` · น้ำ ${fmt(X.w,1)} ล./ไร่ เข้มได้ไม่เกิน ${capf(o.cap)}%${X.wf<0.999?` (${capf(o.cap/X.wf)}% × อากาศ ${fmt(X.wf,2)})`:''} = ${qf(o.capRai,u)}/ไร่`:'')+(K.pest?' · ยาไม่เช็ก % แต่ห้ามเกินฉลาก':'');
  return o}
 /* ---------- ปรับปริมาณปุ๋ยเอง (v105) ----------
  ตั้งปริมาณต่อถังของปุ๋ยตัวหนึ่ง → เก็บเป็นความเข้มต่อลิตรน้ำผสม (it.c) → ตัวนี้ใช้ตามที่ตั้ง ปุ๋ยตัวอื่นแบ่งค่าเกลือที่เหลือด้วยกติกาเดิม
@@ -4665,9 +4670,9 @@ function tmWNote(M,X){const cW=M.cov&&M.cov.wNeed>X.w*1.1&&M.cov.wNeed<=60?M.cov
  if(!byF)return `<div class="note warn tm-w tm-w2"><div><b>ไม่ต้องเพิ่มน้ำเป็น ${fmt(wSet,1)} ล./ไร่</b> — ${cT} ซึ่งเกินที่โดรนพ่นได้ (${rng}) ใช้น้ำในช่วงแนะนำ แล้วให้แท็บ ✈️ ตั้งค่าบินเลือกละอองและความเร็วให้ทั่วที่สุด${fN?' · ปุ๋ยในถังแอปลดอัตราให้พอดีน้ำแล้ว':''}</div>${up}</div>`;
  const fr=M.nut.filter(o=>o.use>0&&o.L1>0&&o.use<o.L1*0.995).map(o=>o.use/o.L1),lo=fr.length?Math.min(...fr):0,hi=fr.length?Math.max(...fr):0;
  const pr=fr.length?`ราว ${Math.max(1,Math.round(lo*100))}${hi-lo>0.04?'–'+Math.round(hi*100):''}% ของอัตราฉลากต่อรอบ`:'';
- return `<div class="note warn tm-w tm-w2"><div><b>ไม่ต้องเพิ่มน้ำเป็น ${fmt(wSet,1)} ล./ไร่</b> — ตัวเลขนี้คือน้ำที่ต้องใช้ถ้าจะใส่ปุ๋ยครบอัตราฉลาก ซึ่งมากเกินสำหรับโดรน (${rng} · ที่ ${fmt(wSet,0)} ล./ไร่ ถัง ${X.tank} ล. พ่นได้แค่ ${fmt(X.tank/wSet,1)} ไร่/เที่ยว)${wxT}${cT&&cW>X.w*1.001?' · '+cT:''}
+ return `${aSecO({k:'tm-w2',ic:'💧',t:`ไม่ต้องเพิ่มน้ำเป็น ${fmt(wSet,1)} ล./ไร่`,s:`แอปลดอัตราปุ๋ยให้พอดีน้ำ ${fmt(X.w,1)} ล./ไร่แล้ว — ผสมตามช่อง “แนะนำ” ได้เลย`,cls:'tm-w2s'})}<div class="note warn tm-w tm-w2"><div><b>ไม่ต้องเพิ่มน้ำเป็น ${fmt(wSet,1)} ล./ไร่</b> — ตัวเลขนี้คือน้ำที่ต้องใช้ถ้าจะใส่ปุ๋ยครบอัตราฉลาก ซึ่งมากเกินสำหรับโดรน (${rng} · ที่ ${fmt(wSet,0)} ล./ไร่ ถัง ${X.tank} ล. พ่นได้แค่ ${fmt(X.tank/wSet,1)} ไร่/เที่ยว)${wxT}${cT&&cW>X.w*1.001?' · '+cT:''}
   <div style="margin-top:6px">✅ แอปลดอัตราปุ๋ยให้พอดีน้ำ ${fmt(X.w,1)} ล./ไร่แล้ว — ผสมตามช่อง “แนะนำ” ได้เลย${pr?` (ได้ปุ๋ย${pr})`:''}</div>
-  <div class="tiny" style="margin-top:6px">ทำไมไม่ครบฉลาก: ฉลาก “ต่อน้ำ 20 ลิตร” คิดจากเครื่องพ่นน้ำมาก (×${X.mult} ≈ ${X.mult*20} ล./ไร่) ถ้าอัดปริมาณเท่านั้นลงน้ำโดรน ความเข้มสูงจนใบไหม้ · ปุ๋ยทางใบให้ธาตุหลักได้ทีละน้อยอยู่แล้ว จึงเป็นตัวเสริม — N P K ส่วนใหญ่ให้ทางดิน ถ้าต้องการทางใบมากขึ้นให้พ่นซ้ำเป็นรอบ ๆ ด้วยอัตรานี้</div></div>${up}</div>`}
+  <div class="tiny" style="margin-top:6px">ทำไมไม่ครบฉลาก: ฉลาก “ต่อน้ำ 20 ลิตร” คิดจากเครื่องพ่นน้ำมาก (×${X.mult} ≈ ${X.mult*20} ล./ไร่) ถ้าอัดปริมาณเท่านั้นลงน้ำโดรน ความเข้มสูงจนใบไหม้ · ปุ๋ยทางใบให้ธาตุหลักได้ทีละน้อยอยู่แล้ว จึงเป็นตัวเสริม — N P K ส่วนใหญ่ให้ทางดิน ถ้าต้องการทางใบมากขึ้นให้พ่นซ้ำเป็นรอบ ๆ ด้วยอัตรานี้</div></div>${up}</div>${aSecC()}`}
 function tmMix(X,ovr){const st=tmState();let ppPairs=[];
  /* ovr = ลองชุดอื่นโดยไม่แตะถังจริง (ตัวจัดสูตรใช้คิดปริมาณด้วยตัวแบ่งตัวเดียวกับถัง) */
  const ITEMS=ovr&&ovr.items?ovr.items:st.items,prodOf=id=>(ovr&&ovr.prods&&ovr.prods.find(p=>p.id===id))||S.products.find(x=>x.id===id);
@@ -4782,12 +4787,11 @@ function tmPaneHTML(){if(typeof preFixRun==='function')preFixRun();try{recFollow
  let CF=new Map();const X0=(()=>{try{return tmCtx()}catch(e){return null}})();try{if(on.length>1&&X0)CF=tmConflicts(tmMix(X0),X0)}catch(e){}
  const tankP=on.slice(0,12),crop0=(X0&&X0.crop)||(UI.adv&&UI.adv.crop);
  const chip=p=>{const sel=inT(p);let cf=sel?CF.get(p.id):null;if(!sel&&tankP.length){try{const w=tmPairWith(p,tankP,crop0);if(w.lv)cf=w}catch(e){}}
-  const cl=cf?(cf.lv==='bad'?' x-bad':' x-warn'):'';const cap=cf?`<em class="tm-x">${cf.lv==='bad'?'⛔ ห้ามผสมกับ':'⚠️ ระวังผสมกับ'} ${esc(cf.with.slice(0,2).join(', '))}${cf.with.length>2?` และอีก ${cf.with.length-2}`:''}${sel?'':' ในถัง'}</em>`:'';
+  const cl=cf?(cf.lv==='bad'?' x-bad':' x-warn'):'';const cap=cf?(cf.lv==='bad'?`<em class="tm-x">⛔ ห้ามผสมกับ ${esc(cf.with.slice(0,2).join(', '))}${cf.with.length>2?` และอีก ${cf.with.length-2}`:''}${sel?'':' ในถัง'}</em>`:`<em class="tm-x s" title="ระวังผสมกับ ${esc(cf.with.join(', '))}">⚠️ ระวัง ${cf.with.length} คู่</em>`):'';
   return `<button type="button" class="tm-pc ${sel?'on':''}${cl}" data-act="tmToggle" data-id="${p.id}" aria-pressed="${sel}"><b class="tm-ck" aria-hidden="true">${sel?'✓':'+'}</b><i>${PK[pkOf(p)].ic}</i><span>${esc(p.name)}${nmN[pfKey(p.name)]>1?`<small> · ${esc(PK[pkOf(p)].n)}${pSub(p)?' '+esc(pSub(p)):''}</small>`:''}${cap}</span>${num(p.r1)?'':'<em>ยังไม่มีอัตรา</em>'}</button>`};
  const cats=PK_KEYS.map(k=>[k,off.filter(p=>pkOf(p)===k)]).filter(([,L])=>L.length);
  const pick=mine.length?`${on.length?`<div class="tm-in"><div class="tm-cgh">ในถังตอนนี้ <small>${on.length} รายการ · แตะเพื่อเอาออก</small>${(()=>{const arm=UI.tmClrArm&&Date.now()-UI.tmClrArm<4000;return `<button type="button" class="tm-clr${arm?' arm':''}" data-act="tmClear">${arm?`แตะอีกครั้งเพื่อล้าง ${on.length} รายการ`:'🗑 ล้างถัง'}</button>`})()}</div><div class="tm-pick">${on.map(chip).join('')}</div></div>`:''}${off.length?`<button type="button" class="tm-more" data-act="tmPick" aria-expanded="${open}">${open?'ซ่อนรายการในคลัง':'➕ เพิ่มจากคลัง'} <small>${off.length} รายการ</small><b aria-hidden="true">${open?'▴':'▾'}</b></button>${open?`<div class="tm-cat">${cats.map(([k,L])=>`<div class="tm-cg"><div class="tm-cgh">${PK[k].ic} ${esc(PK[k].n)} <small>${L.length}</small></div><div class="tm-pick">${L.map(chip).join('')}</div></div>`).join('')}</div>`:''}`:''}`:'';
- return `<div class="card tm">
- <div class="pane-h"><h2><span class="stp">1</span>ตั้งค่าถัง</h2><span>คิดจากอัตราข้างกล่อง × ค่าบินตอนนี้</span></div>
+ return `${aSecO({k:'tm1',n:1,t:'ตั้งค่าถัง',s:`${esc(X.cropN)} · น้ำ ${fmt(X.w,1)} ล./ไร่ · ถัง ${fmt(X.mixV>0?X.mixV:X.tank,0)} ล.${X.area?' · '+fmt(X.area,1)+' ไร่':''} · ตัวคูณ ×${fmt(X.mult,1)}`,open:!st.items.length,cls:'tm'})}
  <div class="tm-ctx"><div><span>พืช</span><b>${esc(X.cropN)}</b></div><div><span>น้ำ</span><b>${fmt(X.w,1)} <small>ล./ไร่</small></b><button class="lnk" data-act="advTab" data-t="fly">ปรับ</button></div><div><span>ถัง ${X.tank} ล.</span><b>${fmt(X.w?X.tank/X.w:0,1)} <small>ไร่/ถัง</small></b></div></div>
  ${(()=>{const T=tmFlyTarget();if(!T)return '';const tm=tgtOf(X.crop,X.f.tgt,X.f.mob);return `<div class="tm-tg">🎯 ค่าบินตั้งตามยาในถังแล้ว: <b>${esc(tm.n)}</b> ต้องการละออง ≥${tm.D} จุด/ตร.ซม. · ${esc((FLY_SVC[X.f.svc]||{}).n||'')}</div>`})()}
  ${tmWxHTML(X)}
@@ -4800,12 +4804,12 @@ function tmPaneHTML(){if(typeof preFixRun==='function')preFixRun();try{recFollow
   return `<div class="tm-l" style="margin-top:12px">ผสมในถังไหน <span class="tiny muted">แอปคิดน้ำทั้งแปลง แล้วบอกว่าผสมกี่ครั้ง</span></div>
   <div class="tm-mixb">${b(0,'ถังโดรน',X.drone+' ล.')}${b(100,'100 ล.','ถังผสม')}${b(200,'200 ล.','ถังผสม')}<button type="button" class="${ed?'on':''}" data-act="tmMixEd">${own?fmt(V,0)+' ล.':'✎'}<small>ระบุเอง</small></button></div>
   ${ed?`<label class="tm-area" style="margin-top:8px"><span>ถังผสมจุ</span><input data-tm="mixV" inputmode="decimal" value="${own?esc(String(V)):''}" placeholder="เช่น 150"><span>ลิตร</span></label>`:''}`})()}
- </div>
+ ${aSecC()}
  ${(()=>{try{return recCardHTML(X)}catch(e){return ''}})()}
- <div class="card"><div class="pane-h"><h2><span class="stp">2</span>เลือกยา/ปุ๋ยใส่ถัง</h2></div><div class="tm-acts"><button class="btn sm" data-act="preOpen">⚡ ชุดสำเร็จรูป</button><button class="btn sm" data-act="tmNew">+ เพิ่มยา/ปุ๋ยใหม่</button></div>
+ ${aSecO({k:'tm2',n:2,t:'เลือกยา/ปุ๋ยใส่ถัง',s:st.items.length?`ในถัง ${st.items.length} รายการ`:'ถังยังว่าง — แตะเลือก',open:true})}<div class="tm-acts"><button class="btn sm" data-act="preOpen">⚡ ชุดสำเร็จรูป</button><button class="btn sm" data-act="tmNew">+ เพิ่มยา/ปุ๋ยใหม่</button></div>
  ${pick||`<div class="empty-cta small">ยังไม่มียาหรือปุ๋ยในคลัง กด “เพิ่มยา/ปุ๋ยใหม่” แล้วใส่อัตราตามข้างกล่อง ระบบจะคิดให้ว่าใส่ต่อไร่และต่อถังเท่าไหร่ หรือแตะ “⚡ ชุดสำเร็จรูป” เพื่อเพิ่มปุ๋ยดวงตะวันเพชร ยารา หรือเรือใบไข่มุก พร้อม % ธาตุและอัตราตามฉลาก</div>`}
  <div id="tm-sum">${tmSumHTML(X)}</div>
- <div class="tiny muted" style="margin-top:6px">${mine.length?`✓ = อยู่ในถัง (${st.items.length} รายการ) · แตะชื่อเพื่อใส่หรือเอาออก · `:''}แอปรุ่น ${APP_VER}</div></div>
+ <div class="tiny muted" style="margin-top:6px">${mine.length?`✓ = อยู่ในถัง (${st.items.length} รายการ) · แตะชื่อเพื่อใส่หรือเอาออก · `:''}แอปรุ่น ${APP_VER}</div>${aSecC()}
  <div id="tm-body">${tmBodyHTML(X)}</div>`}
 /* ชื่อ/สูตรมี N-P-K แต่ตั้งประเภทเป็นกลุ่มที่ไม่ใช่เกลือ → ความเข้มและปุ๋ยเกลือรวมจะคิดผิด */
 function pKindHint(p){const k=pkOf(p);if(!['secE','micro','bio'].includes(k))return '';const n=npkOf(p.name);if(!n||n[0]+n[1]+n[2]<10)return '';return `ชื่อหรือสูตรมี ${n.join('-')} แต่ตั้งประเภทเป็น “${PK[k].n}” — ปุ๋ยสูตร N-P-K เป็นปุ๋ยเกลือ ต้องเลือก ปุ๋ยน้ำ หรือ ปุ๋ยเกล็ด ถึงจะคิดปุ๋ยเกลือรวมให้`}
@@ -4826,9 +4830,9 @@ const solTxt=(p,v)=>`${pNm(p)} เข้ม ${mgf(v.c)} มก./ล. เกิ�
 function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const head=`<div class="tm-rh"><i>${K.ic}</i><div><b>${esc(p.name)}</b><div class="tiny muted">${esc(K.n)}${pSub(p)?' · '+esc(pSub(p)):''}${pLabel(p)?' · '+esc(pLabel(p)):''}</div></div><button class="btn ghost sm" data-act="editProd" data-id="${p.id}" aria-label="แก้ไข">แก้</button><button class="btn ghost sm" data-act="tmToggle" data-id="${p.id}" aria-label="เอาออก">✕</button></div>`;
  if(!o.ok)return `<div class="tm-r">${head}<div class="note warn small">ยังไม่มีอัตราข้างกล่อง <button class="lnk" data-act="editProd" data-id="${p.id}">ใส่อัตรา</button></div></div>`;
- const fx=o.f||1;const box=(t,a0,b0,on,extra)=>{const a=a0*fx,b=b0*fx;return `<button type="button" class="tm-q ${on&&!o.fixd?'on':''}" data-act="tmDose" data-id="${p.id}" data-d="${t==='แนะนำ'?'rec':'max'}"><span>${t}</span><b>${K.adj?qf(b,u)+'<small>/ถัง</small>':qf(a,u)+'<small>/ไร่</small>'}</b><em>${K.adj?'':qf(b,u)+'/ถัง'}</em>${extra||''}</button>`};
+ const fx=o.f||1;const box=(t,a0,b0,on,extra,lab)=>{const a=a0*fx,b=b0*fx;return `<button type="button" class="tm-q ${on&&!o.fixd?'on':''}" data-act="tmDose" data-id="${p.id}" data-d="${t==='แนะนำ'?'rec':'max'}"><span>${lab||t}</span><b>${K.adj?qf(b,u)+'<small>/ถัง</small>':qf(a,u)+'<small>/ไร่</small>'}</b><em>${K.adj?'':qf(b,u)+'/ถัง'}</em>${extra||''}</button>`};
  const cap=o.cap,pr=o.pct,pm=X.w?o.max*o.dens/X.w/10:0;
- const bar=cap&&!noCapT(p)?`<div class="tm-bar"><i style="width:${Math.min(100,pr/cap*100)}%" class="${pr>cap*1.001?'bad':pr>cap*0.85?'hi':''}"></i></div><div class="tiny tm-pct">เข้ม ${pctf(pr)} <span class="muted">· เพดาน ${capf(cap)}%${X.wf<0.999?` (×${fmt(X.wf,2)} อากาศ)`:''}${o.osmW?` · ค่าเกลือ${o.osmW===1?'เต็ม':' ×'+fmt(o.osmW,2)}`:''}</span></div>`:'';
+ const barB=cap&&!noCapT(p);
  const mb=pMob(p);const st=K.pest?`<div class="tiny muted">ยาไม่เช็ก % ห้ามใส่เกินฉลาก${mb&&MOB[mb].D?` · ${MOB[mb].n} ต้องการละออง ≥${MOB[mb].D} จุด/ตร.ซม. ค่าบินคิดน้ำให้แล้ว`:''}</div>`:K.adj?'':'';
  /* อัตราที่ลดแล้ว: บอกเป็นขั้นจากฉลาก → เพดานของตัวเอง → แบ่งค่าเกลือ/ธาตุกับตัวอื่น ใช้ “% ของฉลาก” แบบเดียวกับผลวิเคราะห์ */
  const lab_=o.dose==='max'?o.L2:o.L1,capR=o.capRai!=null&&isFinite(o.capRai)?o.capRai:Infinity,st1=o.dose==='max'?o.max:o.rec;/* อัตราหลังเพดานของตัวเอง ก่อนแบ่งกับตัวอื่น */
@@ -4836,7 +4840,16 @@ function tmRowHTML(o,X,M_){const p=o.p,u=o.u,K=o.K;
  const shortN=!scl&&o.short?`<div class="note warn small">ใส่ตามฉลากต่ำสุด ${qf(o.L1,u)}/ไร่ ต้องใช้น้ำ <b>${fmt(Math.ceil(o.needW*2)/2,1)} ล./ไร่</b> ขึ้นไป${o.needW>wDrone(X.crop).max?' (เกินที่โดรนพ่นได้ — ใช้อัตราที่ลดแล้ว)':''} ตอนนี้ใส่ได้ไม่เกิน ${qf(o.capRai,u)}/ไร่${X.wf<0.999?` <span class="muted">(รวมผลอากาศ ×${fmt(X.wf,2)})</span>`:''}</div>`:'';
  const kh=pKindHint(p)?`<div class="note warn small">${esc(pKindHint(p))} <button class="lnk" data-act="editProd" data-id="${p.id}">แก้ประเภท</button></div>`:'';
  const fxL=o.fixd?`<div class="tm-fx">🔒 ตั้งเอง <b>${qf(o.tUse,u)}</b>/ถัง ${fmt(X.tank,0)} ล. (${qf(o.use,u)}/ไร่ · ${Math.round(o.use/(o.dose==='max'?o.L2:o.L1)*100)}% ของฉลาก) <button class="lnk" data-act="tmAmt" data-id="${p.id}" data-v="${X.tank}">ปรับ</button> <button class="lnk" data-act="tmAmtReset" data-id="${p.id}">คืนค่าแนะนำ</button></div>`:'';
- return `<div class="tm-r">${head}${kh}${fxL}<div class="tm-qs">${box('แนะนำ',o.rec,o.tRec,o.dose==='rec')}${box('ไม่เกิน',o.max,o.tMax,o.dose==='max')}</div>${bar}${aiLine(o,X)}${typeof pPriLine==='function'&&!K.pest&&!K.adj?pPriLine(o,M_&&M_.PR):''}${st}${scl}${shortN}<div class="tiny muted tm-why">${esc(o.why||'')}</div></div>`}
+ const tag=K.pest||K.adj?'':fx<1?`<span class="tm-tag cut">ลดเหลือ ${Math.round(o.use/lab_*100)}% ของฉลาก</span>`:o.cmCut?'<span class="tm-tag cut">ลดตามน้ำต่อไร่</span>':o.fixd?'':'<span class="tm-tag ok">เต็มอัตราฉลาก</span>';
+ const pri=typeof pPriLine==='function'&&!K.pest&&!K.adj?pPriLine(o,M_&&M_.PR):'';
+ const det=[st,scl,`<div class="tiny muted tm-why">${esc(o.why||'')}</div>`].filter(Boolean).join('');
+ /* อัตราแนะนำเท่ากับไม่เกิน = ไม่มีให้เลือก แสดงช่องเดียว */
+ const one=Math.abs(o.rec-o.max)<=Math.max(o.rec,o.max)*1e-6;
+ const qs=one?`<div class="tm-qs one">${box('แนะนำ',o.rec,o.tRec,true,'','อัตราที่ใช้')}</div>`:`<div class="tm-qs">${box('แนะนำ',o.rec,o.tRec,o.dose==='rec')}${box('ไม่เกิน',o.max,o.tMax,o.dose==='max')}</div>`;
+ const pct=barB?`<span>เข้ม <b>${pctf(pr)}</b> <span class="muted">/ เพดาน ${capf(cap)}%${X.wf<0.999?` (×${fmt(X.wf,2)} อากาศ)`:''}${o.osmW?` · ค่าเกลือ ${o.osmW===1?'เต็ม':'×'+fmt(o.osmW,2)}`:''}</span></span>`:'';
+ const bar=barB?`<div class="tm-bar"><i style="width:${Math.min(100,pr/cap*100)}%" class="${pr>cap*1.001?'bad':pr>cap*0.85?'hi':''}"></i></div>`:'';
+ const meta=(pct||tag)?`<div class="tm-meta">${pct}${tag}</div>`:'';
+ return `<div class="tm-r">${head}${kh}${fxL}${qs}${bar}${meta}${pri}${aiLine(o,X)}${shortN}<details class="tm-d"><summary>รายละเอียดและเหตุผล</summary>${det}</details></div>`}
 /* แผนเติมถังตามพื้นที่: น้ำรวม = น้ำต่อไร่ × ไร่ → ถังเต็มกี่ถัง + ถังสุดท้ายเท่าไร (ยา/ปุ๋ยต่อถังแปรตามลิตรน้ำในถังนั้น) */
 function tmLoads(X){if(!(X.area>0)||!(X.w>0))return null;const tot=Math.round(X.w*X.area*10)/10;
  /* ถังผสมแยก: ใส่ทั้งแปลงได้ = ผสมครั้งเดียวเท่าที่ใช้ · ไม่พอ = ผสมเต็มถังโดยปัดลงให้ลงตัวกับถังโดรน (ไม่เหลือเศษค้างถัง) + ครั้งสุดท้าย */
@@ -4854,9 +4867,9 @@ function tmBodyHTML0(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S
  const area=X.area>0?M.ok.filter(o=>o.use>0).sort((a,b)=>(RK[a.p.id]??99)-(RK[b.p.id]??99)).map(o=>{const tot=o.use*X.area;const pk=num(o.p.pk)*(o.p.pkU==='kg'||o.p.pkU==='l'?1000:1);const n=pk?tot/pk:0;const cost=n&&num(o.p.price)?n*num(o.p.price):0;return `<tr><td><span class="tm-no">${RK[o.p.id]||''}</span>${esc(pNm(o.p))}</td><td class="n">${qf(tot,o.u)}</td><td class="n">${n?fmt(Math.ceil(n*10)/10,1)+' '+(o.u==='g'?'ถุง':'ขวด'):'—'}</td><td class="n">${cost?baht(cost):'—'}</td></tr>`}).join(''):'';
  const tCost=X.area>0?M.ok.reduce((a,o)=>{const pk=num(o.p.pk)*(o.p.pkU==='kg'||o.p.pkU==='l'?1000:1);return a+(pk&&num(o.p.price)?o.use*X.area/pk*num(o.p.price):0)},0):0;
  return `${tmRecapHTML(M,X)}${tmWNote(M,X)}
- <div class="card tm-rates"><div class="pane-h"><h2><span class="stp">4</span>อัตราใส่แต่ละตัว</h2><span>แตะ แนะนำ หรือ ไม่เกิน</span></div>${M.rows.map(o=>tmRowHTML(o,X,M)).join('')}</div>
+ ${aSec({k:'tm4',n:4,t:'อัตราใส่แต่ละตัว',s:`${M.rows.length} รายการ · แตะ แนะนำ หรือ ไม่เกิน`,open:true,cls:'tm-rates',b:M.rows.map(o=>tmRowHTML(o,X,M)).join('')})}
  ${tmAnaHTML(M,X,O)}
- <div class="card"><h2><span class="stp">6</span>เทลง${mixT?'ถังผสม':'ถัง'} ${fmt(Vt,1)} ลิตร ตามลำดับ</h2>
+ ${aSecO({k:'tm6',n:6,t:`เทลง${mixT?'ถังผสม':'ถัง'} ${fmt(Vt,1)} ลิตร ตามลำดับ`,s:`${OL.seq.filter(x=>x.t==='item').length} ตัว · ${OL.seq.filter(x=>x.t!=='group').length} ขั้นตอน`,open:true})}
  ${LD&&LD.mix?(()=>{const D=X.drone||X.tank,pour=n=>{const a=[];let r=Math.round(n*10)/10;while(r>0.05){const t=Math.min(D,r);a.push(fmt(t,1));r=Math.round((r-t)*10)/10}return a},nB=LD.L.reduce((a,x)=>a+x.n,0),F=LD.L.find(x=>x.k==='full'),La=LD.L.find(x=>x.k==='last'),pf=pour(LD.tot);
   const sum=nB===1?`ผสม <b>ครั้งเดียว ${fmt(LD.tot,1)} ล.</b> ในถัง ${fmt(LD.cap,0)} ล.`:`ผสม <b>${nB} ครั้ง</b>: เต็มถัง ${fmt(F.v,0)} ล.${F.n>1?` × ${F.n}`:''}${La?` + ครั้งสุดท้าย ${fmt(La.v,1)} ล.`:''}${F.v<LD.cap?` <span class="muted">(ใส่ ${fmt(F.v,0)} ล. ให้ลงตัวกับถังโดรน ${D} ล.)</span>`:''}`;
   return `<div class="tm-ld"><div class="tm-ld-sum">🗺️ ${fmt(X.area,1)} ไร่ × ${fmt(X.w,1)} ล./ไร่ = น้ำรวม <b>${fmt(LD.tot,1)} ล.</b> → ${sum}</div>
@@ -4868,8 +4881,8 @@ function tmBodyHTML0(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S
   <div class="tiny muted">ยา/ปุ๋ยในแต่ละถังคิดตามลิตรน้ำของถังนั้น ความเข้มเท่ากันทุกถัง</div></div>`:`<div class="tiny muted" style="margin-bottom:6px">${mixT?`นี่คือสูตรต่อถังผสมเต็ม ${fmt(X.mixV,0)} ล. — ใส่ “พื้นที่” ในขั้นที่ 1 แล้วแอปจะคิดน้ำที่ต้องใช้จริง ผสมเท่าที่ใช้`:`นี่คือสูตรต่อถังเต็ม ${X.tank} ล. — ใส่ “พื้นที่” ในขั้นที่ 1 แล้วแอปจะคิดน้ำรวมทั้งแปลงและแบ่งถังให้`}</div>`}
  ${tmSeqHTML(OL)}
  ${O.noForm.length?`<div class="tiny muted">ยังไม่ระบุสูตรยา (WP SC EC…) ของ ${O.noForm.map(x=>esc(pNm(x.o.p))).join(', ')} ลำดับอาจไม่ตรง แตะ “แก้” เพื่อเลือกสูตรตามข้างขวด</div>`:''}
- <div class="small" style="margin-top:8px">🧫 ผสมครั้งแรก ลองในขวดใส 1 ลิตรก่อน ใส่ตามลำดับเดียวกัน ตั้งทิ้ง 30 นาที ถ้าแยกชั้น เป็นก้อน หรือตกตะกอน ให้แยกฉีด</div></div>
- ${area?`<div class="card"><h2>ทั้งแปลง ${fmt(X.area,1)} ไร่</h2><div class="tiny muted" style="margin:-4px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ล.</td><td class="n">${LD.mix?`ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง`:LD.L.reduce((a,x)=>a+x.n,0)+' ถัง'}</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?(LD.mix?`ถังผสม ${fmt(LD.cap,0)} ล.: ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง · เติมโดรน ${LD.fl} เที่ยว`:LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + '))+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div></div>`:''}
+ <div class="small" style="margin-top:8px">🧫 ผสมครั้งแรก ลองในขวดใส 1 ลิตรก่อน ใส่ตามลำดับเดียวกัน ตั้งทิ้ง 30 นาที ถ้าแยกชั้น เป็นก้อน หรือตกตะกอน ให้แยกฉีด</div>${aSecC()}
+ ${area?`${aSecO({k:'tmArea',ic:'🗺️',t:`ทั้งแปลง ${fmt(X.area,1)} ไร่`,s:tCost?`ค่ายารวม ${baht(tCost)}`:'ปริมาณที่ต้องเตรียม',open:true})}<div class="tiny muted" style="margin:-2px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ล.</td><td class="n">${LD.mix?`ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง`:LD.L.reduce((a,x)=>a+x.n,0)+' ถัง'}</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?(LD.mix?`ถังผสม ${fmt(LD.cap,0)} ล.: ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง · เติมโดรน ${LD.fl} เที่ยว`:LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + '))+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div>${aSecC()}`:''}
  <div class="tiny muted" style="margin:0 2px 12px">ตัวเลขคิดจากฉลากแบบเครื่องพ่นสะพาย แปลงเป็นโดรน ถ้าฉลากมีอัตราโดรนหรือต่อไร่ ให้เลือก “ต่อไร่” ในหน้าแก้สินค้า · ใช้ครั้งแรกลองแปลงเล็กก่อน</div>`}
 /* ข้อความในการ์ดตั้งค่าบิน */
 function tmFlyNote(){let f=null;try{f=flyState()}catch(e){}const D=f&&(f.svc==='fert'||f.svc==='seed')?null:driftTank();return driftCardHTML(D,{compact:true})+tmFlyNote0()}
@@ -4877,6 +4890,14 @@ function tmFlyNote0(){try{const st=tmState();if(!st.items.length)return '';const
  if(M.needW>X.w*1.001&&wSet>wDrone(X.crop).max)return `<div class="note small tm-fn">🧪 ถังผสม ${M.ok.length} ตัว: ใส่ปุ๋ยครบฉลากต้องใช้น้ำ ${fmt(wSet,0)} ล./ไร่ ซึ่งเกินที่โดรนพ่นได้ — แอปลดอัตราปุ๋ยให้พอดีน้ำ ${fmt(X.w,1)} ล./ไร่แล้ว ไม่ต้องเพิ่มน้ำ <button class="lnk" data-act="advTab" data-t="mix">ดูถัง</button></div>`;
  if(M.needW>X.w*1.001)return `<div class="note warn small tm-fn">🧪 ถังผสม ${M.ok.length} ตัว ใส่ครบฉลากต้องใช้น้ำ ≥ <b>${fmt(wSet,1)} ล./ไร่</b>${X.wf<0.999?` (อากาศ ×${fmt(X.wf,2)})`:''} <button class="btn sm" data-act="tmUseW" data-w="${wSet}">ใช้ค่านี้</button> <button class="lnk" data-act="advTab" data-t="mix">ดูถัง</button></div>`;
  return `<div class="tiny muted tm-fn">🧪 ถังผสม ${M.ok.length} ตัว ความเข้มผ่านที่ ${fmt(X.w,1)} ล./ไร่ <button class="lnk" data-act="advTab" data-t="mix">ดูปริมาณต่อถัง</button></div>`}catch(e){return ''}}
+/* v136: หัวข้อพับได้ — เห็นคำตอบที่หัวข้อ รายละเอียดกดดู · จำสถานะเปิด/ปิดไว้ */
+UI.sec=(()=>{try{return JSON.parse(localStorage.getItem('secOpen')||'{}')||{}}catch(e){return {}}})();
+const secOpen=(k,d)=>UI.sec[k]!=null?!!UI.sec[k]:!!d;
+function aSecO(o){const op=secOpen(o.k,o.open);
+ return `<details class="asec${o.cls?' '+o.cls:''}"${op?' open':''} data-sec="${o.k}"${o.id?` id="${o.id}"`:''}><summary><span class="asec-h">${o.n?`<i class="asec-n">${o.n}</i>`:o.ic?`<i class="asec-i">${o.ic}</i>`:''}<span class="asec-t"><b>${o.t}</b>${o.s?`<small>${o.s}</small>`:''}</span>${o.r?`<em class="asec-r ${o.rc||''}">${o.r}</em>`:''}</span></summary><div class="asec-b">`}
+const aSecC=()=>'</div></details>';
+const aSec=o=>aSecO(o)+o.b+aSecC();
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.sec){UI.sec[t.dataset.sec]=t.open;try{localStorage.setItem('secOpen',JSON.stringify(UI.sec))}catch(x){}}},true);
 function tmRefresh(full){const pn=full&&$('#tm-pane');if(pn)pn.innerHTML=tmPaneHTML();else{const b=$('#tm-body');if(b)b.innerHTML=tmBodyHTML();const sm=$('#tm-sum');if(sm)sm.innerHTML=tmSumHTML()}const fn=$('#tm-fn');if(fn)fn.innerHTML=tmFlyNote()}
 /* ตัวคูณจากต้น: ต้น/ไร่ × ลิตร/ต้น ÷ 20 */
 function tmMcOut(st,tpr0){const t=num(st.tpr)||num(tpr0),l=num(st.lpt);if(!(t>0&&l>0))return 'ใส่ลิตรต่อต้น แล้วกด “ใช้”';const L=t*l,m=Math.min(40,Math.max(0.5,Math.round(L/20*2)/2));return `${fmt(t,0)} ต้น × ${fmt(l,1)} ล. = <b>${fmt(L,0)} ล./ไร่</b> → ตัวคูณ <b>×${fmt(m,1)}</b>`}
@@ -4912,8 +4933,8 @@ function openProd(p,opt){
  <div class="field"><label>อัตราข้างกล่อง</label><div class="pf-rate"><input data-e="r1" inputmode="decimal" value="${esc(F.r1||'')}" placeholder="ค่าต่ำ" aria-label="อัตราต่ำ"><span>–</span><input data-e="r2" inputmode="decimal" value="${esc(F.r2||'')}" placeholder="ค่าสูง (ถ้ามี)" aria-label="อัตราสูง"><div class="seg">${['g','cc'].map(u=>`<button type="button" class="${F.unit===u?'on':''}" data-act="pfSet" data-k="unit" data-v="${u}">${u==='g'?'กรัม':'ซีซี'}</button>`).join('')}</div></div>
  <div class="fstg">${Object.entries(PER).map(([x,v])=>ch('per',x,v[0])).join('')}</div><div class="tiny muted">ใส่ตามที่ข้างกล่องเขียน ถ้าเขียนเป็นช่วง เช่น 20–40 ใส่ทั้งสองช่อง${K.adj?' · สารช่วยผสมคิดตามลิตรน้ำในถัง ไม่คูณต่อไร่':''}${!K.adj&&(PER[F.per]||[])[2]?' · คิดตามน้ำในถัง: น้ำโดรนเข้มเท่าที่ใส่ ไม่คูณตัวคูณ (ต่อไร่ = อัตรา ÷ ลิตร × น้ำต่อไร่)':''}</div></div>
  <div id="pf-calc">${pfCalcHTML()}</div>
- <details class="fold" ${F.cap||F.pk||F.price||F.dens||F.osm||F.aip?'open':''}><summary><span>ขั้นสูง: เพดาน ค่าเกลือ${k==='bio'?' สารออกฤทธิ์':''} ขนาดบรรจุ ราคา</span></summary>
- <div class="grid g2">${K.cap?`<div class="field"><label>เพดานความเข้ม % (เว้นว่าง = ${fmt(pCap({...F,cap:''},false),1)}%)</label><input data-e="cap" inputmode="decimal" value="${esc(F.cap||'')}" placeholder="${fmt(pCap({...F,cap:''},false),1)}"></div>`:''}${!K.pest&&!K.adj?(()=>{const d=pOsmW({...F,osm:''}),c=osmChem(F);return `<div class="field"><label>ค่าเกลือต่อกรัม เทียบ 13-0-46 (เว้นว่าง = ${fmt(d,2)}${c?' จาก '+OSM_CHEM[c][2]:''})</label><input data-e="osm" inputmode="decimal" value="${esc(F.osm||'')}" placeholder="${fmt(d,2)}"></div>`})():''}${k==='bio'?`<div class="field"><label>สารออกฤทธิ์ % (ฮอร์โมน ใช้คิด มก./ล. ในน้ำพ่น)</label><input data-e="aip" inputmode="decimal" value="${esc(F.aip||'')}" placeholder="เช่น อโทนิค 1.8"></div>`:''}${F.unit==='cc'&&!K.pest&&!K.adj?`<div class="field"><label>น้ำหนัก กรัม/ซีซี (เว้นว่าง = ${fmt(PK[k].dens||1,2)})</label><input data-e="dens" inputmode="decimal" value="${esc(F.dens||'')}"></div>`:''}
+ <details class="fold" ${F.cap||F.pk||F.price||F.dens||F.osm||F.aip||F.cmax?'open':''}><summary><span>ขั้นสูง: เพดาน ค่าเกลือ${k==='bio'?' สารออกฤทธิ์':''} ขนาดบรรจุ ราคา</span></summary>
+ <div class="grid g2">${K.cap?`<div class="field"><label>เพดานความเข้ม % (เว้นว่าง = ${fmt(pCap({...F,cap:''},false),1)}%)</label><input data-e="cap" inputmode="decimal" value="${esc(F.cap||'')}" placeholder="${fmt(pCap({...F,cap:''},false),1)}"></div>`:''}${!K.pest&&!K.adj?(()=>{const d=pOsmW({...F,osm:''}),c=osmChem(F);return `<div class="field"><label>ค่าเกลือต่อกรัม เทียบ 13-0-46 (เว้นว่าง = ${fmt(d,2)}${c?' จาก '+OSM_CHEM[c][2]:''})</label><input data-e="osm" inputmode="decimal" value="${esc(F.osm||'')}" placeholder="${fmt(d,2)}"></div>`})():''}${k==='bio'?`<div class="field"><label>สารออกฤทธิ์ % (ฮอร์โมน ใช้คิด มก./ล. ในน้ำพ่น)</label><input data-e="aip" inputmode="decimal" value="${esc(F.aip||'')}" placeholder="เช่น อโทนิค 1.8"></div><div class="field"><label>ลดตามน้ำ: เข้มไม่เกิน มก./น้ำพ่น 1 ล. (เว้นว่าง = ไม่ลด)</label><input data-e="cmax" inputmode="decimal" value="${esc(F.cmax||'')}" placeholder="เช่น 45"></div>`:''}${F.unit==='cc'&&!K.pest&&!K.adj?`<div class="field"><label>น้ำหนัก กรัม/ซีซี (เว้นว่าง = ${fmt(PK[k].dens||1,2)})</label><input data-e="dens" inputmode="decimal" value="${esc(F.dens||'')}"></div>`:''}
  <div class="field"><label>ขนาดบรรจุ</label><div class="pf-rate"><input data-e="pk" inputmode="decimal" value="${esc(F.pk||'')}" placeholder="เช่น 1"><div class="seg">${(F.unit==='g'?[['g','กรัม'],['kg','กก.']]:[['cc','ซีซี'],['l','ลิตร']]).map(([u,l])=>`<button type="button" class="${(F.pkU||(F.unit==='g'?'kg':'l'))===u?'on':''}" data-act="pfSet" data-k="pkU" data-v="${u}">${l}</button>`).join('')}</div></div></div>
  <div class="field"><label>ราคาต่อขวด/ถุง (บาท)</label><input data-e="price" inputmode="decimal" value="${esc(F.price||'')}"></div></div></details>
  <div class="field"><label>หมายเหตุ (ร้านที่ซื้อ ข้อควรระวัง)</label><textarea data-e="note">${esc(F.note||'')}</textarea></div>`};
@@ -5340,7 +5361,8 @@ function tmSumHTML(X){X=X||tmCtx();const st=tmState(),n=S.products.length;if(!n)
  if(!st.items.length)return `<div class="tm-hint">👆 ถังยังว่าง — แตะชื่อยา/ปุ๋ยด้านบนเพื่อใส่ลงถัง ใส่ได้หลายตัว แล้ว <b>📊 ผลวิเคราะห์ถังผสม</b> (ค่าเกลือรวม ความเข้ากันได้ กลุ่มยา) จะขึ้นด้านล่าง${n>1?`<button type="button" class="btn primary" data-act="tmAll">ใส่ทั้ง ${n} รายการลงถัง</button>`:''}</div>`;
  const M=tmMix(X);if(!M.ok.length)return `<div class="tm-hint">ของในถังยังไม่มีอัตราข้างกล่อง — แตะ “แก้” ที่รายการด้านล่างแล้วใส่อัตรา ผลวิเคราะห์จะขึ้นทันที</div>`;
  const A=tmAnaStat(M,X,tmOrder(M,X));
- return `<button type="button" class="tm-jump ${A.st}" data-act="tmJump"><span>📊 ในถัง ${st.items.length} รายการ · ${A.stT}</span><small>${M.nut.length?`ค่าเกลือรวม ${pctf(M.saltPct)} (เพดาน ${capf(M.saltCap)}%${M.ocU?' ตั้งเอง':X.wf<0.999?` · อากาศ ×${fmt(X.wf,2)}`:''})`:'ไม่มีปุ๋ย'} — แตะดูผลวิเคราะห์ ↓</small></button>`}
+ const hi=M.saltCap?Math.min(100,M.saltPct/M.saltCap*100):0;
+ return `<button type="button" class="tm-jump ${A.st}" data-act="tmJump"><span class="tj-h"><b>${A.stT}</b><small>ในถัง ${st.items.length} รายการ · น้ำ ${fmt(X.w,1)} ล./ไร่ · ${fmt(X.w?X.tank/X.w:0,1)} ไร่/ถัง</small></span>${M.nut.length?`<span class="tj-s"><em>ค่าเกลือ</em><b>${pctf(M.saltPct)}</b><small>เพดาน ${capf(M.saltCap)}%${M.ocU?' ตั้งเอง':''}</small><i class="tj-b"><u style="width:${hi}%"></u></i></span>`:''}</button>`}
 /* แผงใหญ่ “ผลวิเคราะห์ถังผสม” */
 function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad,nWarn,over,sOver,labU,fac,cut,st,stT}=tmAnaStat(M,X,O);
  /* กลุ่มกลไกการออกฤทธิ์ของยา (IRAC แมลง · FRAC รา · HRAC หญ้า) */
@@ -5386,20 +5408,20 @@ function tmAnaHTML(M,X,O){if(!M.ok.length)return '';const N=tmNut(M,X),{C,D,nBad
  {const hi=A.filter(x=>x.r!=null&&x.x>3&&!x.mut);if(hi.length)R.push(`สัดส่วน ${hi.map(x=>`${EL_TH[x.a]} : ${EL_TH[x.b]}`).join(', ')} สูงกว่าที่พืชใช้ — ปกติของสูตรเน้นธาตุ (เช่น โพแทชสูงช่วงสร้างผล) แต่ถ้าพ่นสูตรนี้ซ้ำหลายรอบ ให้สลับรอบเสริม ${[...new Set(hi.map(x=>EL_TH[x.b]))].join(' ')}`)}
  R.push('ผสมครั้งแรกลองในขวดใส 1 ลิตร ตามลำดับเทลงถัง ตั้งทิ้ง 30 นาที — แยกชั้น เป็นก้อน ตกตะกอน หรือร้อน = แยกพ่น');
  const doaLine=D.n>1?`<li class="ok">✅ ตาม${DOA_SRC}: ตรวจ ${D.n} ตัว${D.okN?` · ผสมกันได้ ${D.okN} คู่`:''}${D.R.length?` · มีข้อสังเกต ${D.R.length} คู่ (ด้านบน)`:''}</li>`:'';
- return `<div class="card tm-ana lv-${st}" id="tm-ana">
- <div class="ta-h"><h2><span class="stp">5</span>ผลวิเคราะห์ถังผสม</h2><span class="ta-st ${st}">${stT}</span></div>
+ return `${aSecO({k:'tm5',n:5,t:'ผลวิเคราะห์ถังผสม',s:`ค่าเกลือ ${M.nut.length?pctf(M.saltPct)+' / เพดาน '+capf(M.saltCap)+'%':'ไม่มีปุ๋ย'}${cut.length?' · ลดอัตรา '+cut.length+' ตัว':''}`,r:stT,rc:st,open:st==='bad',id:'tm-ana',cls:'tm-ana lv-'+st})}
  <div class="tiny muted">น้ำ ${fmt(X.w,1)} ล./ไร่ · ถัง ${X.tank} ล. · ${fmt(X.w?X.tank/X.w:0,1)} ไร่/ถัง · ${M.ok.length} รายการ${X.wxc?` · ${esc(X.wxc.lab)} เพดาน ×${fmt(X.wf,2)}`:' · ยังไม่ระบุเวลาพ่น (เพดานมาตรฐาน)'}</div>
  ${tot}
- <h3>ความเข้มและค่าเกลือ</h3>
+ ${aSecO({k:'ta-conc',ic:'📊',t:'ความเข้มและค่าเกลือรายตัว',s:`${M.ok.length} รายการ`})}
  <table class="ta-t"><tr><th>รายการ</th><th class="n">% ในน้ำ</th><th class="n">ค่าเกลือ</th><th class="n">ใช้เพดาน</th></tr>${rows}${M.salts.length?`<tr class="ta-sum"><td>รวมค่าเกลือ</td><td></td><td class="n"><b class="salt">${pctf(M.saltPct)}</b></td><td class="n"><small>เพดาน ${capf(M.saltCap)}%</small></td></tr>`:''}</table>
  ${M.nut.length?'<details class="ta-how"><summary>อ่านตารางนี้อย่างไร</summary><div class="tiny muted">ใช้เพดาน = % ในน้ำ ÷ เพดานของตัวนั้น · ค่าเกลือ = แรงดันออสโมซิสต่อกรัมเทียบ 13-0-46 (แม่ปุ๋ยที่รู้สูตรเคมีคิดจากจำนวนไอออน ÷ มวลโมเลกุล เช่น 0-52-34 ×0.74 ดีเกลือ ×0.41 · ปุ๋ยผสมและปุ๋ยน้ำ ×1 · คีเลต ×0.4 · สารเสริมอินทรีย์ ×0.2) ทุกตัวรวมกันต้องไม่เกินเพดานค่าเกลือ เพราะหยดแห้งบนใบแล้วเข้มขึ้นพร้อมกัน · ธาตุเดียวกันจากหลายตัวบวกกัน · ต่างกลไกไม่บวกข้ามกัน</div></details>':''}
+ ${aSecC()}
  ${nk.length||N.miss.length?`<details class="ta-sec"><summary>ธาตุอาหารที่ได้ <small>${nk.slice(0,4).map(([e])=>NUT_LAB[e]+' '+fmt(N.T[e].g,N.T[e].g<1?2:1)).join(' · ')}${nk.length?' ก./ไร่':''}${nk.length>4?' · อีก '+(nk.length-4)+' ธาตุ':''}</small></summary>${nutH}${missH}</details>`:''}
  ${typeof nutNeedHTML==='function'?nutNeedHTML(M,X,N):''}
- <h3>ความเข้ากันได้</h3>
+ ${aSecO({k:'ta-cmp',ic:'🧫',t:'ความเข้ากันได้',s:nBad?`ห้ามผสม ${nBad} คู่`:nWarn?`ต้องระวัง ${nWarn} ข้อ`:'ไม่พบคู่ที่ห้ามผสม',open:!!(nBad||nWarn)})}
  <ul class="ta-l">${C.map(([lv,t])=>`<li class="${lv}">${LV_IC[lv]} ${esc(t).replace(/^(⛔|⚠️|ℹ️) /,'')}</li>`).join('')}${doaLine}${grpLine}${!C.length&&!doaLine&&!grpLine?'<li class="ok">✅ ไม่พบคู่ที่ห้ามผสมหรือตกตะกอน</li>':''}</ul>
  ${antH?`<details class="ta-sec"><summary>ธาตุที่ข่มกัน <small>ข้อมูลประกอบ${(()=>{const nb=A.filter(x=>x.r!=null&&(x.x>3||(x.x<1/3&&x.mut))).length;return nb?` · สัดส่วนสูงกว่าที่พืชใช้ ${nb} คู่`:` · ${A.length} ข้อสังเกต`})()}</small></summary>${antH}</details>`:''}
- <h3>คำแนะนำ</h3><ul class="ta-r">${R.map(t=>`<li>${t}</li>`).join('')}</ul>
- <details class="ta-sec ta-srcd"><summary>ที่มาของการคำนวณ</summary><div class="tiny muted ta-src">ที่มา: ค่าเกลือ = แรงดันออสโมซิสบวกกันทุกตัว (Neumann et al. 1981) ถ่วงตามมวลโมเลกุล (กฎ van 't Hoff) · ต่างกลไกไม่บวกข้ามกัน (หลัก concentration addition / independent action ในพิษวิทยาสารผสม) · ปุ๋ยเกลือทางใบ 1–2% ลดปริมาณน้ำได้แต่ห้ามเข้มจนใบไหม้ (Haifa) · การตกตะกอน: แคลเซียม/แมกนีเซียมกับซัลเฟต/ฟอสเฟต และโลหะซัลเฟตกับฟอสเฟต (Haifa, Purdue Extension) · ${DOA_SRC} · ธาตุข่มกัน: Mulder (1953), Fageria (2001) · สัดส่วนธาตุในพืช: Epstein (1972) · อากาศตอนพ่น: ผิวใบ 30→35°C ลดเพดาน ×1→×0.5 (UF/IFAS เลี่ยงพ่นเกิน 85°F · Manitoba/K-State ร้อน แห้ง แดดจัด ให้ผสมน้ำเท่าตัว) · Delta T 8→12 ×1→×0.5 (GRDC) · พืชขาดน้ำ ×0.8 (Haifa) · สภาพดีไม่เพิ่มเกินมาตรฐาน ใบเปียกปุ๋ยไหลรวมปลายใบ (Haifa, Yara, DPIRD)</div></details></div>`}
+ ${aSecC()}${aSecO({k:'ta-tip',ic:'💡',t:'คำแนะนำ',s:`${R.length} ข้อ`,open:true})}<ul class="ta-r">${R.map(t=>`<li>${t}</li>`).join('')}</ul>
+ ${aSecC()}<details class="ta-sec ta-srcd"><summary>ที่มาของการคำนวณ</summary><div class="tiny muted ta-src">ที่มา: ค่าเกลือ = แรงดันออสโมซิสบวกกันทุกตัว (Neumann et al. 1981) ถ่วงตามมวลโมเลกุล (กฎ van 't Hoff) · ต่างกลไกไม่บวกข้ามกัน (หลัก concentration addition / independent action ในพิษวิทยาสารผสม) · ปุ๋ยเกลือทางใบ 1–2% ลดปริมาณน้ำได้แต่ห้ามเข้มจนใบไหม้ (Haifa) · การตกตะกอน: แคลเซียม/แมกนีเซียมกับซัลเฟต/ฟอสเฟต และโลหะซัลเฟตกับฟอสเฟต (Haifa, Purdue Extension) · ${DOA_SRC} · ธาตุข่มกัน: Mulder (1953), Fageria (2001) · สัดส่วนธาตุในพืช: Epstein (1972) · อากาศตอนพ่น: ผิวใบ 30→35°C ลดเพดาน ×1→×0.5 (UF/IFAS เลี่ยงพ่นเกิน 85°F · Manitoba/K-State ร้อน แห้ง แดดจัด ให้ผสมน้ำเท่าตัว) · Delta T 8→12 ×1→×0.5 (GRDC) · พืชขาดน้ำ ×0.8 (Haifa) · สภาพดีไม่เพิ่มเกินมาตรฐาน ใบเปียกปุ๋ยไหลรวมปลายใบ (Haifa, Yara, DPIRD)</div></details>${aSecC()}`}
 /* ==== จบ: ผลวิเคราะห์ถังผสม ==== */
 /* ===== รายการสำเร็จรูป: ดวงตะวันเพชร (DTWP) =====
    ธาตุ: % ตามฉลาก — N P₂O₅ K₂O จากสูตร · CaO MgO เป็นออกไซด์ (nutEl = ฉลากเขียนเป็นธาตุ Ca/Mg แอปแปลงเป็นออกไซด์ให้) · S และจุลธาตุเป็นธาตุ
@@ -5412,7 +5434,7 @@ const PRE_BRANDS={
  yara:{n:'ยารา (เรือใบไวกิ้ง)',s:'ยารา',q:['ยารา','Yara','เรือใบไวกิ้ง','ไวกิ้ง','ยาราวีต้า','ยาราเทร่า'],g:{flake:'ยาราเทร่า ปุ๋ยเกล็ดละลายน้ำ',liq:'ยาราวีต้า ปุ๋ยน้ำทางใบ'},info:'% ธาตุจากหน้าสินค้าหรือเอกสารกำกับปุ๋ยของยาราประเทศไทย ถ้าไม่มีใช้ข้อความฉลากที่ร้านค้าในไทยลงไว้ (บอกไว้ในหมายเหตุแต่ละตัว) · ยาราวีต้าบอกอัตราเป็นซีซีต่อไร่ แอปคิดต่อไร่ ไม่คูณตามน้ำ · มีเฉพาะตัวที่พบขายในไทย — เทียบกับขวด/ถุงที่ซื้อจริงก่อนใช้'},
  rbk:{n:'เรือใบไข่มุก',s:'เรือใบไข่มุก',q:['เรือใบไข่มุก','เรือใบ','ไข่มุก'],g:{flake:'ปุ๋ยเกล็ดทางใบ'},info:'% ธาตุและอัตราจากข้อความฉลากที่ร้านค้าลงไว้ ยังไม่เห็นถุงจริงและไม่พบเว็บของบริษัท · สูตรที่ร้านไม่ลงอัตราจะเว้นช่องอัตราไว้ · เทียบกับถุงก่อนใช้ แก้ไขทีหลังได้'},
  cht:{n:'เจียไต๋',s:'เจียไต๋',q:['เจียไต๋','Chia Tai','อโทนิค','Atonik'],g:{bio:'สารควบคุมการเจริญเติบโตพืช'},info:'สารสำคัญตามฉลากขวด (ทะเบียนวัตถุอันตราย) · อัตราจากเว็บบริษัทเจียไต๋ · ไม่ใช่ธาตุอาหาร จึงไม่นับเข้าเปอร์เซ็นต์ธาตุ'},
- phm:{n:'ฮอร์โมนพืช (ร้านออนไลน์ Plant Hormones)',s:'ฮอร์โมนพืช',q:['ฮอร์โมนพืช','Plant Hormones','บราสซิโนไลด์','บราสซิโน','brassinolide','6-บีเอ','6-BA','6BA','เบนซิลอะดีนีน','benzyladenine','ไนโตรฟีโนเลต','nitrophenolate','ไคโตซาน','chitosan'],g:{bio:'ฮอร์โมนผงเข้มข้น'},info:'ชื่อสาร % ขนาด และราคา จากภาพโฆษณา — ไม่เห็นเลขทะเบียน (ฮอร์โมนพืชที่ขายในไทยต้องขึ้นทะเบียนกับกรมวิชาการเกษตร ดูเลขบนถุงก่อนใช้กับงานลูกค้า) · บราสซิโนไลด์ 6-บีเอ ไคโตซาน คิดต่อไร่ 1.25 ก./ไร่ (25 ก./20 ไร่) · ไนโตรฟีโนเลต 5 ก. ต่อน้ำในถัง 200 ล. · ค่าเกลือคิดจากสูตรเคมี · ราคาใส่ถุง 100 ก. — เทียบถุงจริงแล้วแก้ได้'},
+ phm:{n:'ฮอร์โมนพืช (ร้านออนไลน์ Plant Hormones)',s:'ฮอร์โมนพืช',q:['ฮอร์โมนพืช','Plant Hormones','บราสซิโนไลด์','บราสซิโน','brassinolide','6-บีเอ','6-BA','6BA','เบนซิลอะดีนีน','benzyladenine','ไนโตรฟีโนเลต','nitrophenolate','ไคโตซาน','chitosan'],g:{bio:'ฮอร์โมนผงเข้มข้น'},info:'ชื่อสาร % ขนาด และราคา จากภาพโฆษณา — ไม่เห็นเลขทะเบียน (ฮอร์โมนพืชที่ขายในไทยต้องขึ้นทะเบียนกับกรมวิชาการเกษตร ดูเลขบนถุงก่อนใช้กับงานลูกค้า) · บราสซิโนไลด์ 6-บีเอ ไคโตซาน คิดต่อไร่ 1.25 ก./ไร่ (25 ก./20 ไร่) โดย 6-บีเอ ลดตามน้ำ เข้มไม่เกิน 45 มก./ล. · ไนโตรฟีโนเลต 5 ก. ต่อน้ำในถัง 200 ล. · ค่าเกลือคิดจากสูตรเคมี · ราคาใส่ถุง 100 ก. — เทียบถุงจริงแล้วแก้ได้'},
  geny:{n:'เจนวาย (GEN-Y)',s:'เจนวาย',q:['เจนวาย','GEN-Y','GENY','Gen Y','ซูป้ามิกซ์','ซุปเปอร์มิกซ์','ซูเปอร์มิกซ์','Super Mix'],g:{chel:'ธาตุอาหารรวม EDTA'},info:'ธาตุและอัตราจากภาพกล่อง/ถุง · ภาพไม่บอกราคา'},
  tkw:{n:'ทองกวาว',s:'ทองกวาว',q:['ทองกวาว','ไกลซีนบีเทน','ไกลซีน บีเทน','บีเทน','glycine betaine','betaine'],g:{bio:'สารช่วยทนแล้ง'},info:'ชื่อ อัตรา ขนาด และราคา จากหน้าร้านออนไลน์ · ฉลากในภาพเห็นไม่ครบ เทียบกับแกลลอนก่อนใช้'},
  icp:{n:'ไอซีพี ลัดดา (ICP Ladda)',s:'ไอซีพี ลัดดา',q:['ไอซีพี','ลัดดา','ICP Ladda','เทอราโน','Terano'],g:{pest:'ยาป้องกันกำจัดโรคพืช'},info:'สารสำคัญจากขวด อัตรา ขนาด และราคา จากหน้าร้านออนไลน์ · ยึดฉลากข้างขวดก่อนเสมอ'}};
@@ -5492,7 +5514,7 @@ const PRESET_DTWP=[
     aip = % สารออกฤทธิ์ (คิด มก./ล. ในน้ำพ่น) · cap = เพดานความเข้ม % ผลิตภัณฑ์ในน้ำโดรน · prep = วิธีเตรียมก่อนเทลงถัง (ขึ้นในลำดับเท)
     ค่าเกลือ (osm) = (อนุภาค ÷ มวลโมเลกุล) ÷ (2 ÷ 101.10) ต่อกรัม เทียบ KNO₃ */
  {b:'phm',g:'bio',key:'phm-brass',name:'บราสซิโนไลด์ 0.2% SP',kind:'bio',bio:'horm',form:'SP',osm:'0.5',aip:'0.2',ai:'บราสซิโนไลด์ 0.2% (ผง 1 ก. มีสาร 2 มก.)',r1:'1.25',r2:'1.25',per:'rai',rv:'134',unit:'g',pk:'100',pkU:'g',price:'690',prep:'ละลายผงในน้ำเล็กน้อยให้ใสก่อน',note:'ภาพโฆษณา: บราสซิโนไลด์ 0.2% SP กลุ่มบำรุง/กระตุ้นพืช ฟื้นต้นหลังเครียด · 100 ก. 690 บ. · 500 ก. 2,190 บ. · 1 กก. 3,990 บ. · ไม่เห็นเลขทะเบียน และไม่บอกว่าเป็นบราสซิโนสเตียรอยด์ตัวไหน (24-อีพิ 28-โฮโม หรือตัวธรรมชาติ แรงไม่เท่ากัน) · อัตรา 1.25 ก./ไร่ (25 ก./20 ไร่) คิดต่อไร่ ร้านผู้ผลิตยืนยัน ธ.ค. 2569 = เท่ากับ 5 ก./200 ล. ของถังสะพายที่ใช้น้ำ 50 ล./ไร่ · สารในน้ำโดรน: 10 ล./ไร่ = 0.25 มก./ล. · 20 ล./ไร่ = 0.125 มก./ล. · หลังถุง: 2–10 ก./น้ำ 200 ล. ตามพืชและระยะ (สูงสุด = 0.1 มก./ล.) ไม่มียางพารา · บราสซิโนเข้มเกินไปกลับกดการเจริญได้ ใช้น้ำมากขึ้นช่วยให้เจือจางลง · ค่าเกลือ ×0.5: ตัวสาร 0.2% แทบไม่มีผล อีก 99.8% เป็นตัวเติมที่ไม่รู้ชนิด (แล็กโทส ×0.14 · กลูโคส ×0.28 · ยูเรีย ×0.84 · แอมโมเนียมซัลเฟต ×1.15) จึงใช้ค่ากลาง — ถ้าถุงบอกตัวเติม แก้ได้ · ไม่มีธาตุอาหาร · น้ำผสม pH ต่ำกว่า 4 หรือสูงกว่า 9 สารสลายง่าย'},
- {b:'phm',g:'bio',key:'phm-6ba',name:'6-บีเอ 99%',kind:'bio',bio:'horm',form:'SL',osm:'0.22',aip:'99',ai:'6-เบนซิลอะดีนีน 99% (ไซโตไคนิน)',r1:'1.25',r2:'1.25',per:'rai',rv:'134',unit:'g',pk:'100',pkU:'g',price:'690',prep:'ทำหัวเชื้อให้ใสก่อน น้ำเปล่าละลายไม่หมด (วิธีอยู่ในหมายเหตุสินค้า)',note:'ภาพโฆษณา: 6-บีเอ 99% (6-เบนซิลอะดีนีน) กลุ่มไซโตไคนิน กระตุ้นแตกยอด แตกใบ · 100 ก. 690 บ. · 500 ก. 2,190 บ. · 1 กก. 3,990 บ. · ไม่เห็นเลขทะเบียน · อัตรา 1.25 ก./ไร่ (25 ก./20 ไร่) คิดต่อไร่ ร้านผู้ผลิตยืนยัน ธ.ค. 2569 = เท่ากับ 5 ก./200 ล. ของถังสะพายที่ใช้น้ำ 50 ล./ไร่ · สารในน้ำโดรน: 10 ล./ไร่ = 124 มก./ล. · 20 ล./ไร่ = 62 มก./ล. · 25 ล./ไร่ = 50 มก./ล. · หลังถุง: 5–30 ก./น้ำ 1,000 ล. ตามพืช (หัวเชื้อ 1 ซีซี/ลิตร = 30–45 มก./ล.) ไม่มียางพารา · ภาพเขียนว่าละลายง่าย แต่ 6-บีเอ ละลายน้ำได้แค่ 64.5 มก./ล. ที่ 20°C (ฐานข้อมูล PPDB) — ลองผง 0.1 ก. ในน้ำ 100 ซีซี ถ้าใสหมดแปลว่าเป็นรูปเกลือ ใช้น้ำได้เลย · ถ้ายังขุ่น/มีผงก้น ต้องทำหัวเชื้อ เลือกวิธีเดียว ห้ามเอาสองวิธีมารวมกัน — ก) กรดเกลือเจือจาง 0.1 โมล/ล. (กรดเกลือ 35% 1 ซีซี + น้ำ 110 ซีซี) ราว 100–200 ซีซี ต่อผง 1 ก. คนจนใส แล้วเทลงถังที่มีน้ำ — ใส่ถุงมือ แว่นตา เทกรดลงน้ำเสมอ · ข) ตามหลังถุง: ผง 30–45 ก. + โซดาไฟ 50% 100 ซีซี คน 5–10 นาที เติมน้ำกลั่นครบ 1 ล. พัก 12–24 ชม. — โซดาไฟกัดผิวหนังและตา และดัน pH ในถังขึ้น ฟอสเฟตกับแคลเซียม/แมกนีเซียมตกตะกอนง่ายขึ้น บราสซิโนสลายเมื่อ pH เกิน 9 ให้เจือจางหัวเชื้อก่อน รินช้า ๆ ตอนกวน แล้ววัด pH · น้ำต่ำกว่า 19.5 ล./ไร่ เกินที่ละลายได้ แอปเตือนแต่ไม่ลดอัตราให้ · ค่าเกลือ ×0.22 (1 อนุภาค ÷ 225.25 ก./โมล เทียบ KNO₃) · สูตรเคมี C₁₂H₁₁N₅ มี N 31% แต่ใช้แค่ 1.25 ก./ไร่ และพืชไม่ได้ใช้เป็นปุ๋ย แอปไม่นับเป็นธาตุ · ไม้ผลช่วงติดผลอ่อน: ไซโตไคนินเข้มสูงใช้ปลิดผลแอปเปิล ลองแปลงเล็กก่อน · ยางพาราช่วงก่อนผลัดใบ (ต.ค.–ม.ค.) ไม่แนะนำ: ไซโตไคนินชะลอใบแก่ อาจผลัดใบไม่พร้อมกัน'},
+ {b:'phm',g:'bio',key:'phm-6ba',name:'6-บีเอ 99%',kind:'bio',bio:'horm',form:'SL',osm:'0.22',aip:'99',ai:'6-เบนซิลอะดีนีน 99% (ไซโตไคนิน)',r1:'1.25',r2:'1.25',per:'rai',rv:'134',cmax:'45',unit:'g',pk:'100',pkU:'g',price:'690',prep:'ทำหัวเชื้อให้ใสก่อน น้ำเปล่าละลายไม่หมด (วิธีอยู่ในหมายเหตุสินค้า)',note:'ภาพโฆษณา: 6-บีเอ 99% (6-เบนซิลอะดีนีน) กลุ่มไซโตไคนิน กระตุ้นแตกยอด แตกใบ · 100 ก. 690 บ. · 500 ก. 2,190 บ. · 1 กก. 3,990 บ. · ไม่เห็นเลขทะเบียน · อัตรา 1.25 ก./ไร่ (25 ก./20 ไร่) คิดต่อไร่ ร้านผู้ผลิตยืนยัน ธ.ค. 2569 = เท่ากับ 5 ก./200 ล. ของถังสะพายที่ใช้น้ำ 50 ล./ไร่ · 1.25 ก. เป็นค่าสูงสุด แอปลดตามน้ำต่อไร่ให้เข้มไม่เกิน 45 มก./ล. (ค่าสูงสุดบนถุง): น้ำ 10 ล./ไร่ = 0.45 ก./ไร่ · 15 ล. = 0.68 · 20 ล. = 0.9 · 28 ล. ขึ้นไป = 1.25 ก. · หลังถุง: 5–30 ก./น้ำ 1,000 ล. ตามพืช (หัวเชื้อ 1 ซีซี/ลิตร = 30–45 มก./ล.) ไม่มียางพารา · ภาพเขียนว่าละลายง่าย แต่ 6-บีเอ ละลายน้ำได้แค่ 64.5 มก./ล. ที่ 20°C (ฐานข้อมูล PPDB) — ลองผง 0.1 ก. ในน้ำ 100 ซีซี ถ้าใสหมดแปลว่าเป็นรูปเกลือ ใช้น้ำได้เลย · ถ้ายังขุ่น/มีผงก้น ต้องทำหัวเชื้อ เลือกวิธีเดียว ห้ามเอาสองวิธีมารวมกัน — ก) กรดเกลือเจือจาง 0.1 โมล/ล. (กรดเกลือ 35% 1 ซีซี + น้ำ 110 ซีซี) ราว 100–200 ซีซี ต่อผง 1 ก. คนจนใส แล้วเทลงถังที่มีน้ำ — ใส่ถุงมือ แว่นตา เทกรดลงน้ำเสมอ · ข) ตามหลังถุง: ผง 30–45 ก. + โซดาไฟ 50% 100 ซีซี คน 5–10 นาที เติมน้ำกลั่นครบ 1 ล. พัก 12–24 ชม. — โซดาไฟกัดผิวหนังและตา และดัน pH ในถังขึ้น ฟอสเฟตกับแคลเซียม/แมกนีเซียมตกตะกอนง่ายขึ้น บราสซิโนสลายเมื่อ pH เกิน 9 ให้เจือจางหัวเชื้อก่อน รินช้า ๆ ตอนกวน แล้ววัด pH · 45 มก./ล. ต่ำกว่าขีดละลาย เผื่อน้ำเย็นที่ละลายได้น้อยลง ถ้าตั้งปริมาณเองจนเกินขีดละลาย แอปจะเตือน · ค่าเกลือ ×0.22 (1 อนุภาค ÷ 225.25 ก./โมล เทียบ KNO₃) · สูตรเคมี C₁₂H₁₁N₅ มี N 31% แต่ใช้แค่ 1.25 ก./ไร่ และพืชไม่ได้ใช้เป็นปุ๋ย แอปไม่นับเป็นธาตุ · ไม้ผลช่วงติดผลอ่อน: ไซโตไคนินเข้มสูงใช้ปลิดผลแอปเปิล ลองแปลงเล็กก่อน · ยางพาราช่วงก่อนผลัดใบ (ต.ค.–ม.ค.) ไม่แนะนำ: ไซโตไคนินชะลอใบแก่ อาจผลัดใบไม่พร้อมกัน'},
  {b:'phm',g:'bio',key:'phm-nitro',name:'ไนโตรฟีโนเลต แดง 98%',kind:'bio',bio:'horm',form:'SP',osm:'0.6',aip:'98',cap:'0.036',ai:'โซเดียมไนโตรฟีโนเลต 98%',r1:'5',r2:'5',per:'d200',unit:'g',pk:'100',pkU:'g',price:'290',prep:'ละลายผงในน้ำเล็กน้อยก่อน (หรือใช้น้ำยาแม่ 10 ก./ลิตร)',note:'ภาพโฆษณา: ไนโตรฟีโนเลต แดง (Nitrophenolate 98%) ฮอร์โมนกระตุ้นการเจริญเติบโต · 100 ก. 290 บ. · 500 ก. 590 บ. · 1 กก. 1,099 บ. · ภาพไม่บอกอัตรา ไม่เห็นเลขทะเบียน และไม่บอกว่าเป็นไนโตรฟีโนเลตตัวไหน (ออร์โท พารา 5-ไนโตรไกวอะโคเลต หรือสามตัวผสมแบบอโทนิค) · สารกลุ่มเดียวกับอโทนิค (1.8%) แต่เข้มกว่า ~54 เท่า · อัตราที่ใช้จริง 5 ก./น้ำในถัง 200 ล. คิดตามน้ำ ไม่คูณต่อไร่ = สาร 24.5 มก./ล. · น้ำโดรน 10 ล./ไร่ ใช้ 0.25 ก./ไร่ · ถังผสม 100 ล. ใส่ 2.5 ก. — ถ้าชั่งละเอียดไม่ได้ ละลายผง 10 ก. ในน้ำ 1 ลิตรเป็นน้ำยาแม่ (1 ซีซี = ผง 10 มก.) แล้วตวงเป็นซีซี = กรัมที่แอปบอก × 100 (ถังผสม 100 ล. = 250 ซีซี) · ค่าเกลือ ×0.6 (เกลือโซเดียม 2 อนุภาค ÷ 161–191 ก./โมล = ×0.52–0.62 เทียบ KNO₃) แต่ใช้น้อยมาก · เพดาน 0.036% = สารออกฤทธิ์เท่าเพดานของอโทนิคในแอป (360 มก./ล.) · ไม่มีธาตุอาหาร (N ในหมู่ไนโตรพืชไม่ได้ใช้เป็นปุ๋ย) · บทความจีนเตือน: ผสมกับสารทองแดงแล้วจับกันเป็นตะกอน'},
  {b:'phm',g:'bio',key:'phm-chito',name:'ไคโตซาน โอลิโกแซคคาไรด์ 80%',kind:'bio',bio:'elic',form:'SP',osm:'0.1',aip:'80',cap:'0.05',ai:'ไคโตซานโอลิโกแซคคาไรด์ 80% (COS — สารกระตุ้นภูมิคุ้มกันพืช ไม่ใช่ยาฆ่าเชื้อ)',r1:'1.25',r2:'1.25',per:'rai',rv:'134',unit:'g',pk:'100',pkU:'g',price:'690',prep:'ละลายผงในน้ำสะอาด 1–2 ล. ให้ใสก่อน แล้วเทผ่านตะแกรงลงถัง',note:'ภาพโฆษณา: ไคโตซาน โอลิโกแซคคาไรด์ 80% กลุ่มบำรุง/กระตุ้นพืช · 100 ก. 690 บ. · 500 ก. 1,890 บ. · 1 กก. 3,690 บ. · ไม่เห็นเลขทะเบียน · อัตรา 1.25 ก./ไร่ (25 ก./20 ไร่) คิดต่อไร่ ร้านผู้ผลิตยืนยัน ธ.ค. 2569 = เท่ากับ 5 ก./200 ล. ของถังสะพายที่ใช้น้ำ 50 ล./ไร่ · สาร COS ในน้ำโดรน: 10 ล./ไร่ = 100 มก./ล. · 20 ล./ไร่ = 50 มก./ล. · มันไม่ฆ่าเชื้อ มันไปปลุกภูมิคุ้มกันของต้นพืชเอง ต้องใช้เวลา 3–5 วันกว่าพืชจะตั้งการ์ด จึงควรพ่นล่วงหน้า ไม่ใช่พ่นตอนโรคระบาดแล้ว · ยางพารา: งานวิจัยพ่นไคโตซาน 0.2% ทางใบลดความรุนแรงของโรคจากไฟทอปธอราได้ราว 2 เท่า โดยไปชักนำ ABA และยีนป้องกัน แต่ 0.2% คือ 2 ก./ลิตร ส่วนอัตรานี้ที่น้ำ 10 ล./ไร่ ได้ 0.125 ก./ลิตร ต่ำกว่า 16 เท่า — ตัวโอลิโกแซคคาไรด์ออกฤทธิ์ที่ความเข้มต่ำกว่าไคโตซานปกติมาก แต่ยังไม่มีงานกับยางที่อัตรานี้ ลองแปลงเล็กก่อน · ใช้ร่วมกับยาเชื้อราได้ดี มีงานวิจัยไคโตซาน + ไดฟีโนโคนาโซลอัตราต่ำ คุมโรคใบจุดได้ดีกว่าใช้ยาอย่างเดียว ช่วยลดอัตรายาลงได้ · ไม่มีกลุ่ม FRAC จึงไม่นับเป็นการสลับกลุ่มกันดื้อยา แต่การลดอัตรายาลงได้ช่วยลดแรงกดดันเชื้อ · ระวังสูตร EC/EW: ไคโตซานเป็นพอลิเมอร์ประจุบวก เจอสารลดแรงตึงผิวประจุลบใน EC แล้วจับกลุ่มเป็นตะกอนหรือครีมลอยหน้า และช่วงที่ใส่น้อยจะจับกลุ่มแรงกว่าใส่มาก — ลองในขวดก่อนทุกครั้ง · ค่าเกลือ ×0.1 เป็นค่าประมาณเผื่อไว้ (โมเลกุลใหญ่ ไม่แตกตัว) ที่อัตรานี้แทบไม่มีผลต่อเพดานเกลือ · เพดาน 0.05% (500 มก./ล.) กันความหนืด ไม่ใช่กันไหม้'},
  /* ---- ทองกวาว ไกลซีนบีเทน · ไอซีพี ลัดดา เทอราโน (v134) ----
@@ -5509,7 +5531,7 @@ const PRESET_DTWP=[
 function preSum(x){const nu=x.nut||{},a=[];if(x.npk)a.push(x.npk);if(x.ai)a.push(x.ai);
  Object.entries(nu).forEach(([e,v])=>{const lab=x.nutEl&&e==='CaO'?'Ca':x.nutEl&&e==='MgO'?'Mg':(NUT_LAB[e]||e);if(!(x.npk&&['N','P2O5','K2O'].includes(e)))a.push(lab+' '+v)});
  const u=x.unit==='cc'?'ซีซี':'ก.',P=PER[x.per||'w20']||PER.w20,per=P[1]?(P[2]?'น้ำโดรน ':'น้ำ ')+P[1]+' ล.':'ไร่';
- return [a.join(' · '),x.r1?`${x.r1}${x.r2&&x.r2!==x.r1?'–'+x.r2:''} ${u}/${per}`:'ยังไม่มีอัตรา'].filter(Boolean).join(' · ')}
+ return [a.join(' · '),x.r1?`${x.r1}${x.r2&&x.r2!==x.r1?'–'+x.r2:''} ${u}/${per}${x.cmax?' (ลดตามน้ำ)':''}`:'ยังไม่มีอัตรา'].filter(Boolean).join(' · ')}
 /* แก้ค่าชุดดวงตะวันเพชรที่เคยผิด/ยังว่าง ในสินค้าที่ผู้ใช้เพิ่มไว้แล้ว — ทับเฉพาะเมื่อยังเป็นค่าเดิมของชุด */
 const PRE_FIX=[{k:'znedta',if:p=>String(p.r1)==='20'&&String(p.r2||'20')==='20',set:{r1:'5',r2:'10'}},
  {k:'feedta',if:p=>!num(p.r1),set:{r1:'3',r2:'5'}},{k:'feeddha',if:p=>!num(p.r1),set:{r1:'3',r2:'5'}},
@@ -5545,7 +5567,7 @@ function preFixRun(){if(_preFixed||!S.products||!S.products.length)return;_preFi
  S.products.filter(p=>/^dtwp:/.test(p.pre||'')).forEach(p=>{const x=PRESET_DTWP.find(y=>'dtwp:'+y.key===p.pre);if(!x||!x.note||p.note===x.note)return;if(!p.note||PRE_NOTE_OLD.includes(p.note)||/ยังไม่พบอัตราบนฉลาก|ตามหน้าสินค้าดวงตะวันเพชร|ตามแมงกานีส EDTA 13%|ตามคอปเปอร์ EDTA 14–15% ในตลาด \(เวสโก้\/ดิสโซลวีน E-CU-15\)|เว็บบริษัท: 3–5 ก.\/น้ำ 20 ล.|กล่อง: 5–10 ก.\/น้ำ 20 ล. พ่นทุก|ตามปุ๋ยเกล็ด 18-18-18 ในตลาด/.test(p.note)){p.note=x.note;try{save('products',p)}catch(e){}}});
  if(done.length)setTimeout(()=>toast(`เติมอัตราจากข้อมูลบริษัท/ตลาด (เฉพาะตัวที่ยังว่างหรือยังเป็นค่าเดิมของแอป): ${done.join(', ')}`),300)}
 function preDoc(x,id){const K=PK[x.kind];const p={id:id||uid(),name:x.name,cat:K.cat,kind:x.kind,per:x.per||'w20',unit:x.unit||K.u,note:x.note||'',pre:'dtwp:'+x.key};
- ['npk','el','chel','bio','adj','nutEl','r1','r2','chem','form','dens','osm','aip','cap','prep','pk','pkU','price','rv'].forEach(k=>{if(x[k]!=null)p[k]=x[k]});if(x.nut)p.nut={...x.nut};
+ ['npk','el','chel','bio','adj','nutEl','r1','r2','chem','form','dens','osm','aip','cap','prep','pk','pkU','price','rv','cmax'].forEach(k=>{if(x[k]!=null)p[k]=x[k]});if(x.nut)p.nut={...x.nut};
  if(x.acts){p.acts=x.acts.slice();p.activeId=x.acts[0];const A=pActC(p);p.g=gJoin(A);p.active=A.map(c=>c.th).join(' + ')}return p}
 /* เติมฟอร์มสินค้าจากรายการสำเร็จรูป (คง id และสถานะฟอร์ม) */
 function preFill(x){if(!F)return;Object.keys(F).forEach(k=>{if(!k.startsWith('_')&&k!=='id')delete F[k]});Object.assign(F,preDoc(x,F.id));F._uT=1}
@@ -5826,7 +5848,8 @@ function tmRecapHTML(M,X){if(!M.ok.length)return '';const N=tmNut(M,X),k=o=>pkOf
  if(Th&&Th.g&&Th.L.length){const nY=Th.L.filter(x=>x.cov!=='no').length;
   cov=`<section class="rc-cov"><div class="rc-h"><i aria-hidden="true">📋</i><b>${esc(X.cropN)} ช่วง${esc(Th.stN)}</b><span>ครอบคลุม ${nY}/${Th.L.length}</span></div><div class="rc-cs">${Th.L.map(x=>`<span class="rc-c ${x.cov}" title="${esc((x.by?'ในถัง: '+pNm(x.by.p)+' · ':'')+(x.t.note||''))}"><i aria-hidden="true">${x.cov==='yes'?'✓':x.cov==='grp'?'≈':'○'}</i>${esc(x.t.n)}${x.now?'<em>ช่วงนี้</em>':''}</span>`).join('')}</div><div class="rc-key">✓ ยาในถังอยู่ในรายการแนะนำ · ≈ กลุ่มกลไกเดียวกับยาที่แนะนำ · ○ ถังนี้ยังไม่ครอบคลุม · <em>ช่วงนี้</em> = มักระบาดในเดือนนี้</div></section>`}
  else if(Th&&!Th.g)cov=`<div class="rc-key rc-cov0">เลือกระยะพืชในแท็บ ✈️ ตั้งค่าบิน แล้วแอปจะเทียบกับศัตรูพืชที่พบบ่อยในระยะนั้น</div>`;
- return `<div class="card tm-rc" id="tm-rc"><div class="pane-h"><h2><span class="stp">3</span>ถังนี้ทำอะไร</h2><span>ทวนให้ตรงกับที่ต้องการก่อนผสม</span></div>${H}${cov}</div>`}
+ const sum3=[fert.length+bio.length?`บำรุง ${fert.length+bio.length}`:'',M.ok.filter(o=>o.K.pest).length?`ยา ${M.ok.filter(o=>o.K.pest).length}`:'',adj.length?`สารช่วย ${adj.length}`:''].filter(Boolean).join(' · ');
+ return aSec({k:'tm3',n:3,t:'ถังนี้ทำอะไร',s:sum3||'ทวนก่อนผสม',id:'tm-rc',cls:'tm-rc',b:H+cov})}
 /* ---------- ลำดับความสำคัญของธาตุตามพืชและระยะ (v82) ----------
    3 = ต้องการมาก · 2 = รอง · 1 = เสริม · 0 = ไม่ควรเน้นช่วงนี้
    หลักการ: ระยะเติบโตทางใบใช้ N มาก · ตั้งตัว/ราก ใช้ P · ช่อดอก-ผสมเกสร-ติดผล ใช้ Ca B · ขยายผล-สะสมแป้ง/น้ำตาล ใช้ K
@@ -6018,7 +6041,7 @@ function pPriLine(o,PR){const E=pLabelEls(o.p);
  if(!PR||o.pri==null){return E.length?`<div class="tiny tm-pri"><span class="pe-l">${E.map(([l,v])=>`<span class="pe">${l} ${pctTxt(v)}</span>`).join('')}</span></div>`:''}
  const t=priTier(o.pri),W=PR.W;
  const els=E.length?E.map(([l,v,k])=>{const w=k!=null?W[k]:1;return `<span class="pe w${w}">${l} ${pctTxt(v)}${w>=2?` <i>${w===3?'หลัก':'รอง'}</i>`:w===0?' <i>ไม่เน้น</i>':''}</span>`}).join(''):'<span class="muted">สารเสริม ไม่ใช่ธาตุอาหาร</span>';
- return `<div class="tiny tm-pri t${t}"><b>${['ไม่เน้น','เสริม','รอง','สำคัญมาก'][t]}</b> ช่วง${esc(PR.stN)}<span class="pe-l">${els}</span></div>`}
+ return `<div class="tiny tm-pri t${t}"><b title="ช่วง${esc(PR.stN)}">${['ไม่เน้น','เสริม','รอง','สำคัญมาก'][t]}</b><span class="pe-l">${els}</span></div>`}
 /* กล่อง “ธาตุที่พืชต้องการช่วงนี้” ในผลวิเคราะห์ */
 function nutNeedHTML(M,X,N){const PR=M.PR;if(!PR)return '';const by=l=>NP_K.filter(k=>PR.W[k]===l);
  const has=k=>{const e=NP_INV[k];return N&&N.T[e]&&N.T[e].g>0?N.T[e].g:0};
@@ -9113,7 +9136,7 @@ function sprayPanels(f,md,wx){const env=envOf(wx),tgt=f.tgt||defTgt(f.svc);const
  const bio=bioOf({crop:f.crop,stg:f.stg,env,d:f.d,tgt,mob:f.mob||(md.T&&md.T.mob),srcs:f.fsrc,hasAdj:forms.includes('ADJ')});
  const b=sprayBenefit(md,{mix,burn,water:f.water||'tap',bio});const tips=advTips(f,wx,b,bio,md);
  const H=sprayHazards(md,{tgt,flower:FLOWER_G.includes(f.stg),burn,mix,w:f.w,speedHi:f.v>((FLY[f.crop]||FLY.other).v[1]+0.4)});
- return {eff:benefitBox(b,null,tips)+bioBox(bio,{crop:f.crop,stgN:stageNameG(f.crop,f.stg),d:f.d,wind:f.wind})+denBox(md,f.w,f.d)+burnBox(burn)+formAdviceHTML(env,f.crop,f.stg)+hazBox(H),mix:mixPanelHTML({mix,forms,water:f.water||'tap',pick:true,open:true,crop:f.crop,stg:f.stg,tgt,w:f.w,d:f.d,ctx:{crop:f.crop,svc:f.svc,can:f.can,stg:f.stg,tgt:f.tgt,mob:f.mob,fix:flyFix(f)}})}}
+ return {eff:benefitBox(b,null,tips)+denBox(md,f.w,f.d)+aSec({k:'ef-bio',ic:'🔬',t:'ชีววิทยาใบและการดูดซึม',s:'ผิวใบ ธาตุที่ระยะนี้ต้องการ และเวลาที่ซึมได้',b:bioBox(bio,{crop:f.crop,stgN:stageNameG(f.crop,f.stg),d:f.d,wind:f.wind})})+aSec({k:'ef-risk',ic:'🔥',t:'ความเสี่ยงใบไหม้ สูตรสาร และผลข้างเคียง',s:burn?`โอกาสใบไหม้ ${burn.lv[1]} (${burn.s}/100)`:'ยังไม่ได้กรอกอากาศ',rc:burn&&burn.lv[0],open:!!(burn&&burn.s>=50),b:burnBox(burn)+formAdviceHTML(env,f.crop,f.stg)+hazBox(H)}),mix:mixPanelHTML({mix,forms,water:f.water||'tap',pick:true,open:true,crop:f.crop,stg:f.stg,tgt,w:f.w,d:f.d,ctx:{crop:f.crop,svc:f.svc,can:f.can,stg:f.stg,tgt:f.tgt,mob:f.mob,fix:flyFix(f)}})}}
 /* ---------- งานบริการ: ใช้สารจริงในฟอร์ม ---------- */
 function jobSprayPanels(F,mj,a,wx,wv){const cond=wx.cond||[],JW=jobWx(F),env=envOf(JW);const cr=FLY[F.crop]?F.crop:'other',stg=stageGroup(cr,F.stage);
  const lines=(F.chems||[]).filter(l=>l.activeId||l.product||l.active);const items=lines.map(l=>({form:lineForm(l),name:(lineChem(l)?.th||l.active||l.product||'').slice(0,40),rate:l.rate,unit:l.unit,cat:l.cat,g:lineChem(l)?.g||l.g,activeId:l.activeId||'',active:l.active||''}));
@@ -9476,6 +9499,77 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .bio-el{display:inline-flex;flex-direction:column;align-items:center;margin:2px 4px 2px 0;padding:2px 8px;border-radius:8px;font-weight:700;font-size:14px;background:#fff;border:1px solid #CBD5E1;line-height:1.15}
 .bio-tw{overflow-x:auto;margin:6px -4px}.bio-t{min-width:440px;font-size:12px}.bio-t td{vertical-align:top}
 .bio-el small{font-weight:400;font-size:10px;color:#64748B}.bio-el.mob-h{border-color:#34D399}.bio-el.mob-m{border-color:#FBBF24}.bio-el.mob-l{border-color:#F87171}
+
+/* ================= v136: หน้าคำแนะนำการพ่น — หัวข้อพับได้ อ่านง่าย ================= */
+.asec{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);margin:0 0 12px;overflow:hidden}
+.asec>summary{list-style:none;cursor:pointer;padding:14px 16px;display:block}
+.asec>summary::-webkit-details-marker{display:none}
+.asec>summary:focus-visible{outline:3px solid rgba(43,120,182,.55);outline-offset:-3px}
+.asec-h{display:flex;align-items:center;gap:11px;min-width:0}
+.asec-n,.asec-i{flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--brand-l,#E7F6EC);color:var(--brand-d,#15803D);font:700 14px/1 var(--fd);font-style:normal}
+.asec-i{background:var(--soft);font-size:15px}
+.asec-t{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+.asec-t b{font:700 16.5px/1.3 var(--fd);color:var(--ink)}
+.asec-t small{font-size:13px;line-height:1.4;color:var(--muted);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.asec-r{flex:0 0 auto;font-style:normal;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--muted);max-width:42%;text-align:center;line-height:1.35}
+.asec-r.ok{background:#E7F6EC;color:#15803D}.asec-r.warn{background:#FFF7E6;color:#92400E}.asec-r.bad{background:#FEF0EF;color:#9F2919}
+.asec>summary::after{content:'';display:block;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-19px 2px 0 auto;transition:transform .2s}
+.asec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.asec[open]>summary{padding-bottom:4px}
+.asec-b{padding:6px 16px 16px}
+.asec .asec{box-shadow:none;border-radius:14px;margin:10px 0 0;background:#FBFCFB}
+.asec .asec>summary{padding:11px 13px}.asec .asec .asec-b{padding:2px 13px 13px}
+.asec .asec .asec-t b{font-size:15px}
+.asec>.asec-b>h3:first-child{margin-top:0}
+.apane>.asec{margin-bottom:12px}
+/* การ์ดเดิมที่กลายเป็นหัวข้อ: ไม่ต้องมีกรอบซ้อน */
+.asec.tm-ana{border-width:2px}
+.asec.tm-rc .rc-l:last-child{margin-bottom:0}
+.cardx{background:transparent;border:0;padding:0}
+.cardx h2{font-size:16px;margin:0 0 8px}
+/* แถบสรุปถัง */
+.tm-jump{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;background:#fff;cursor:pointer;color:var(--ink);font:inherit}
+.tm-jump.ok{border-color:#A7E3BD;background:#F4FBF6}
+.tm-jump.warn{border-color:#F6D79A;background:#FFFBF2}
+.tm-jump.bad{border-color:#F3AFA3;background:#FFF6F4}
+.tj-h{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}
+.tj-h b{font:700 15px/1.3 var(--fd)}
+.tj-h small{font-size:12.5px;color:var(--muted)}
+.tj-s{flex:0 0 auto;display:grid;justify-items:end;gap:1px;min-width:104px}
+.tj-s em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.tj-s b{font:700 20px/1.1 var(--fd)}
+.tj-s small{font-size:11px;color:var(--muted)}
+.tj-b{display:block;width:100%;height:5px;border-radius:5px;background:#E6ECE6;overflow:hidden;margin-top:3px}
+.tj-b u{display:block;height:100%;background:var(--brand);text-decoration:none}
+.tm-jump.warn .tj-b u{background:var(--accent,#E5A62E)}.tm-jump.bad .tj-b u{background:var(--soil,#C2452D)}
+/* แถวสินค้า */
+.tm-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tm-tag{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tm-tag.ok{background:#E7F6EC;color:#15803D}
+.tm-tag.cut{background:#FFF7E6;color:#92400E}
+.tm-d{margin-top:8px}
+.tm-d>summary{list-style:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--brand-d,#15803D);padding:4px 0;display:inline-flex;align-items:center;gap:6px}
+.tm-d>summary::-webkit-details-marker{display:none}
+.tm-d>summary::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.tm-d[open]>summary::after{transform:rotate(-135deg)}
+.tm-d[open]>summary{margin-bottom:2px}
+/* ระยะห่างให้โปร่งขึ้น */
+.apane .tm-r{padding:14px 0}
+.tm-ana h3{margin:14px 0 6px}
+@media(max-width:420px){.asec>summary{padding:12px 13px}.asec-b{padding:4px 13px 14px}.asec-t b{font-size:15.5px}.asec-r{font-size:11.5px;padding:3px 7px}}
+
+.tm-qs.one{grid-template-columns:1fr}
+.tm-qs.one .tm-q{display:flex;align-items:baseline;gap:10px}
+.tm-qs.one .tm-q span{color:var(--muted);font-size:13px}
+.tm-qs.one .tm-q em{margin-left:auto}
+.tm-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:6px;font-size:12.5px;color:var(--muted)}
+.tm-meta>span b{color:var(--ink);font-weight:700}
+.tm-bar{margin:8px 0 0}
+.tm-pc .tm-x.s{opacity:.85}
+.asec.tm-w2s{border-color:#F6D79A;background:#FFFBF2}
+.asec.tm-w2s .asec-i{background:#FDEFCF}
+.asec.tm-w2s .tm-w2{background:transparent;padding:0}
+.asec.tm-w2s>.asec-b{padding-top:2px}
 </style>`);
 
 
