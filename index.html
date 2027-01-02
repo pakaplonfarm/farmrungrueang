@@ -1646,7 +1646,7 @@ h3{font-size:16px;font-weight:700}
 .hud-c b{font-size:31px;font-weight:700;line-height:1.05;color:#FFD47E;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .hud-c em{font-style:normal;font-size:12.5px;color:#C6DACC;margin-left:3px}
 .hud-c.lk{border-color:var(--straw);background:rgba(229,166,46,.12)}
-.hud-c.cov b{color:#9FE3B8}
+.hud-c.cov b{color:#9FE3B8} .hud-c.cov.low b{color:#FFC08A} .hud-c.cov.low{border-color:#E5A62E;background:rgba(229,166,46,.14)} .hud-f.lowW{color:#FFC9B4}.hud-f.lowW b{color:#FFD9C8}
 .hud-f{margin-top:10px;font-size:14px;color:#C6DACC}.hud-f b{color:#fff}
 .hud.stop{background:#3A130C}.hud.stop .hud-h{color:#F7B9A9}
 #fly-rec.stale .hud{opacity:.6}
@@ -2058,7 +2058,7 @@ const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','ม�
 const MONTHS_FULL=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const isQ=j=>j&&j.status==='queued'; // งานที่จองคิวไว้ ยังไม่นับเป็นรายรับ
-const APP_VER='v154';
+const APP_VER='v156';
 const STANDALONE=!(window.claude&&typeof window.claude.use==='function')&&!/claude|anthropic/i.test(location.hostname); // เปิดจาก GitHub Pages / เว็บทั่วไป
 function toast(t,type){const el=$('#toast');const err=type==='err'||(type!=='ok'&&/ไม่สำเร็จ|ไม่ได้|กรุณา|ไม่มีสิทธิ์|ไม่พบ|เต็ม/.test(t));el.className='';el.innerHTML=(err?'⚠️ ':'✓ ')+esc(t);void el.offsetWidth;el.classList.add('on',err?'err':'ok');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2800)}
 
@@ -4545,7 +4545,7 @@ const PK={
  flake:{n:'ปุ๋ยเกล็ด',ic:'🧂',cat:'fer',u:'g',cap:2,salt:1,ex:'ยูเรีย 13-0-46 0-52-34 0-0-50'},
  liq:{n:'ปุ๋ยน้ำ',ic:'🧴',cat:'fer',u:'cc',cap:2,salt:1,dens:1.25,ex:'ปุ๋ยน้ำสูตรต่างๆ เช่น 4-24-24'},
  sec:{n:'ธาตุรองทั่วไป',ic:'🪨',cat:'fer',u:'g',cap:2,salt:1,ex:'แคลเซียมไนเตรต ดีเกลือ (แมกนีเซียมซัลเฟต)'},
- secE:{n:'ธาตุรอง EDTA',ic:'💠',cat:'fer',u:'g',cap:1.5,salt:0,ex:'แคลเซียม หรือแมกนีเซียม คีเลต EDTA'},
+ secE:{n:'ธาตุรอง EDTA',ic:'💠',cat:'fer',u:'g',cap:1,salt:0,ex:'แคลเซียม หรือแมกนีเซียม คีเลต EDTA'},
  micro:{n:'จุลธาตุ',ic:'⚛️',cat:'fer',u:'g',cap:1,salt:0,ex:'สังกะสี เหล็ก แมงกานีส โบรอน ทองแดง'},
  bio:{n:'สารเสริม',ic:'✨',cat:'pgr',u:'cc',cap:2,salt:0,ex:'อะมิโน น้ำตาล สาหร่าย ฮิวมิก ฮอร์โมน'},
  ins:{n:'ยาแมลง',ic:'🐛',cat:'ins',u:'cc',pest:1},
@@ -4588,8 +4588,18 @@ function pDens(p){if(pUnit(p)!=='cc')return 1;const d=num(p.dens);return d>0.5&&
    บอแรกซ์ 0.2 / กรดบอริก 0.15 · คอปเปอร์ซัลเฟต ≤0.2 · โมลิบเดต 0.05–0.1 · คีเลต EDTA ไหม้น้อยกว่าเกลือ ใช้ได้ถึง 1% (โบรอน/โมลิบดีนัมไม่มีรูปคีเลต)
    เกลือแคลเซียม (แคลเซียมไนเตรต/คลอไรด์) ทางใบ 0.5–1% */
 const MICRO_CAP={salt:{Zn:0.5,Fe:0.5,Mn:0.5,Cu:0.2,B:0.2,Mo:0.1,mix:0.5},chel:{Zn:1,Fe:1,Mn:1,Cu:1,B:0.2,Mo:0.1,mix:1}};
+/* v155: เพดานความเข้มของสารเสริมแยกตามกลุ่ม (% ผลิตภัณฑ์ในน้ำพ่น) — เดิมใช้ค่ากลางของชนิด "สารเสริม" 2% ทุกตัว ซึ่งหลวมเกินไปสำหรับกลุ่มอะมิโน สาหร่าย และฮิวมิก
+   อะมิโน: คำแนะนำพ่นทางใบทั่วไป 0.2–0.5% (ไม้ผล 0.2–0.3%) — ตั้งเพดานที่ปลายบนของช่วง 0.5
+   สาหร่ายสกัด: งานทดลองใช้ 2–3 ก./ล. = 0.2–0.3% → เพดาน 0.3 · ฮิวมิก/ฟูลวิก: งานทดลองใช้ 3–4 ก./ล. → เพดาน 0.4
+   ฮอร์โมน (horm) สารกระตุ้นภูมิ (elic) น้ำตาล/สารทนเครียด (osmo, sugar) ไม่แตะ — กลุ่มนั้นมีเพดาน cmax ของตัวเองหรือใช้ความเข้มสูงโดยตั้งใจ
+   หมายเหตุฉลากผู้ผลิตกลุ่มนี้ตรงกันว่า ถ้าอยากได้ผลมากขึ้นให้พ่นถี่ขึ้น ไม่ใช่ผสมเข้มขึ้น */
+const BIO_CAP={amino:0.5,sea:0.3,humic:0.4};
+/* v156: เป็นคีเลตสังเคราะห์ไหม — ใช้รวมงบคีเลตทั้งถัง (กลไกอยู่ที่ตัวคีเลต ไม่ใช่ธาตุที่มันอุ้ม) */
+function pIsChel(p){const k=pkOf(p);if(k==='secE')return true;if(k==='micro'&&p.chel!==false)return true;
+ return /EDTA|DTPA|EDDHA/i.test(String(p.name||'')+' '+String(p.ai||'')+' '+String(p.active||''))}
 function pCap(p,sens){const k=pkOf(p),K=PK[k];if(num(p.cap)>0)return num(p.cap);if(!K.cap)return 0;let c=K.cap;if((k==='flake'||k==='liq')&&isSOP(p))c=3;
  if(k==='micro'){const t=p.chel===false?MICRO_CAP.salt:MICRO_CAP.chel;if(t[p.el]!=null)c=t[p.el]}
+ if(k==='bio'&&BIO_CAP[p.bio]!=null)c=BIO_CAP[p.bio];
  if(k==='sec'&&p.el==='Ca')c=1;
  /* แคลเซียมไนเตรตที่บันทึกเป็นปุ๋ยเกล็ด (สูตร 15-0-0 หรือกรอก CaO) — เกลือแคลเซียมทางใบ 0.5–1% เท่ากับธาตุรองแคลเซียม */
  if(k==='flake'&&(npkIs(npkP(p),15,0,0)||npkIs(npkP(p),15.5,0,0)||(typeof pNut==='function'&&pNut(p).CaO>0)))c=1;
@@ -4610,7 +4620,9 @@ const bahtF=v=>!isFinite(v)||v<=0?'—':v<10?'฿'+fmt(Math.round(v*100)/100,2):
 function pLabel(p){const r1=num(p.r1),r2=num(p.r2);if(!r1)return '';const u=pUnit(p)==='g'?'ก.':'ซีซี';const per=PER[p.per||'w20']||PER.w20;return `${fmt(r1,2)}${r2>r1?'–'+fmt(r2,2):''} ${u}/${per[1]?(per[2]?'น้ำโดรน ':'น้ำ ')+per[1]+' ล.':'ไร่'}${pCmax(p)?' (ลดตามน้ำ)':''}`}
 function pSub(p){const k=pkOf(p);const mb=pMob(p);return k==='micro'?[MICRO_EL[p.el],p.chel===false?'ซัลเฟต':'คีเลต'].filter(Boolean).join(' '):(k==='sec'||k==='secE')?SEC_EL[p.el]||'':k==='adj'?ADJ_T[p.adj]||'':k==='bio'?BIO_T[p.bio]||'':PK[k].pest?[p.form||formDetect(p.name),mb&&MOB[mb]?MOB[mb].n:''].filter(Boolean).join(' · '):(p.npk||'')}
 /* ปริมาณ: ก./ซีซี → ข้อความอ่านง่าย ปัดให้ตวงได้ */
-function qf(v,u){if(!isFinite(v)||v<=0)return '—';const big=u==='g'?'กก.':'ล.',sm=u==='g'?'ก.':'ซีซี';if(v>=1000)return fmt(v/1000,v>=10000?1:2)+' '+big;const nt=v>=1&&v<10&&Math.abs(v*20-Math.round(v*20))<1e-6,h5=v>=10&&v<100&&Math.abs(v*2-Math.round(v*2))<1e-6,r=v>=100?Math.round(v/5)*5:v>=10?(h5?Math.round(v*2)/2:Math.round(v)):v>=1&&!nt?Math.round(v*10)/10:Math.round(v*100)/100;return fmt(r,v<1||nt?2:1)+' '+sm}
+/* v156: เขียนหน่วยเต็มคำ ไม่ใช้ตัวย่อ — "3.3 ก." เคยถูกอ่านผ่านๆ เป็น 3.3 กิโลกรัม แล้วผสมเกินจนใบเกือบไหม้
+   ก./กก. ต่างกันแค่อักษรเดียวแต่ต่างกัน 1000 เท่า จึงต้องเขียนเต็มทุกที่ที่บอกปริมาณที่ต้องชั่งใส่ถัง */
+function qf(v,u){if(!isFinite(v)||v<=0)return '—';const big=u==='g'?'กิโลกรัม':'ลิตร',sm=u==='g'?'กรัม':'ซีซี';if(v>=1000)return fmt(v/1000,v>=10000?1:2)+' '+big;const nt=v>=1&&v<10&&Math.abs(v*20-Math.round(v*20))<1e-6,h5=v>=10&&v<100&&Math.abs(v*2-Math.round(v*2))<1e-6,r=v>=100?Math.round(v/5)*5:v>=10?(h5?Math.round(v*2)/2:Math.round(v)):v>=1&&!nt?Math.round(v*10)/10:Math.round(v*100)/100;return fmt(r,v<1||nt?2:1)+' '+sm}
 const pctf=v=>isFinite(v)&&v>0?fmt(v,v<0.01?3:v<0.1?2:1)+'%':'—';
 const capf=c=>fmt(c,c<0.01?4:c<0.1?3:c<1?2:1);
 /* ---------- คำนวณสินค้าหนึ่งตัวกับค่าบินตอนนี้ ---------- */
@@ -4636,7 +4648,7 @@ function tmCalc(p,X){
  ตั้งปริมาณต่อถังของปุ๋ยตัวหนึ่ง → เก็บเป็นความเข้มต่อลิตรน้ำผสม (it.c) → ตัวนี้ใช้ตามที่ตั้ง ปุ๋ยตัวอื่นแบ่งค่าเกลือที่เหลือด้วยกติกาเดิม
  ดูผลสดก่อนกดใช้: ปริมาณใหม่ของทุกตัว และค่าเกลือรวมเทียบเพดาน */
 function tmAmtOpen(id,vol){const X0=tmCtx(),V=vol>0?vol:X0.tank,X={...X0,tank:V},M=tmMix(X),o=M.nut.find(x=>x.p.id===id);if(!o)return;
- const big=o.tUse>=1000,f=big?1000:1,uL=o.u==='cc'?(big?'ล.':'ซีซี'):(big?'กก.':'ก.'),v0=o.tUse/f;
+ const big=o.tUse>=1000,f=big?1000:1,uL=o.u==='cc'?(big?'ลิตร':'ซีซี'):(big?'กิโลกรัม':'กรัม'),v0=o.tUse/f;
  const s10=Math.pow(10,Math.floor(Math.log10(Math.max(v0,big?0.1:1)))),step=Math.max(big?0.01:1,s10/10);
  const capT=o.capRai&&isFinite(o.capRai)?o.capRai*o.rpt/f:0,labT=(o.dose==='max'?o.L2:o.L1)*o.rpt/f;
  const mx=Math.max(step*10,Math.ceil(Math.max(v0*2,labT*1.2,capT*1.2)/step)*step);
@@ -4973,6 +4985,13 @@ function budAlloc(L,sens,wf,uc,DM){const oc=osmCapOf(L,sens,wf,uc);
  L.forEach(x=>{x.pctA=x.fix?x.pct:(x.cap?Math.min(x.pct,x.cap):x.pct);x.why=!x.fix&&x.pctA<x.pct-1e-12?'own':''});
  const G=elGroups(L);G.forEach(g=>{if(g.length<2)return;const fr=g.filter(x=>!x.fix);if(!fr.length)return;const av=Math.max(0,1-g.filter(x=>x.fix).reduce((a,x)=>a+x.pctA/x.cap,0)),tu=fr.map(x=>x.pctA/x.cap);
   if(tu.reduce((a,b)=>a+b,0)>av+1e-9){const t=av>1e-12?wfill(tu.map(v=>v/av)).map(v=>v*av):tu.map(()=>0);fr.forEach((x,i)=>{const np=t[i]*x.cap;if(np<x.pctA-1e-12){x.pctA=np;x.why='el'}})}});
+ /* v156: งบคีเลตรวมทั้งถัง (EDTA/DTPA/EDDHA) — คีเลตที่ปล่อยธาตุแล้วจะดึงแคลเซียมออกจากผนังเซลล์ใบ ความเสียหายจึงบวกกันข้ามธาตุ
+    ใช้กติกาเดียวกับงบรายธาตุข้างบน ต่างแค่หารด้วยเพดานรวมตัวเดียว แทนเพดานของแต่ละตัว */
+ const chC=(sens?1:1.5)*(wf>0?wf:1),CH=L.filter(x=>x.chel);
+ if(CH.length>1&&chC>0){const cfr=CH.filter(x=>!x.fix);
+  if(cfr.length){const av=Math.max(0,1-CH.filter(x=>x.fix).reduce((a,x)=>a+x.pctA/chC,0)),tu=cfr.map(x=>x.pctA/chC);
+   if(tu.reduce((a,b)=>a+b,0)>av+1e-9){const t=av>1e-12?wfill(tu.map(v=>v/av)).map(v=>v*av):tu.map(()=>0);
+    cfr.forEach((x,i)=>{const np=t[i]*chC;if(np<x.pctA-1e-12){x.pctA=np;x.why='chel'}})}}}
  const fr=L.filter(x=>!x.fix),fo=L.filter(x=>x.fix).reduce((a,x)=>a+x.w*x.pctA/oc,0),R=Math.max(0,1-fo),os=fr.map(x=>x.w*x.pctA/oc);
  const over=fr.length&&os.reduce((a,b)=>a+b,0)>R+1e-9;let t=os.slice();
  if(over){fr.forEach(x=>{x.pEl=x.pctA});const pw=fr.map(x=>x.wt!=null?x.wt:1);
@@ -5054,7 +5073,7 @@ function tmMix(X,ovr){const st=tmState();let ppPairs=[];
  /* ตั้งปริมาณเอง: ความเข้มคงที่ตามที่ตั้ง (ต่อลิตรน้ำผสม) ไม่ว่าถังใหญ่เล็ก */
  nut.forEach(o=>{o.fixd=o.fixC!=null;if(o.fixd){o.use=o.fixC*X.w;o.tUse=o.fixC*X.tank;o.pct=o.fixC*o.dens/10}});
  const PR=typeof nutPri==='function'?nutPri(X):null;
- const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri,nv:pElem(o.p),mac:MAC_K.includes(pkOf(o.p))||(pkOf(o.p)==='bio'&&EL6.some(e=>(pElem(o.p)[e]||0)>0))}});
+ const L=nut.map(o=>{const lab=o.dose==='max'?o.L2:o.L1,pl=X.w?lab*o.dens/(X.w*10):0;o.pri=PR?pPri(o.p,PR):null;return {o,p:o.p,cap:o.cap,salt:o.salt,chel:pIsChel(o.p),w:pOsmW(o.p),els:pEls(o.p),pct:o.fixd?o.pct:pl,plab:pl,fix:o.fixd,wt:o.pri==null?1:o.pri,nv:pElem(o.p),mac:MAC_K.includes(pkOf(o.p))||(pkOf(o.p)==='bio'&&EL6.some(e=>(pElem(o.p)[e]||0)>0))}});
  /* v118: สารเสริมที่มีธาตุหลัก (อะมิโน N 13% · เมไทโอนีน N+S) เข้ากลุ่มจัดสัดส่วนด้วย — N จากอะมิโนก็คือ N ช่วงงด N จึงลดได้ ไม่ใช่ไปตัดปุ๋ยตัวอื่นแทน */
  const B=budAlloc(L,X.sens,X.wf,X.oc,PR&&PR.D?PR:null);
  L.forEach(x=>{const o=x.o,own=Math.min(x.pct,x.cap);o.f=x.fix?1:own>0&&x.pctA<own-1e-12?x.pctA/own:1;o.why2=x.why;o.demBind=x.demBind;o.bioF=x.bioF;o.tier=x.tier;o.top=x.top;if(o.f<1){o.use*=o.f;o.tUse=o.use*o.rpt}o.pct=x.pctA;o.osmW=x.w;o.osm=x.w*x.pctA;o.pctLab=x.plab});
@@ -5062,6 +5081,14 @@ function tmMix(X,ovr){const st=tmState();let ppPairs=[];
  const costRai=ok.reduce((a,o)=>a+(o.cRai||0),0),noPrice=ok.filter(o=>o.use>0&&!o.uc).map(o=>o.p);
  const saltCap=B.oc,saltPct=L.reduce((a,x)=>a+x.w*x.pctA,0),saltPct0=L.reduce((a,x)=>a+x.w*x.pct,0),hi=saltCap?saltPct/saltCap:0,hiFull=saltCap?saltPct0/saltCap:0;
  const groups=B.G.filter(g=>g.length>1).map(g=>({el:g[0].els[0],its:g.map(x=>x.o),use:g.reduce((a,x)=>a+x.pctA/x.cap,0),full:g.reduce((a,x)=>a+x.pct/x.cap,0)}));
+ /* v156: งบคีเลตรวมทั้งถัง — คีเลตสังเคราะห์ (EDTA/DTPA/EDDHA) เข้าเซลล์ทั้งโมเลกุลไม่ได้ ต้องปล่อยธาตุทิ้งไว้ที่ผิวเซลล์ก่อน
+    พอปล่อยแล้วโมเลกุลที่ว่างจะไปดึงแคลเซียมออกจากผนังเซลล์ใบ ทำให้ผนังพัง เซลล์รั่ว = ใบไหม้
+    กลไกนี้เกิดจากตัวคีเลตเอง ไม่ใช่ธาตุที่มันอุ้ม คีเลตทุกตัวในถังจึงบวกกัน ต่อให้คนละธาตุก็ตาม
+    (ฉลากผู้ผลิตคีเลตก็เขียนตรงกันว่าเพดานนับรวมทุกตัวในถัง ไม่ใช่แยกตัว)
+    ตั้งที่ 1.5% รวม (ใบอ่อน 1%) — อิงแนวทางพ่นน้ำน้อยที่ให้จุลธาตุตัวเดียวได้ถึง ~1% แล้วเผื่อให้ผสมหลายตัวได้บ้าง
+    ไม่ได้ใช้ 0.1% ตามฉลากพ่นน้ำมาก เพราะโดรนใช้น้ำน้อยกว่า 20 เท่า ถ้าใช้ 0.1% พืชจะได้ธาตุไม่พอในเที่ยวเดียว */
+ const chelCap=(X.sens?1:1.5)*(X.wf>0?X.wf:1),chL=L.filter(x=>x.chel);
+ if(chL.length>1&&chelCap>0)groups.push({el:'คีเลต EDTA รวมทุกตัวในถัง',chel:1,its:chL.map(x=>x.o),use:chL.reduce((a,x)=>a+x.pctA,0)/chelCap,full:chL.reduce((a,x)=>a+x.pct,0)/chelCap});
  const needW=Math.max(0,budNeedW(L,X.w,X.sens,X.wf,X.oc)),saltNeed=X.w*hiFull,hiNeed=Math.max(0,...groups.map(g=>X.w*g.full));
  const pctNut=nut.reduce((a,o)=>a+o.pct,0),pctPest=ok.filter(o=>o.K.pest).reduce((a,o)=>a+o.pct,0),pctAdj=ok.filter(o=>o.K.adj).reduce((a,o)=>a+o.tUse*o.dens/(X.tank*10),0);
  const warn=[],bad=[];
@@ -5258,7 +5285,7 @@ function tmBodyHTML0(X){X=X||tmCtx();const M=tmMix(X);if(!M.rows.length)return S
  ${tmSeqHTML(OL)}
  ${O.noForm.length?`<div class="tiny muted">ยังไม่ระบุสูตรยา (WP SC EC…) ของ ${O.noForm.map(x=>esc(pNm(x.o.p))).join(', ')} ลำดับอาจไม่ตรง แตะ “แก้” เพื่อเลือกสูตรตามข้างขวด</div>`:''}
  <div class="small" style="margin-top:8px">🧫 ผสมครั้งแรก ลองในขวดใส 1 ลิตรก่อน ใส่ตามลำดับเดียวกัน ตั้งทิ้ง 30 นาที ถ้าแยกชั้น เป็นก้อน หรือตกตะกอน ให้แยกฉีด</div>${aSecC()}
- ${area?`${aSecO({k:'tmArea',ic:'🗺️',t:`ทั้งแปลง ${fmt(X.area,1)} ไร่`,s:tCost?`ค่ายารวม ${baht(tCost)}`:'ปริมาณที่ต้องเตรียม',open:true})}<div class="tiny muted" style="margin:-2px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ล.</td><td class="n">${LD.mix?`ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง`:LD.L.reduce((a,x)=>a+x.n,0)+' ถัง'}</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?(LD.mix?`ถังผสม ${fmt(LD.cap,0)} ล.: ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง · เติมโดรน ${LD.fl} เที่ยว`:LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + '))+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div>${aSecC()}`:''}
+ ${area?`${aSecO({k:'tmArea',ic:'🗺️',t:`ทั้งแปลง ${fmt(X.area,1)} ไร่`,s:tCost?`ค่ายารวม ${baht(tCost)}`:'ปริมาณที่ต้องเตรียม',open:true})}<div class="tiny muted" style="margin:-2px 0 8px">เรียงตามลำดับเทลงถัง เลขตรงกับขั้นตอนด้านบน</div><table class="tm-t"><tr><th>ลำดับใส่ · สินค้า</th><th class="n">ต้องใช้</th><th class="n">จำนวน</th><th class="n">ค่ายา</th></tr>${LD?`<tr class="tm-wrow"><td><span class="tm-no w">💧</span>น้ำ</td><td class="n">${fmt(LD.tot,1)} ลิตร</td><td class="n">${LD.mix?`ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง`:LD.L.reduce((a,x)=>a+x.n,0)+' ถัง'}</td><td class="n">—</td></tr>`:''}${area}${tCost?`<tr class="b"><td>รวม</td><td></td><td></td><td class="n">${baht(tCost)}</td></tr>`:''}</table><div class="tiny muted">${LD?(LD.mix?`ถังผสม ${fmt(LD.cap,0)} ล.: ผสม ${LD.L.reduce((a,x)=>a+x.n,0)} ครั้ง · เติมโดรน ${LD.fl} เที่ยว`:LD.L.map(x=>x.k==='full'?`ถังเต็ม ${fmt(x.v,1)} ล. × ${x.n}`:`ถังสุดท้าย ${fmt(x.v,1)} ล.`).join(' + '))+' · ':''}ใส่ขนาดบรรจุและราคาในหน้าแก้สินค้า เพื่อดูจำนวนขวด/ถุงและค่ายา</div>${aSecC()}`:''}
  <div class="tiny muted" style="margin:0 2px 12px">ตัวเลขคิดจากฉลากแบบเครื่องพ่นสะพาย แปลงเป็นโดรน ถ้าฉลากมีอัตราโดรนหรือต่อไร่ ให้เลือก “ต่อไร่” ในหน้าแก้สินค้า · ใช้ครั้งแรกลองแปลงเล็กก่อน</div>`}
 /* ข้อความในการ์ดตั้งค่าบิน */
 function tmFlyNote(){let f=null;try{f=flyState()}catch(e){}const D=f&&(f.svc==='fert'||f.svc==='seed')?null:driftTank();return driftCardHTML(D,{compact:true})+tmFlyNote0()}
@@ -5458,7 +5485,7 @@ function tmJobInfo(l,j){if(!l.activeId||!l.activeId.startsWith('p:'))return '';c
 function jobMixSum(j){const X=tmJobCtx(j),R=[],PRj=typeof nutPri==='function'?nutPri(X):null;let skip=0;
  (j.chems||[]).forEach(l=>{const r=num(l.rate);if(!r||l.unit==='ซอง')return;const p=l.activeId&&l.activeId.startsWith('p:')?S.products.find(x=>'p:'+x.id===l.activeId):null;
   if(!p){if(l.cat==='fer'||l.cat==='pgr')skip++;return}const K=PK[pkOf(p)];if(K.pest||K.adj)return;const cap=pCap(p,X.sens)*(X.wf||1);if(!cap)return;
-  const amt=r*({'กก.':1000,'ลิตร':1000}[l.unit]||1),pct=amt*pDens(p)/X.w/10;R.push({p,pct,cap,salt:pIsSalt(p),w:pOsmW(p),els:pEls(p),wt:PRj?pPri(p,PRj):1})});
+  const amt=r*({'กก.':1000,'ลิตร':1000}[l.unit]||1),pct=amt*pDens(p)/X.w/10;R.push({p,pct,cap,salt:pIsSalt(p),chel:pIsChel(p),w:pOsmW(p),els:pEls(p),wt:PRj?pPri(p,PRj):1})});
  const B=budAlloc(R,X.sens,X.wf),oc=B.oc,osm=R.reduce((a,x)=>a+x.w*x.pct,0),hi=oc?osm/oc:0;
  const groups=B.G.filter(g=>g.length>1).map(g=>({el:g[0].els[0],its:g,use:g.reduce((a,x)=>a+x.pct/x.cap,0)})),own=R.filter(x=>x.cap&&x.pct>x.cap*1.001);
  return {X,R,skip,hi,osm,oc,groups,own,over:hi>1.001||own.length>0||groups.some(g=>g.use>1.001),tot:R.reduce((a,x)=>a+x.pct,0),wNeed:budNeedW(R,X.w,X.sens,X.wf)}}
@@ -7937,7 +7964,7 @@ function envOf(wx){wx=wx||{};const c=wx.cond||[];const has=x=>x!==''&&x!=null&&!
  const measured=w10!=null&&!wx.windAssumed&&wx.windSrc!=='slider',sunny=sk==='hot'||sk==='part'||(radN!=null&&radN>=300);
  const invRisk=!inv&&stab!=='unstable'&&!c.includes('rainNow')&&measured&&w10<3&&((duskDawn&&!sunny&&!overcast)||((stab==='inv'||stab==='stable')&&sun<0.5));/* ลมต้องเป็นค่าที่วัด/ดึงมา ไม่ใช่ค่าตั้งต้น */
  /* แดดจ้า+ลมอ่อน → อากาศร้อนลอยตัว (thermal) หอบละอองเล็กขึ้น · อากาศผกผัน → ละอองเล็กลอยค้างเป็นชั้นแล้วไหลไปไกล */
- let thermal=sun>0.6?1+0.5*(sun-0.6)/0.4*(wind0==null?1:Math.max(0,Math.min(1,(3-wind0)/2))):1;if(stab==='unstable'&&sun>0.3)thermal=Math.max(thermal,1.1);const dMul=(inv?2.5:1)*thermal;
+ let thermal=sun>0.6?1+0.5*(sun-0.6)/0.4*(wind0==null?1:Math.max(0,Math.min(1,(3-wind0)/2))):1;if(stab==='unstable'&&sun>0.3)thermal=Math.max(thermal,1.1);const dMul=(inv?2.5:invRisk?1.6:1)*thermal;
  /* ใบเปียก: ชิป · ฝน/หมอก/น้ำค้างก่อนหน้านี้ (จากข้อมูลรายชั่วโมง) · น้ำค้างตอนนี้ (ผิวใบเย็นจากการแผ่รังสีถึงจุดน้ำค้าง) */
  const cl=has(wx.cloud)?Math.min(1,Math.max(0,num(wx.cloud)/100)):(c.includes('cloud')?0.8:0.3);
  const leafCool=sun<0.15?2.5*(1-cl)/(1+0.5*Math.max(0,w10??1)):0,dew=Td!=null&&T!=null&&sun<0.15&&!c.includes('rainNow')&&T-leafCool<=Td+0.3;
@@ -8210,11 +8237,13 @@ function flyRecHTML0(){const f=flyState();const V=wxVerdict(flyWx(),advCtx());if
  covOf=(m,t)=>m?m.cov*(UPT(t)&&m.up?m.up.u:1):0,Ms=a.model?[{m:a.model,t:a.tgt}].concat((a.alsoM||[]).map(x=>({m:x.m,t:x.tgt}))):[],
  mLim=Ms.length?Ms.reduce((p,x)=>covOf(x.m,x.t)<covOf(p.m,p.t)?x:p,Ms[0]):null,cov=mLim?Math.round(covOf(mLim.m,mLim.t)*100):null,
  covUp=!!(mLim&&UPT(mLim.t)&&mLim.m.up),
+ /* v155: ล็อกละอองเล็กกว่าพื้นขั้นต่ำที่อากาศตอนนี้รับไหว — เลข % ข้างบนคิดจากการปลิวแบบอากาศปกติ ยังไม่รวมการปลิวเป็นชั้นตอนอากาศผกผัน จึงดูดีเกินจริง ต้องบอกไว้ตรงการ์ด ไม่ใช่ซ่อนอยู่ในข้อสังเกตข้างล่าง */
+ dLow=!!(a.d!=null&&a.dMin!=null&&a.d<a.dMin-1e-9),
  effL=mLim?`<div class="hud-f">${covUp?`💧 ตกบนใบทั่วต้น ~${Math.round(mLim.m.cov*100)}% × ซึมเข้าใบทัน ~${Math.round(mLim.m.up.u*100)}% (หยดเปียก ~${Math.round(mLim.m.up.t)} วิ.) = <b>ได้ผล ~${cov}%</b>`:`🎯 ตกถึงพืชทั่วต้น ~${cov}%`} · ปลิวออกนอกแปลง ~${Math.round(mLim.m.drift*100)}%${mLim.m.evap>0.02?` · ระเหย ~${Math.round(mLim.m.evap*100)}%`:''}</div>`:'',
 mixL=(a.alsoM||[]).length?`<div class="hud-f">🧪 ถังผสม: คิดให้ได้ทั้ง <b>${esc(FLY_TGT[a.tgt]?FLY_TGT[a.tgt].n:'')}</b> และ <b>${a.alsoM.map(x=>esc(x.n)).join(' · ')}</b> — น้ำและความเร็วนี้ได้ตามเป้าของทุกอย่างในถังพร้อมกัน</div>`:'';
- return `<div class="hud ${a.stop?'stop':''}"><div class="hud-h"><span>${a.stop?VERD_TXT.spray.bad:((a.gate&&a.gate.lv==='warn')||a.stopW?'⚠️ ':'')+(lk.length>=Object.keys(FIX_N).length?'ผลของค่าที่ตั้งเอง (ล็อกครบ '+lk.length+' ค่า)':lk.length>2?'ล็อก '+lk.length+' ค่า · ที่เหลือคำนวณให้ดีที่สุด':lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>FIX_N[k]).join(' + '):'ค่าบินที่ดีที่สุดตอนนี้')}</span>${lk.length?'<button class="hud-x" data-act="flyReset">ปลดล็อก</button>':''}</div>
-  <div class="hud-g">${cell('h','สูงจากยอด',fmt(a.h,1),'ม.')}${cell('sw','ระยะร่อง',fmt(a.sw,1),'ม.')}${cell('v','ความเร็ว',spdN(a.v),SU_LAB())}${cell('w','น้ำ',fmt(a.w,1),'ล./ไร่')}${cell('d','ละออง',a.d,'µm')}<div class="hud-c cov"><span>${covUp?'ได้ผลทั่วต้น':'ทั่วทั้งต้น'}</span><b>${cov==null?'–':cov}</b><em>%</em></div></div>
-  ${a.stop?'':effL}${mixL}<div class="hud-f">📱 ตั้งในแอป DJI: <b>${d[0]}</b></div>${a.stop?'':windHudLine(V,f)}</div>
+ return `<div class="hud ${a.stop?'stop':''}"><div class="hud-h"><span>${a.stop?VERD_TXT.spray.bad:((a.gate&&a.gate.lv==='warn')||a.stopW||dLow?'⚠️ ':'')+(lk.length>=Object.keys(FIX_N).length?'ผลของค่าที่ตั้งเอง (ล็อกครบ '+lk.length+' ค่า)':lk.length>2?'ล็อก '+lk.length+' ค่า · ที่เหลือคำนวณให้ดีที่สุด':lk.length?'ค่าดีที่สุดเมื่อล็อก '+lk.map(k=>FIX_N[k]).join(' + '):'ค่าบินที่ดีที่สุดตอนนี้')}</span>${lk.length?'<button class="hud-x" data-act="flyReset">ปลดล็อก</button>':''}</div>
+  <div class="hud-g">${cell('h','สูงจากยอด',fmt(a.h,1),'ม.')}${cell('sw','ระยะร่อง',fmt(a.sw,1),'ม.')}${cell('v','ความเร็ว',spdN(a.v),SU_LAB())}${cell('w','น้ำ',fmt(a.w,1),'ล./ไร่')}${cell('d','ละออง',a.d,'µm')}<div class="hud-c cov${dLow?' low':''}"><span>${covUp?'ได้ผลทั่วต้น':'ทั่วทั้งต้น'}</span><b>${cov==null?'–':cov}</b><em>%</em></div></div>
+  ${a.stop?'':effL}${a.stop||!dLow?'':`<div class="hud-f lowW">⚠️ ล็อกละออง ${a.d} µm เล็กกว่าพื้นขั้นต่ำของอากาศตอนนี้ (${Math.round(a.dMin)} µm) — <b>เลข ${cov==null?'–':cov}% ยังไม่รวมการปลิวตอนอากาศผกผัน</b> ของจริงได้น้อยกว่านี้</div>`}${mixL}<div class="hud-f">📱 ตั้งในแอป DJI: <b>${d[0]}</b></div>${a.stop?'':windHudLine(V,f)}</div>
  ${crit.map(x=>`<div class="fadj ${x[0]}">${esc(x[1])}</div>`).join('')}
  <details class="fold why" ${UI.whyOpen?'open':''} data-tog="why"><summary><span>💡 ทำไมได้ค่านี้</span><em>${rest.length+1} ข้อ</em></summary><div class="fadj info">${esc(d[1])}</div>${rest.map(x=>`<div class="fadj ${x[0]}">${esc(x[1])}</div>`).join('')}</details>`}
 function flySliderSync(skip){const f=UI.fly;['h','sw','v','w','d'].forEach(k=>{const lk0=$('#flk-'+k);if(lk0)lk0.className='flk'+((f.lk||[]).includes(k)?' on':'');if(k===skip)return;const sl=document.querySelector(`[data-fly="${k}"]`);if(sl)sl.value=k==='v'&&SU()==='kmh'?Math.round(f[k]*3.6):f[k];const l=$('#fsl-'+k);if(l)l.textContent=k==='v'?spd(f[k]):fmt(f[k],k==='d'?0:1)+' '+FLY_U[k];const lk=$('#flk-'+k);if(lk)lk.className='flk'+((f.lk||[]).includes(k)?' on':'')})}
